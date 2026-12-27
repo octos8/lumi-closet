@@ -29,7 +29,7 @@ const run=async()=>{
  await page.keyboard.press('Space');await snap('walk2',1400);await snap('walk3',1420)
  await page.waitForFunction(()=>document.getElementById('showPause').textContent==='다시 보기',null,{timeout:27000})
  await snap('walk4')
- await click('pause');await page.waitForTimeout(220);await click('endPhoto');await click('closet');await click('avatar');await click('form:1');await click('photo');await click('pose:2');await snap('pose',1000)
+ await click('pause');await page.waitForTimeout(220);await click('endPhoto')
  await click('closet');await click('tab:1');await click('pick:4');await click('tab:5');await click('pick:0')
  await size(390,844);await click('runway');await snap('phoneRun',5100)
  await page.keyboard.press('Escape')

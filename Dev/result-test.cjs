@@ -102,11 +102,10 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await act('submit');await page.waitForSelector('#toast.show');assert.equal(await step(),'closed')
   assert.deepEqual((await saved()).best,best);await page.evaluate(()=>{HTMLCanvasElement.prototype.toDataURL=oldUrl})
   ok('picture error leaves records alone')
-  // 3D model and doll: background and framing of the two photos match, even with a cap on one side.
-  for(const n of [1,0]){
-   await act('avatar');await act('form:'+n);await page.waitForFunction(n=>JSON.parse(localStorage.getItem('lumi.closet.v1')).state.avatar===n,n,{timeout:60000})
+  // Background and framing of the two photos match, even with a cap on one side.
+  {
    await act('tab:4');await page.locator('[data-act="pick:4"]:visible').click()
-   await act('submit');await until('morph');await page.waitForTimeout(1500);await snap('12-avatar'+n)
+   await act('submit');await until('morph');await page.waitForTimeout(1500);await snap('12-cap')
    await page.locator('.skip').click();assert.equal(await step(),'final')
    const diff=await page.evaluate(async()=>{
     const r=JSON.parse(sessionStorage.getItem('lumi.closet.result')),px=[]
@@ -116,10 +115,10 @@ const channel=flags.includes('edge')?'msedge':'chrome'
     const W=px[0].width,H=px[0].height
     return {size:[W,H],same:r.same,margin:mean(0,0,Math.round(W*.15),H),floor:mean(0,Math.round(H*.96),W,Math.round(H*.03))}
    })
-   console.log('avatar',n,diff);assert.ok(diff.margin<2&&diff.floor<2)
+   console.log('framing',diff);assert.ok(diff.margin<2&&diff.floor<2)
    await act('retry');await page.waitForFunction(()=>location.hash==='')
   }
-  ok('3D model and doll')
+  ok('same framing with a cap')
   // A result address without data goes to the closet.
   await page.evaluate(()=>sessionStorage.clear());await page.evaluate(()=>{location.hash='#result'});await reload()
   assert.equal(await step(),'closed');assert.equal(await page.evaluate(()=>location.hash),'')

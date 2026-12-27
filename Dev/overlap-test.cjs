@@ -13,9 +13,7 @@ const sizes=[[915,867],[1000,1000],[1100,1000],[860,1000],[1024,768],[1280,720],
   const act=a=>p.locator('[data-act="'+a+'"]:visible').last().click()
   for(const [w,h] of list){
    await p.setViewportSize({width:w,height:h})
-   for(const form of [2,1,0]){
-    await act('avatar');await act('form:'+form)
-    await p.waitForFunction(n=>(JSON.parse(localStorage.getItem('lumi.closet.v1'))?.state.avatar??2)===n,form)
+   {
     await act('tab:3');
     for(const hair of [0,7]){
      await act('pick:'+hair);await p.waitForTimeout(420)
@@ -35,8 +33,8 @@ const sizes=[[915,867],[1000,1000],[1100,1000],[860,1000],[1024,768],[1280,720],
       }
       return {out,layers:layers.length}
      })
-     if(!hit.layers||hit.out.length<4)throw Error('nothing measured '+[w,h,form])
-     if(hit.out.some(x=>x>2)){bad++;console.log('OVER',w+'x'+h,['doll','3D','photo'][form],'hair'+hair,hit.out.join('/'))}
+     if(!hit.layers||hit.out.length<4)throw Error('nothing measured '+[w,h])
+     if(hit.out.some(x=>x>2)){bad++;console.log('OVER',w+'x'+h,'hair'+hair,hit.out.join('/'))}
     }
    }
   }

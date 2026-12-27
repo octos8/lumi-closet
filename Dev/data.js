@@ -18,7 +18,8 @@ export const reward=9
 export const id=(cat,i)=>categories[cat]+i
 export const toneColors=['e8c6b8','dca581','b6785c','834c38']
 export const moods=['미소','윙크','방긋','깜짝']
-export const poses=['기본','살랑','인사','날아요','두근두근']
+// Saves from the 3D editions also carry a pose number and an avatar number.
+export const poseCount=5
 export const stages=['성수 쇼룸','달빛 테라스','레몬 온실','노을 유원지','롤러장','한옥 마당','스타 런웨이','눈꽃 마을']
 
 

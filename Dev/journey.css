@@ -11,11 +11,6 @@
 #missionChip button span svg{width:.8rem;height:.8rem}
 .challenge #actions button{padding-inline:1.09rem}
 .challenge #actions button:nth-child(2) svg{fill:#ffe3eb}
-.formToggle{display:inline-flex;align-items:center;border-radius:1rem;font-size:.76rem;background:linear-gradient(#ffeff2,#ffdae7);color:#972d52;border:.064rem solid #f2b4c7;padding:.31rem .61rem;margin-left:.25rem;gap:.31rem;letter-spacing:-.024em;box-shadow:inset 0 0 0 .1rem #fff8}
-.formToggle svg{height:.997rem;width:.997rem;color:#be4157;fill:#ffe1b8}
-.formToggle span{font-weight:850;color:#c3405e}
-.bodyType{display:flex;gap:.57rem}.bodyType button{flex:1;border:1px solid #ffc6cb}
-.bodyType svg{height:1.2rem;width:1.2rem}
 #items .suggested{border-color:#e3aa42;box-shadow:inset 0 0 0 .12rem #ffe498,0 .11rem .23rem #8c4b3326}
 .tile .reco{position:absolute;top:.39rem;left:.38rem;font-size:.657rem;font-weight:880;color:#914217;padding:.17rem .4rem;border-radius:1rem;background:#ffdf83;box-shadow:0 .056rem .139rem #91421744;z-index:3}
 #items .suggested.active:before{content:none}
@@ -28,8 +23,8 @@
 .frames .frame img,.frames .frame>svg{width:1.94rem;height:1.94rem}
 .inStudio #items{gap:.773rem}
 .inStudio #items h3{font-size:.917rem;margin-bottom:.39rem}
-.inStudio #items .section:nth-child(3){display:flex;align-items:center;gap:.79rem}
-.inStudio #items .section:nth-child(3) h3{margin:0}
+.inStudio #items .section:has(.tones){display:flex;align-items:center;gap:.79rem}
+.inStudio #items .section:has(.tones) h3{margin:0}
 .towns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
 .trips.wide{width:min(94vw,45.8rem)}
 .venue.mission{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.24rem .714rem;padding:.54rem .71rem .54rem .54rem;border-radius:1.24rem;min-width:0}
@@ -93,11 +88,8 @@
  .missionBanner small{font-size:.861rem}
  .criteria .rule{padding:.664rem .59rem;gap:.58rem}
  .inStudio #items{gap:.57rem}
- .inStudio #items .section:nth-child(4) h3{display:block}
+ .inStudio #items .section:has(.bgs) h3{display:block}
  .bgs .scene span{height:2.24rem}
- .inStudio #items .section:has(.bodyType){display:flex;align-items:center;gap:.82rem}
- .inStudio #items .section:has(.bodyType) h3{margin:0}
- .inStudio .bodyType{flex:1}
  .frames{grid-template-columns:repeat(5,minmax(0,1fr));gap:.381rem}
  .frames .frame span{font-size:.726rem}
 }
@@ -190,7 +182,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
  .inStudio #items h3{font-size:1.1rem;margin-bottom:.547rem}
  .inStudio .bgs .scene span{height:3.63rem}
  .inStudio .bgs .scene{font-size:.894rem}
- .inStudio .pose .choice img{height:4.27rem;width:4.27rem}
  .inStudio .frames{grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
  .inStudio .frame img,.inStudio .frame>svg{width:2.7rem;height:2.7rem}
  .inStudio .frame span{font-size:.865rem}
@@ -235,8 +226,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
  #actions button,#actions .pill{height:2.78rem;padding-inline:1.12rem}
  #history .square{width:2.41rem;height:2.41rem}
  h1{font-size:1.275rem;gap:.24rem}h1 small{font-size:.745rem}
- .formToggle{padding:.27rem .46rem}
- .formToggle svg{display:none}
  #tabs{padding:.15rem}
  .tab{padding:.245rem 0;font-size:.88rem;gap:.15rem}
  #tabs .tab svg.enamel{width:1.657rem;height:1.657rem}
@@ -249,14 +238,12 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
  .bundle{flex-direction:row;gap:.435rem}
  .bundle button{font-size:.831rem;padding:.3rem .57rem}
  .inStudio #items{gap:.429rem;padding:.16rem .26rem}
- .inStudio #items .section:is(:first-child,:has(.bodyType)){display:flex;align-items:center;gap:.55rem}
- .inStudio #items .section:is(:first-child,:has(.bodyType)) h3{margin:0}
- .inStudio #items .mood,.inStudio #items .bodyType{flex:1}
+ .inStudio #items .section:first-child{display:flex;align-items:center;gap:.55rem}
+ .inStudio #items .section:first-child h3{margin:0}
+ .inStudio #items .mood{flex:1}
  .inStudio #items h3{font-size:.88rem;margin-bottom:.215rem}
- .inStudio #items .section:is(:nth-child(2),:has(.bgs)) h3{display:none}
+ .inStudio #items .section:has(.bgs) h3{display:none}
  .mood .choice img{width:1.895rem;height:1.895rem}
- .inStudio .pose .choice img{width:2.845rem;height:2.845rem}
- .inStudio .pose .choice{padding:.11rem .1rem .241rem}
  .inStudio .choice{font-size:.9rem}
  .bgs{gap:.38rem}.inStudio .bgs .scene span{height:1.97rem}
  .inStudio .bgs .scene{font-size:.813rem}
@@ -297,7 +284,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
  .brand img{width:7.82rem}
  .photoMode #items .section:has(.frames) h3{display:none}
  .inStudio .bgs .scene span{height:1.57rem}
- .inStudio .pose .choice img{width:2.42rem;height:2.42rem}
  .inStudio #items{gap:.302rem}
  #rotator{width:80%}
  #tabs .tab{min-height:2.52rem}
@@ -328,8 +314,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
  .photoMode .frames .frame i{top:-.04rem}
 }
 @media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
- .widePose.challenge #missionChip{top:15.15%}
- .widePose.challenge #missionChip span{display:none}
 }
 
 
@@ -383,4 +367,6 @@ dialog.backup [hidden]{display:none}
  dialog.lookBook .album{grid-template-columns:repeat(4,minmax(0,1fr))}
  dialog.lookBook .look img{max-height:24dvh;object-fit:contain}
 }
-
+.inStudio:not(.photoMode) #items .bgs{row-gap:.7rem}
+.inStudio:not(.photoMode) #items .bgs .scene span{height:clamp(2.1rem,8.6dvh,5.4rem)}
+.photoMode #items .bgs .scene span{height:clamp(1.5rem,5.2dvh,3.6rem)}

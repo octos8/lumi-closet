@@ -1,4 +1,4 @@
-import {names,fresh,poses,moods,stages,toneColors,dyes,slots} from './data.js'
+import {names,fresh,poseCount,moods,stages,toneColors,dyes,slots} from './data.js'
 import {missions,recordPoints,order,passLine} from './missions.js'
 
 const count=missions.length
@@ -8,6 +8,8 @@ const valid=test=>{if(!test)throw new Error('invalid profile')}
 function id(x,n,min=0){valid(Number.isInteger(x)&&x>=min&&x<n);return x}
 function arr(x,n,parse){valid(Array.isArray(x)&&x.length===n);return x.map(parse)}
 function row(x){valid(x&&typeof x==='object'&&!Array.isArray(x));return x}
+// Pictures of the retired 3D figures are taken again with the photographic model.
+export const retired=new WeakSet()
 function readState(s,old=false){
  row(s)
  const pick=arr(s.pick,6,(k,i)=>id(old&&i===3&&k===8?9:k,names[i].length))
@@ -22,7 +24,10 @@ function readState(s,old=false){
  // bag, or the handbag if an unrelated accessory was the last touched.
  if(pick[5]===8){delete more[4];delete more[5]}
  else if(slots[pick[5]]==='bag'||4 in more||5 in more)delete more[8]
- return {pick,colors,tone:id(s.tone??0,toneColors.length),more,stage:id(s.stage??0,stages.length),pose:id(s.pose??0,poses.length),expression:id(s.expression??0,moods.length),avatar:id(s.avatar??(old?0:2),3),frame:id(s.frame??0,count+1)}
+ id(s.pose??0,poseCount)
+ const state={pick,colors,tone:id(s.tone??0,toneColors.length),more,stage:id(s.stage??0,stages.length),pose:0,expression:id(s.expression??0,moods.length),avatar:2,frame:id(s.frame??0,count+1)}
+ if(id(s.avatar??(old?0:2),3)!==2)retired.add(state)
+ return state
 }
 
 function readImage(data){
@@ -73,9 +78,8 @@ export function readProfile(raw,strict=false){
    else valid(best[i]<passLine)
   })
  }
- if(source.season==='seoul'&&source.fitVersion!==3){
-  for(const item of [...book,...travel])if(item?.state.avatar===2)refitPictures.add(item)
- }
+ const refit=source.season==='seoul'&&source.fitVersion!==3
+ for(const item of [...book,...travel])if(item&&(refit||retired.has(item.state)))refitPictures.add(item)
  const v=source.volumes||{}
  const volumes={music:read(()=>readVolume(v.music,.34),.34),fx:read(()=>readVolume(v.fx,.56),.56),mute:v.mute===true}
  const mission=read(()=>id(source.mission,count,source.edition===3?-1:0),order[0])

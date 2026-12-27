@@ -60,7 +60,7 @@ async function main(){
   await snap('effect3',15,'tab:1 pick:1')
   await snap('effect4',26,'stage')
   await snap('effect5',26,'stage')
-  await snap('effect6',20,'photo pose:1 frame:2')
+  await snap('effect6',20,'photo frame:2')
   await snap('effect7',22,'closet tab:6 set')
   await snap('effect8',14,'runway')
   await snap('effect9',65)
@@ -72,7 +72,7 @@ async function main(){
   for(let i=0;i<8;i++){
    let stage=[6,2,4,5,1,3,0,7][i],look=['1 8 5 1 7 8','1 1 1 4 4 7','8 2 4 6 2 6','6 6 7 2 8 7','2 7 2 3 2 2','5 5 0 7 3 5','1 1 1 1 5 7','3 4 3 7 3 2'][i].split(' ')
    let cmds=look.map((k,j)=>'tab:'+j+(j===5?' pick:0':'')+' pick:'+k).join(' ')
-   await snap('pf'+i,32,cmds+' photo scene:'+stage+' pose:'+(i%5)+' mood:'+(i%4)+' frame:'+(1+i))
+   await snap('pf'+i,32,cmds+' photo scene:'+stage+' mood:'+(i%4)+' frame:'+(1+i))
    await adv(12,'capture')
    let data=await page.locator('img.shot').getAttribute('src')
    fs.writeFileSync('frame'+i+'.png',Buffer.from(data.split(',')[1],'base64'))

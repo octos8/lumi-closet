@@ -28,7 +28,7 @@ const {finish}=require('./result-check.cjs')
      const canScroll=items.contains(b)&&items.scrollHeight>items.clientHeight
      if(canScroll&&(y<box.top||y>=box.bottom))continue
      const hit=document.elementFromPoint(x,y)?.closest('button')
-     if(!b.matches('.formToggle'))smallest=Math.min(smallest,r.width,r.height)
+     smallest=Math.min(smallest,r.width,r.height)
      if(b!==hit)flags.push([b.dataset.act,'covered by',hit?.dataset.act||'-'])
      if(r.top<-.5||r.left<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)flags.push([b.dataset.act,'clipped'])
      const child=b.querySelector('img')

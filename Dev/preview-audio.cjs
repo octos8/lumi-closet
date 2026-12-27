@@ -7,13 +7,12 @@ module.exports=async(page,events,fps,seconds)=>{
   const ctx=new OfflineAudioContext(2,Math.ceil(seconds*44100),44100)
   const out=ctx.createGain();out.connect(ctx.destination);out.gain.value=.99
   const cue=(sound,start)=>LumiSound.voice(ctx,out,sound,start)
-  const list={tab:'tab',color:'paint',scene:'paint',frame:'paint',pose:'tab',mood:'paint',pick:'wear',gear:'wear',save:'save',capture:'shutter',runway:'roll',set:'roll',stage:'paint',random:'roll'}
+  const list={tab:'tab',color:'paint',scene:'paint',frame:'paint',mood:'paint',pick:'wear',gear:'wear',save:'save',capture:'shutter',runway:'roll',set:'roll',stage:'paint',random:'roll'}
   for(let [i,cmds] of Object.entries(events)){
    let at=i/fps,key=cmds.at(-1).split(':')[0]
    cue(key==='submit'?(at<8.5?'score':'goal'):(list[key]||'tap'),at)
    if(key==='runway'){
-    for(let j=1;j<=7;j++)cue('step',at+j*60/108)
-    cue('turn',at+5.45);cue('shutter',at+4.38);cue('shutter',at+7.96)
+    for(const t of [2.0,4.1,6.15,8.65])cue('shutter',at+t)
    }
   }
   const rendered=await ctx.startRendering(),n=rendered.length

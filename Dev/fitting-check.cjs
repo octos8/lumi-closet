@@ -29,7 +29,7 @@ async function run(){
   await p.setViewportSize({width:390,height:844});await snap('userMobile')
   await hit('tab:5');await hit('pick:8');await snap('backpack',880)
   assert.equal((await saved()).state.pick[5],8);assert.deepEqual((await saved()).state.more,{})
-  await hit('tab:6');await hit('avatar');await hit('form:2')
+  await hit('tab:6')
   await hit('book');await hit('view:0');await hit('load:0')
   assert.deepEqual((await saved()).state.pick,pick)
   await hit('lookbook');await hit('look:2')

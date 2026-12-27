@@ -162,10 +162,11 @@ dialog>.stars svg{width:2.45rem;height:2.45rem}
 
 .brand{margin-top:3.5rem}
 #runUI,#contact{display:none}
+#scenery{position:fixed;inset:0;overflow:hidden}
 body.showtime main{width:100vw}
 .showtime header,.showtime #closet,.showtime #actions,.showtime #rotator,.showtime #tools,.showtime #missionChip{display:none}
 .showtime #stage{width:100vw;height:100dvh;left:0;top:0}
-.showtime #doll{top:0;left:50%;transform:translateX(-50%);height:91dvh;width:min(100vw,96dvh);cursor:default}
+.showtime #doll{top:0;left:0;height:100dvh;width:100vw;cursor:default}
 .showtime #runUI{display:block;position:fixed;inset:0;pointer-events:none}
 .showtime #contact{display:block;position:fixed;width:min(48dvh,65vw);height:6dvh;left:50%;bottom:33%;transform:translateX(-50%);border-radius:100%;background:radial-gradient(closest-side,#37125da3,#4f1d745e 51%,#50167000);pointer-events:none}
 .showName{position:absolute;left:4%;top:4%;color:white;font:700 2.9rem/.96 F;transform:rotate(-7deg);text-shadow:0 0 .67rem #ff83ce,0 .26rem .12rem #6444a0}
@@ -174,7 +175,7 @@ body.showtime main{width:100vw}
 .controls .primary{border-radius:3rem}
 #timeline{position:absolute;bottom:0;height:.37rem;width:100%;background:linear-gradient(90deg,#b69cfa,#fca5d9,#ffe99a);transform-origin:left;transform:scaleX(0)}
 #flash{position:fixed;inset:0;background:white;opacity:0}
-@media(max-aspect-ratio:4/5){.brand{margin-top:1.8rem}.showName{top:3%;font-size:2.25rem}#rotator{bottom:13%}#closet>.titlebar{top:-3rem}.showtime #doll{width:100vw}.controls{gap:.49rem}.controls button{font-size:.96rem;padding:0 1rem}}
+@media(max-aspect-ratio:4/5){.brand{margin-top:1.8rem}.showName{top:3%;font-size:2.25rem}#rotator{bottom:13%}#closet>.titlebar{top:-3rem}.controls{gap:.49rem}.controls button{font-size:.96rem;padding:0 1rem}}
 
 h1 small{color:#796b94;font-size:.748rem;font-weight:620;letter-spacing:-.027em;margin-left:.22rem}
 .tile.equipped .tick{background:#9588b8}

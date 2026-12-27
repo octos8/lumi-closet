@@ -25,7 +25,7 @@ async function verify(channel){
   await page.goto(pathToFileURL(file).href)
   await launch()
   assert.equal(await page.evaluate(()=>!!window.LumiNative),false)
-  assert.equal(await page.locator('.formToggle').innerText().then(t=>t.includes('화보 모델')),true)
+  assert.equal(await page.locator('[data-act="avatar"]').count(),0)
   const verdict=async(points,pass)=>{
    await click('submit');await finish(page)
    assert.equal(await page.locator('#result .stamp').innerText(),pass?'성공':'실패')

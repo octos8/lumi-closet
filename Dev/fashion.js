@@ -1,5 +1,4 @@
-// Single source of truth for the Seoul outfits. Both the dressing room and the
-// alternative 3D view use these item ids, so a look can be changed in either view.
+// Single source of truth for the Seoul outfits, by item id.
 export const looks=[
  ['성수 쇼룸','드레이프 니트와 워싱 데님',[0,4,0,0,0,0]],
  ['한남 갤러리','차분한 셔츠와 플리츠',[1,0,1,0,0,0]],
@@ -14,7 +13,7 @@ export const looks=[
 // The featured outfit includes its hairstyle and hat. Keep the nine venue looks in swipe order.
 export const capLook=['볼캡 런웨이','워시드 볼캡 · 로우 플리츠 · 페니 로퍼',[2,0,1,8,4,0]]
 export function wearLook(s,[,,pick],defaults){
- Object.assign(s,{pick:[...pick],more:{},colors:pick.map((n,j)=>defaults[j][n]),expression:0,pose:0,avatar:2})
+ Object.assign(s,{pick:[...pick],more:{},colors:pick.map((n,j)=>defaults[j][n]),expression:0,pose:0})
 }
 export function nearestLook(s){
  let ix=0,best=-1

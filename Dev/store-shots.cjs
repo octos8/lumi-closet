@@ -79,7 +79,7 @@ async function capture(browser,dir,width,height){
  await go('closet '+best(0)+' tab:6 set studio mood:0 closet',32)
  await go('runway',1)
  await page.waitForFunction(()=>document.body.classList.contains('showtime'),null,{polling:90,timeout:60000})
- await snap('06-Runway','',81)
+ await snap('06-Show','',57)
  await go('endShow',17)
  await snap('07-Album','missions travel',14)
  assert.equal(await page.locator('.tourItem .shotMini').count(),8)

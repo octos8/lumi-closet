@@ -30,9 +30,8 @@ dialog::backdrop{background:#231e1b66;backdrop-filter:blur(8px)}
 #closet:before,#closet:after,#items .tile.active:before,#items .tile.active:after,.swatch:after{content:none}
 h1,dialog h2,.section h3{color:var(--ink);font-weight:760;letter-spacing:-.048em;text-shadow:none}
 h1{font-size:1.44rem;gap:.4rem}
-h1 svg,h1 small,.formToggle svg,.formToggle span,.currentFrame{color:var(--berry);fill:none;stroke-width:1.84}
+h1 svg,h1 small,.currentFrame{color:var(--berry);fill:none;stroke-width:1.84}
 h1 small{font-weight:590}
-.formToggle{padding:.36rem .68rem;color:var(--berry);border:1px solid #e2d7d3;background:#f7f2ef;box-shadow:none;gap:.33rem}
 .square{background:transparent;border:1px solid var(--line);color:#483333;box-shadow:none;border-radius:.64rem}
 .pill,.bubble,#tools .bubble,#rotator .bubble,#missionChip button,#actions .pill:last-child{
  color:var(--ink);background:#fffdf9ee;backdrop-filter:blur(13px);border:1px solid #fffefa99;box-shadow:var(--shadow);text-shadow:none
@@ -84,8 +83,8 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
 #toast{color:#fffefa;box-shadow:var(--shadow);background:#2e2625ed}
 .photoMode #studioSky{box-shadow:0 0 0 100vw #1e131290,0 .65rem 3rem #200a2499}
 .photoMode #frameView{outline:.17rem solid #fffdf3;box-shadow:0 0 0 .24rem #c4aea3}
-.choice,.choice.frame,.bodyType button{background:#f4f0ed;color:#524340;border-radius:.71rem;box-shadow:none;border:1px solid #eae3dc}
-.choice.on,.bodyType .choice.on,.choice.frame.on,.mission.active{background:#382e2d;color:white;border-color:#382e2d;box-shadow:none}
+.choice,.choice.frame{background:#f4f0ed;color:#524340;border-radius:.71rem;box-shadow:none;border:1px solid #eae3dc}
+.choice.on,.choice.frame.on,.mission.active{background:#382e2d;color:white;border-color:#382e2d;box-shadow:none}
 .choice.frame.locked{color:var(--muted)}
 .bgs .scene,.trip b,.briefTop span{color:var(--muted)}
 .scene span{border:1px solid var(--line)}
@@ -99,10 +98,9 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
 .trip i{background:var(--strawberry)}
 .inStudio #items h3{color:#433633;font-weight:705}
 .inStudio #items{scrollbar-color:#d0c5bc transparent}
-.inStudio :is(.mood,.pose) .choice:not(.on){background:#f1ede9;border-color:var(--line);box-shadow:none}
-.inStudio :is(.mood,.pose) .choice.on{border-color:#382e2d;box-shadow:none}
+.inStudio .mood .choice:not(.on){background:#f1ede9;border-color:var(--line);box-shadow:none}
+.inStudio .mood .choice.on{border-color:#382e2d;box-shadow:none}
 .inStudio .mood .choice img{background:#fff9f4;box-shadow:0 0 0 .067rem #eae4de}
-.modeTip{font-size:.885rem;line-height:1.44;color:var(--muted);font-weight:535}
 .modeList{display:grid;gap:.6rem}
 .viewOption{width:100%;display:flex;justify-content:start;text-align:left;gap:1rem;padding:.6rem 1.2rem .6rem .6rem;border:1px solid var(--line);border-radius:.81rem;background:var(--soft)}
 .viewOption.on{color:var(--berry);border-color:var(--berry);background:#f8eeea}
@@ -160,9 +158,7 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
  .capName b{font-size:.96rem}
  .capName small{font-size:.71rem;white-space:normal;line-height:1.25}
  .capAction{font-size:.8rem;padding:.59rem .53rem .59rem .76rem;gap:.1rem}
- .modeTip{font-size:.775rem}
  .primary,.secondary{min-height:2.77rem}
- .formToggle{font-size:.789rem}
 }
 @media(orientation:landscape) and (max-height:535px){
  .wide.presetDialog{padding:.86rem;gap:.58rem}
@@ -178,11 +174,8 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
  body:not(.inStudio) #closet>.titlebar{left:.73rem;right:.73rem}
  body:not(.inStudio) h1{display:flex;font-size:0;gap:0}
  body:not(.inStudio) h1>svg,body:not(.inStudio) h1 small{display:none}
- .formToggle{color:#382d2b;background:#fffdfaf7;box-shadow:var(--shadow);margin:0;border-color:#fff9;height:2.14rem;border-radius:.7rem;padding-inline:.59rem}
- .formToggle svg{width:1.11rem;height:1.11rem}
 }
 @media(min-aspect-ratio:4/5) and (max-width:1200px){
- h1:has(.formToggle) small{font-size:.66rem}
 }
 /* More than nine garments: keep the familiar tile size and scroll. The next row peeks in as a hint. */
 #items:has(>.tile:nth-child(10)){grid-template-rows:none;grid-auto-rows:29.4%;align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c9b9ae transparent}

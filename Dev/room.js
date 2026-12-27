@@ -1,50 +1,44 @@
-import {mannequin} from './render.js'
 import {photoStudio,readFashion} from './editorial.js'
-// A fixed-pose photographic fitting room and a separately rigged 3D preview.
+// A fixed-pose photographic fitting room, and a lookbook show filmed from the same picture.
+// Shots are [time, zoom, height on the figure at the centre of the frame]. No height means the full length.
+const shots=[[0,.94],[2.0,1],[2.9,2.5,.885],[4.1,2.35,.835],[5.1,1.62,.33],[6.15,1.72,.265],[7.0,3,.115],[7.75,3.1,.112],[8.65,1],[9.6,1.03]]
+const ease=x=>x*x*(3-2*x)
 export async function fittingRoom(canvas,state){
- const fashion=await readFashion(),studio=photoStudio(fashion),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
- const g=canvas.getContext('2d'),threeCanvas=document.createElement('canvas')
- let portrait,key='',size=[1,1,1],drama=false,zoom=1,goal=1,dirty=true,model=null,inflight
- const planar=()=>!drama&&(state.avatar===2||!model)
+ const studio=photoStudio(await readFashion()),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
+ const g=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)')
+ let portrait,key='',size=[1,1,1],time=-1,zoom=1,goal=1,dirty=true
  function wear(){
   const next=JSON.stringify([state.pick,state.colors,state.tone,state.more,state.expression])
-  if(state.avatar===2||!model){
-   if(next!==key){portrait=studio.compose(state);key=next}
-  }
-  if(!planar())model.wear()
+  if(next!==key){portrait=studio.compose(state);key=next}
   dirty=true
  }
  function refresh(w,h){
   if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;dirty=true}
  }
  function correctDimensions(){
-  refresh(Math.round(size[0]*size[2]),Math.round(size[1]*size[2]))
-  if(!planar())model.resize(...size)
-  dirty=true
+  refresh(Math.round(size[0]*size[2]),Math.round(size[1]*size[2]));dirty=true
  }
- async function ensure3d(){
-  if(model)return true
-  if(inflight)return inflight
-  inflight=(async()=>{
-   try{
-    model=await mannequin(threeCanvas,state,fashion)
-    model.resize(...size)
-    return true
-   }catch(e){console.warn('3D 미리보기 사용 불가',e.message);return false}
-  })()
-  return inflight
+ // During the show the feet stay clear of the buttons.
+ function layout(scale){
+  const {width:w,height:h}=canvas,on=time>=0,fit=Math.min(on?.8:.87,w/h*1.994),height=h*fit*scale
+  return {height,y:h*((on?.874:.914)-fit*1240/1260)-(scale-1)*h*.019}
  }
- function copy(){
-  g.clearRect(0,0,canvas.width,canvas.height)
-  g.drawImage(threeCanvas,0,0,canvas.width,canvas.height)
+ function camera(t){
+  const {height,y}=layout(1),h=canvas.height,full=(h*.5-y)/height
+  if(still.matches)return {scale:1,focus:full}
+  let n=shots.findIndex(s=>s[0]>t);if(n<0)n=shots.length-1
+  const a=shots[n-1],b=shots[n],p=ease(Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))))
+  return {scale:a[1]*(b[1]/a[1])**p,focus:(a[2]??full)*(1-p)+(b[2]??full)*p}
  }
  function photo(scale=zoom){
   const {width:w,height:h}=canvas
   g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
-  const fit=Math.min(.87,w/h*1.994)
-  const height=h*fit*scale,width=height*640/1260
-  const x=(w-width)/2,y=h*(.914-fit*1240/1260)-(scale-1)*h*.019
-  const base=y+height*1240/1260
+  let {height,y}=layout(scale)
+  if(time>=0){
+   const c=camera(time);height=layout(1).height*c.scale;y=h*.5-c.focus*height
+   view.zoom=c.scale
+  }
+  const width=height*640/1260,x=(w-width)/2,base=y+height*1240/1260
   view.floor=view.base=base/h;view.scale=height/(5.016*h)
   g.save();g.translate(w*.5,base)
   const spots=portrait.contacts.flatMap(([cx,cy,r])=>[[cx,cy-.002,r*1.63,.014,.22],[cx,cy-.0015,r,.0068,.51]])
@@ -56,55 +50,31 @@ export async function fittingRoom(canvas,state){
   }
   g.restore()
   g.drawImage(portrait,x,y,width,height)
+  // The stage lights come up on a silhouette.
+  const dark=time<0||still.matches?0:.86*(1-ease(Math.min(1,time/1.25)))
+  if(dark>0){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(24,11,17,'+dark+')';g.fillRect(0,0,w,h);g.restore()}
   dirty=false
  }
  function render(dt=0){
-  if(planar()){
-   if(Math.abs(goal-zoom)>.0001){
-    zoom+=(goal-zoom)*(1-Math.exp(-dt*18))
-    if(Math.abs(goal-zoom)<.0008)zoom=goal
-    dirty=true
-   }
-   if(dirty)photo()
-  }else{
-   if(threeCanvas.width!==canvas.width||threeCanvas.height!==canvas.height)model.resize(...size)
-   model.render(dt);copy()
+  if(Math.abs(goal-zoom)>.0001){
+   zoom+=(goal-zoom)*(1-Math.exp(-dt*18))
+   if(Math.abs(goal-zoom)<.0008)zoom=goal
+   dirty=true
   }
+  if(dirty)photo()
  }
- function resize(w,h,d){
-  size=[w,h,d];correctDimensions()
-  if(planar())photo()
-  else copy()
- }
- function snapshot(w,h,composed,space){
-  refresh(w,h)
-  if(planar())photo(composed?1:goal)
-  else{model.snapshot(w,h,composed,space);copy()}
- }
- if(state.avatar!==2&&!await ensure3d())state.avatar=2
  wear()
- return {wear,render,snapshot,resize,ensure3d,
-  get view(){return planar()?view:model.view},
-  ground(){return planar()?view.base:model.ground()},
-  get turning(){return !planar()&&model.turning},
-  reset(){goal=zoom=1;dirty=true;model?.reset()},
-  toggle(){return model?.toggle()},
+ return {wear,render,view,
+  resize(w,h,d){size=[w,h,d];correctDimensions();photo()},
+  snapshot(w,h,composed){refresh(w,h);photo(composed?1:goal)},
+  reset(){goal=zoom=1;dirty=true},
   show(t){
-   const start=drama!==(t>=0)
-   drama=t>=0
-   if(start){goal=zoom=1;wear();correctDimensions()}
-   model?.show(t)
+   if(time>=0!==t>=0){goal=zoom=1;view.zoom=1}
+   time=t;dirty=true
   },
-  pop(){if(!planar())model.pop()},
-  zoom(d=0){if(!planar())return model.zoom(d)
+  zoom(d=0){
    goal=d?Math.min(3.12,Math.max(1,goal+d)):(goal>1.01?1:2.36)
    return goal
-  },
-  spin(d){if(!planar())model.spin(d)},
-  setAngle(a){model?.setAngle(a)},
-  async switchMode(){
-   if(state.avatar!==2&&!await ensure3d())state.avatar=2
-   wear();correctDimensions()
   }
  }
 }

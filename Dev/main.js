@@ -1,5 +1,5 @@
-import {chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,id,reward,toneColors,moods,poses,stages} from './data.js'
-import {readProfile,importFile,exportFile,refitPictures} from './profile.js'
+import {chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,id,reward,toneColors,moods,stages} from './data.js'
+import {readProfile,importFile,exportFile,refitPictures,retired} from './profile.js'
 import {icon} from './icons.js'
 import {printTravelAlbum} from './album.js'
 import {fittingRoom} from './room.js'
@@ -10,7 +10,6 @@ import {scenery,atmosphere} from './effects.js'
 import {decorate,charm} from './frames.js'
 import {missions,score,judge,order,weights,suggestion,nextMission,passLine} from './missions.js'
 import {resultPage} from './result.js'
-import {headroom} from './render.js'
 import {unlock,play,volume,volumes} from './audio.js'
 const $=s=>document.querySelector(s),get=id=>document.getElementById(id),html=(id,v)=>get(id).innerHTML=v
 const stickers=JSON.parse(get('stickers').textContent)
@@ -29,11 +28,9 @@ const travel=missions.map((_,i)=>saved.travel?.[i]||null)
 let mission=saved.edition===3&&(saved.mission===-1||missions[saved.mission])?saved.mission:saved.mission>=0&&missions[saved.mission]?saved.mission:order[0]
 let advice=-1,lastMission=saved.lastMission??order[0]
 if(mission>=0){state.stage=missions[mission].stage;lastMission=mission}
-if(saved.season!=='seoul'&&saved.state){
- if(saved.state.avatar!==2){
-  history.push(copyState(saved.state))
-  Object.assign(state,fresh(),{tone:saved.state.tone??0,stage:mission>=0?missions[mission].stage:saved.state.stage})
- }
+if(saved.season!=='seoul'&&retired.has(saved.state)){
+ history.push(copyState(saved.state))
+ Object.assign(state,fresh(),{tone:saved.state.tone??0,stage:mission>=0?missions[mission].stage:saved.state.stage})
 }
 // The outfit worn when the current mission began is the "before" picture.
 const startKey='lumi.closet.start',resultKey='lumi.closet.result'
@@ -49,7 +46,6 @@ function rememberStart(look=state){
 }
 if(mission>=0&&!start)rememberStart()
 function copyState(s){return structuredClone(s)}
-state.avatar??=2
 state.frame??=0
 Object.assign(volumes,saved.volumes)
 const copy=x=>structuredClone(x)
@@ -74,28 +70,27 @@ function showtime(t){
   play('roll')
   get('showPause').textContent='일시 정지'
  }else renderer.reset()
+ lightStage()
+}
+// The stage behind moves less than the model, so a close-up still has depth.
+function lightStage(){
+ const z=runway>=0?renderer.view.zoom||1:1,sh=get('contact')
+ sh.style.bottom=(97-100*renderer.view.base)+'%'
+ sh.style.transform='translateX(-50%) scale('+z+')'
+ sky.style.transform=z<=1?'':'scale('+(1+(z-1)*.22).toFixed(4)+')'
 }
 function updateRunway(dt){
  if(runway<0||paused)return
  let old=runway
  runway=Math.min(runtime,runway+dt)
  renderer.show(runway)
- for(let i=1;i<=7;i++){
-  const beat=i*60/108
-  if(old<beat&&runway>=beat)play('step')
- }
- if(old<5.45&&runway>=5.45)play('turn')
- for(let t of [4.38,7.96]){
+ for(let t of [2.0,4.1,6.15,8.65]){
   if(old<t&&runway>=t){
    play('shutter');sparkle(true)
    get('flash').animate([{opacity:.61},{opacity:0}],{duration:330})
   }
  }
- let p=Math.min(1,Math.max(0,(runway+.75)/4.97))
- let sc=p*p*(3-2*p)
- const sh=get('contact')
- sh.style.bottom=(97-91*renderer.ground())+'%'
- sh.style.transform='translateX(-50%) scale('+(.62+.38*sc)+')'
+ lightStage()
  get('timeline').style.transform='scaleX('+(runway/runtime)+')'
  if(runway>=runtime){paused=true;get('showPause').textContent='다시 보기'}
 }
@@ -137,8 +132,8 @@ function setVenue(){
  if(mission>=0&&screen==='closet')state.stage=missions[mission].stage
 }
 function sync(sound,animated=false,old){
- setVenue();if(state.avatar!==2&&old?.avatar!==state.avatar)renderer.switchMode().then(()=>{heads();resize();save()});else renderer.wear()
- if(animated){renderer.pop();sparkle(sound==='roll')}
+ setVenue();renderer.wear()
+ if(animated)sparkle(sound==='roll')
  else if(sound==='paint'&&old?.colors.some((v,i)=>v!==state.colors[i]))sparkle(false,true)
  play(sound);paint();save()
 }
@@ -149,7 +144,7 @@ function undo(re=false){
 }
 function backdrop(){
  let r=stage.getBoundingClientRect(),cr=doll.getBoundingClientRect(),w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1)
- const stamp=[w,h,d,runway>=0,closeup,state.avatar,state.pose===3,state.stage,r.x,r.width,cr.width,cr.height].join(',')
+ const stamp=[w,h,d,runway>=0,closeup,state.stage,r.x,r.width,cr.width,cr.height].join(',')
  if(sky.dataset.view===stamp)return
  const change=sky.dataset.room!==undefined&&sky.dataset.room!==String(runway>=0?4:state.stage)
  sky.dataset.room=runway>=0?4:state.stage
@@ -160,7 +155,7 @@ function backdrop(){
  }
  sky.width=Math.round(w*d);sky.height=Math.round(h*d)
  if(runway>=0){catwalk(sky);return}
- let base=(cr.y+cr.height*(.5+2.386/Math.max(5.78,(state.avatar?state.pose===3?4.11:3.27:3.74)*cr.height/cr.width)))/h
+ let base=(cr.y+cr.height*(.5+2.386/Math.max(5.78,3.27*cr.height/cr.width)))/h
  drawSky(sky,state.stage,w/h,(r.x+r.width/2)/w,closeup?1.36:base,Math.min(r.width*.958,cr.height*.912)/w)
  document.body.classList.toggle('night',[1,4,6].includes(state.stage))
 }
@@ -178,11 +173,11 @@ function viewfinder(){
  const r=mat.getBoundingClientRect(),scale=Math.min(2,1.15*1440/Math.max(1,r.width))
  const w=Math.round(r.width*scale),h=Math.round(r.height*scale)
  if(!w||!h)return
- let stamp=[w,h,state.stage,state.frame,state.avatar,state.pick[3],state.pick[4],closeup].join()
+ let stamp=[w,h,state.stage,state.frame,state.pick[3],state.pick[4],closeup].join()
  if(mat.dataset.config===stamp)return
  mat.dataset.config=stamp
  for(let el of [art,mat]){el.width=w;el.height=h}
- const hs=(state.pick[4]===4?.38:state.pick[3]===2||[6,7].includes(state.pick[4])?.19:0)*(state.avatar?.68:1)
+ const hs=(state.pick[4]===4?.38:state.pick[3]===2||[6,7].includes(state.pick[4])?.19:0)*.68
  drawSky(art,state.stage,.8,.5,closeup?1.28:.02+.946*(.5+(2.386+hs*.411)*.99649/(5.78+hs)),.922,true)
  const g=mat.getContext('2d')
  sign(g,w,h);decorate(g,w,h,state.frame)
@@ -202,12 +197,9 @@ const starRow=n=>'<div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=n?'lit
 function heads(){
  document.body.classList.toggle('challenge',mission>=0&&screen==='closet')
  $('nav').innerHTML=pill('missions','trophy','미션',mission>=0)+pill('book','album','코디북')+circle('sound',volumes.mute?'mute':'sound','사운드 설정')+circle('help','help','도움말')
- html('tools',screen==='closet'?circle('random','dice','랜덤 코디')+circle('studio','face','표정 · 포즈 · 피부 톤')+circle('stage','bg',mission>=0?'다른 장소 미션':'배경 바꾸기')+circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기'):circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기')+circle('front','reset','정면 보기'))
- const editorial=state.avatar===2
- document.body.classList.toggle('editorial',editorial)
- doll.setAttribute('aria-label',editorial?'화보 모델. 좌우로 쓸어 룩 바꾸기, 휠로 확대':'3D 모델. 드래그로 회전, 휠로 확대')
- html('rotator',circle('left','left',editorial?'이전 추천 코디':'왼쪽으로 회전')+circle('right','right',editorial?'다음 추천 코디':'오른쪽으로 회전'))
- html('actions',(editorial?pill('lookbook','album','서울 룩북'):pill('turn','rotate',renderer.turning?'회전 멈춤':'360° 회전',renderer.turning))+(mission>=0&&screen==='closet'?pill('photo','camera','촬영'):'')+pill('runway','spark',editorial?'3D 런웨이':'런웨이'))
+ html('tools',screen==='closet'?circle('random','dice','랜덤 코디')+circle('studio','face','표정 · 피부 톤')+circle('stage','bg',mission>=0?'다른 장소 미션':'배경 바꾸기')+circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기'):circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기')+circle('front','reset','정면 보기'))
+ html('rotator',circle('left','left','이전 추천 코디')+circle('right','right','다음 추천 코디'))
+ html('actions',pill('lookbook','album','서울 룩북')+(mission>=0&&screen==='closet'?pill('photo','camera','촬영'):'')+pill('runway','spark','화보 쇼'))
  let chip=get('missionChip')
  if(mission>=0&&screen==='closet'){
   const m=missions[mission]
@@ -226,14 +218,6 @@ function thumbnail(c,i){
  const chosen=state.pick[c]===i?state.colors[c]:(c===5?state.more[i]:undefined)??defaults[c][i]
  return Array.isArray(handle)?handle[chosen]:handle
 }
-function avatarButton(){
- const name=['인형형','3D 모델','화보 모델'][state.avatar]
- return '<button type="button" class="formToggle" data-act="avatar" aria-label="아바타 선택. 현재 '+name+'">'+icon('face')+name+'<span>⌄</span></button>'
-}
-function selectAvatar(){
- popDialog('아바타 선택','<div class="modeList">'+['화보 모델','3D 모델','인형형'].map((name,j)=>
-  '<button class="viewOption '+(state.avatar===2-j?'on':'')+'" data-act="form:'+(2-j)+'"><img src="'+stickers[2-j].mood0+'" alt=""><span><b>'+name+'</b><small>'+['화보 비율 그대로 정면 피팅','360° 회전과 포즈 5종','인형 비율의 3D 피팅'][j]+'</small></span>'+icon(state.avatar===2-j?'check':'right')+'</button>').join('')+'</div>')
-}
 function openEditorial(){
  const [title,description,picks]=capLook
  const on=picks.every((n,c)=>n===state.pick[c]&&state.colors[c]===defaults[c][n])&&!Object.keys(state.more||{}).length
@@ -243,19 +227,18 @@ function openEditorial(){
  }).join('')
  const feature='<button type="button" class="capLook" data-act="capLook" aria-pressed="'+on+'"><span class="capItems">'+items+'</span><span class="capName"><b>'+title+'</b><small>'+description+'</small></span><span class="capAction">'+(on?'착용 중'+icon('check'):'입어 보기'+icon('right'))+'</span></button>'
  popDialog('서울 룩북',feature+'<div class="fashionGrid">'+looks.map(([name,note],ix)=>
-  '<button class="preset '+(state.pick.slice(0,3).every((q,j)=>q===looks[ix][2][j])?'worn':'')+'" data-act="look:'+ix+'"><img src="'+stickers[2]['look'+ix]+'" alt="'+note+'"><b>'+name+'</b><small>'+note+'</small></button>').join('')+'</div>',true)
+  '<button class="preset '+(state.pick.slice(0,3).every((q,j)=>q===looks[ix][2][j])?'worn':'')+'" data-act="look:'+ix+'"><img src="'+stickers['look'+ix]+'" alt="'+note+'"><b>'+name+'</b><small>'+note+'</small></button>').join('')+'</div>',true)
  dialog.classList.add('presetDialog')
 }
 function chooseLook(look){
  close();front()
  edit(()=>wearLook(state,look,defaults),'wear',true)
- toast(look===capLook?'볼캡 코디를 입었어요. 3D 런웨이에서 걸어 보세요.':look[0]+' · '+look[1])
+ toast(look===capLook?'볼캡 코디를 입었어요. 화보 쇼에서 가까이 볼 수 있어요.':look[0]+' · '+look[1])
 }
 function wardrobe(){
  const count=records.slice(0,6).filter(x=>x===3).length
  const bonusActive=cat<6&&state.pick[cat]===bonus(cat)
  header(cat===6?'오비트 컬렉션 <small>'+count+' / 6</small>':cat===5?'소품 <small>한 번 더 눌러 빼기</small>':bonusActive?'나의 옷장 <small>★ '+names[cat][bonus(cat)]+' 착용 중</small>':'나의 옷장',cat===6?'spark':'hanger')
- $('h1').insertAdjacentHTML('beforeend',avatarButton())
  html('tabs',[...categories,'treasure'].map((c,i)=>button('tab:'+i,c,titles[i]||'보상','tab'+(cat===i?' active':''),'','aria-pressed="'+(i===cat)+'"')).join(''))
  if(cat===6){
   const tiles=categories.map((k,c)=>{
@@ -296,7 +279,7 @@ function revealTile(){
  else if(r.bottom>box.bottom)panel.scrollTop+=r.bottom-box.bottom+pad
 }
 function choices(arr,sel,act){
- return '<div class="choices '+act+'">'+arr.map((t,i)=>'<button type="button" class="choice '+(i===sel?'on':'')+'" data-act="'+act+':'+i+'" aria-pressed="'+(i===sel)+'"><img src="'+stickers[state.avatar][act+i]+'" alt=""><span>'+t+'</span></button>').join('')+'</div>'
+ return '<div class="choices '+act+'">'+arr.map((t,i)=>'<button type="button" class="choice '+(i===sel?'on':'')+'" data-act="'+act+':'+i+'" aria-pressed="'+(i===sel)+'"><img src="'+stickers[act+i]+'" alt=""><span>'+t+'</span></button>').join('')+'</div>'
 }
 function backgrounds(){
  return '<div class="bgs">'+stages.map((n,i)=>'<button class="scene s'+i+(state.stage===i?' on':'')+'" data-act="scene:'+i+'"><span style="background-image:url('+background(i)+')">'+(state.stage===i?icon('check'):'')+'</span>'+n+'</button>').join('')+'</div>'
@@ -309,16 +292,13 @@ function studio(){
   return '<button data-act="frame:'+i+'" title="'+t+' 프레임" aria-label="'+t+' 프레임'+(locked?' 잠김':'')+'" aria-pressed="'+(state.frame===i)+'" class="choice frame '+(state.frame===i?'on ':'')+(locked?'locked':'')+'">'+(i?'<img src="'+charms[i-1]+'" alt="">':icon('no'))+'<span>'+t+'</span>'+(locked?'<i>'+icon('trophy')+'</i>':'')+'</button>'
  }).join('')+'</div>'
  const panel=get('items'),y=panel.scrollTop
- if(screen==='studio')$('h1').insertAdjacentHTML('beforeend',avatarButton())
- const forms='<div class="bodyType">'+[2,1,0].map((n,j)=>button('form:'+n,j===0?'camera':j===1?'face':'star',['화보','3D 모델','인형'][j],'choice '+(state.avatar===n?'on':''))).join('')+'</div>'
- panel.innerHTML=line('표정',choices(moods,state.expression,'mood'))+(state.avatar===2?line('화보 촬영','<p class="modeTip">정면으로 촬영해요. 3D 모델을 고르면 회전과 포즈를 사용할 수 있어요.</p>'):line('포즈',choices(poses,state.pose,'pose')))+line('피부 톤','<div class="tones">'+swatches(toneColors,state.tone,'tone',['살구','허니','브론즈','코코아'])+'</div>')+(screen==='studio'?line('아바타',forms):'')+line('스튜디오 배경',backgrounds())+(screen==='photo'?line('사진 프레임 <small class="currentFrame">'+(state.frame?missions[state.frame-1].frame:'기본')+'</small>',frames):'')
+ panel.innerHTML=line('표정',choices(moods,state.expression,'mood'))+line('피부 톤','<div class="tones">'+swatches(toneColors,state.tone,'tone',['살구','허니','브론즈','코코아'])+'</div>')+line('스튜디오 배경',backgrounds())+(screen==='photo'?line('사진 프레임 <small class="currentFrame">'+(state.frame?missions[state.frame-1].frame:'기본')+'</small>',frames):'')
  panel.scrollTop=y
  html('bottomActions',main('closet','left','옷장으로',true)+(screen==='photo'?main('capture','camera','사진 찍기'):main('photo','camera','포토 모드')))
 }
 function paint(){
  const keep=document.activeElement?.dataset?.act
  document.body.classList.toggle('photoMode',screen==='photo')
- document.body.classList.toggle('widePose',state.avatar!==2&&state.pose===3)
  document.body.classList.toggle('inStudio',screen!=='closet')
  document.body.classList.toggle('accessories',cat===5&&screen==='closet')
  heads();if(screen==='closet')wardrobe();else studio()
@@ -409,15 +389,14 @@ function begin(i,hint=-1){
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name
 const sameLook=(a,b)=>['pick','colors','more'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]))
-// Pose, face, skin tone, place and framing all come from the submission. Only the clothes differ.
+// Face, skin tone, place and framing all come from the submission. Only the clothes differ.
 function resultShots(from){
- const now=copy(state),space=Math.max(headroom(now),headroom(from))
- const after=capture(false,960,1200,space)
+ const now=copy(state),after=capture(false,960,1200)
  if(sameLook(from,now))return {before:after,after,same:true}
  try{
   Object.assign(state,{pick:[...from.pick],colors:[...from.colors],more:{...from.more}})
   renderer.wear()
-  return {before:capture(false,960,1200,space),after,same:false}
+  return {before:capture(false,960,1200),after,same:false}
  }finally{Object.assign(state,now);renderer.wear();resize()}
 }
 function grade(i){
@@ -513,14 +492,14 @@ dialog.addEventListener('input',e=>{
 })
 dialog.addEventListener('change',e=>{if(e.target.dataset.sound==='fx')play('wear')})
 function help(){
- popDialog('루미 클로젯',text('장소별로 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이에요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 아바타 선택에서 3D 모델로 바꾸면 회전과 포즈를 쓸 수 있어요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 런웨이에서 워킹을 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤·표정·포즈를 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 또는 회전 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
+ popDialog('루미 클로젯',text('장소별로 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이에요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
 }
-function capture(full=false,w=full?1440:448,h=full?1800:560,space){
+function capture(full=false,w=full?1440:448,h=full?1800:560){
  const c=document.createElement('canvas');c.width=w;c.height=h
  const g=c.getContext('2d')
  const detail=full&&closeup
  const sh=detail?h:Math.round(h*.946),y=detail?0:.02*h
- renderer.snapshot(w,sh,!full,space)
+ renderer.snapshot(w,sh,!full)
  drawSky(c,state.stage,w/h,.5,detail?1.28:y/h+renderer.view.base*sh/h,.922,true)
  atmosphere(g,w,h,state.stage,fx.time,false,true)
  g.drawImage(doll,0,y,w,sh)
@@ -615,7 +594,7 @@ async function applyProfile(){
  rememberStart();lastResult=null
  try{sessionStorage.removeItem(resultKey)}catch{}
  disk=true;history=[];future=[];advice=-1;focused=0;cat=0
- close();front();await renderer.switchMode();changeScreen('closet');resize();refitSavedPhotos();save()
+ close();front();renderer.wear();changeScreen('closet');resize();refitSavedPhotos();save()
  toast('기록을 불러왔어요. 코디북에서 되돌릴 수 있어요.')
 }
 function viewLook(i){
@@ -642,7 +621,7 @@ function equip(c){
 }
 async function act(cmd){
  const [a,index]=cmd.split(':'),i=Number(index)
- if(!['submit','skip','replay','capture','random','save','pick','color','tab','pose','tone','mood','scene','undo','redo','turn','zoom'].includes(a))play('tap')
+ if(!['submit','skip','replay','capture','random','save','pick','color','tab','tone','mood','scene','undo','redo','zoom'].includes(a))play('tap')
  if(page.open&&!['submit','skip','replay','compare'].includes(a)){
   if(!page.settled)return
   const r=page.data
@@ -653,7 +632,7 @@ async function act(cmd){
  case 'lookbook':openEditorial();break
  case 'capLook':chooseLook(capLook);break
  case 'look':chooseLook(looks[i]);break
- case 'runway':if(await renderer.ensure3d())showtime(0);else toast('이 기기에서는 3D 미리보기를 열 수 없어요.');break
+ case 'runway':showtime(0);break
  case 'endShow':showtime(-1);break
  case 'endPhoto':showtime(-1);changeScreen('photo');break
  case 'pause':
@@ -678,19 +657,14 @@ async function act(cmd){
  case 'undo':undo();break
  case 'redo':undo(true);break
  case 'reset':confirmAction('첫 코디로 돌아갈까요?','clear','처음으로');break
- case 'clear':close();front();edit(()=>Object.assign(state,fresh(),{frame:0,avatar:state.avatar}),'pop',true);break
+ case 'clear':close();front();edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':randomize();break
  case 'studio':changeScreen('studio');break
  case 'closet':changeScreen('closet');break
  case 'photo':changeScreen('photo');break
- case 'avatar':selectAvatar();break
- case 'form':
-  if(i!==2&&!await renderer.ensure3d()){toast('이 기기에서는 3D 미리보기를 열 수 없어요.');break}
-  close();front();edit(()=>state.avatar=i,'wear',true);resize();break
  case 'stage':if(mission>=0){missionMenu();break}edit(()=>state.stage=(state.stage+1)%stages.length,'paint');toast(stages[state.stage]);break
  case 'scene':edit(()=>state.stage=i,'paint');break
  case 'mood':edit(()=>state.expression=i,'paint');break
- case 'pose':edit(()=>state.pose=i,'tab');break
  case 'tone':edit(()=>state.tone=i,'paint');break
  case 'frame':
   if(i&&records[i-1]<3){toast('「'+missions[i-1].name+'」 미션에서 별 3개를 모아 보세요.');break}
@@ -714,12 +688,10 @@ async function act(cmd){
   break
  }
  case 'left':case 'right':
-  if(state.avatar===2)chooseLook(looks[(nearestLook(state)+(a==='left'?-1:1)+looks.length)%looks.length])
-  else{renderer.spin((a==='left'?-1:1)*Math.PI/4);heads()}
+  chooseLook(looks[(nearestLook(state)+(a==='left'?-1:1)+looks.length)%looks.length])
   break
  case 'front':front();break
  case 'zoom':magnify(renderer.zoom()>1);play('tab');break
- case 'turn':renderer.toggle();play('tab');heads();break
  case 'missions':missionMenu();break
  case 'mission':brief(i);break
  case 'brief':brief(mission);break
@@ -733,7 +705,7 @@ async function act(cmd){
  case 'compare':page.compare(i);break
  case 'reward':close();state.frame=mission+1;advice=-1;changeScreen('photo');save();break
  case 'help':help();break
- case 'credits':popDialog('제작 정보',text('Lumi Closet · Seoul Edition · 오리지널 화보 모델과 Blender 3D 의상')+text('오리지널 BGM 〈Soda Satellite〉 · 효과음 Web Audio')+text('글꼴  Pretendard · Fredoka')+'<details><summary>오픈소스 라이선스</summary><pre></pre></details>'+main('help','left','도움말',true));dialog.querySelector('pre').textContent=get('licenses').textContent;break
+ case 'credits':popDialog('제작 정보',text('Lumi Closet · Seoul Edition · 오리지널 화보 모델과 의상')+text('오리지널 BGM 〈Soda Satellite〉 · 효과음 Web Audio')+text('글꼴  Pretendard · Fredoka')+'<details><summary>오픈소스 라이선스</summary><pre></pre></details>'+main('help','left','도움말',true));dialog.querySelector('pre').textContent=get('licenses').textContent;break
  case 'sound':soundMenu();break
  case 'mute':volumes.mute=!volumes.mute;volume();soundMenu();save();heads();break
  case 'book':showBook();break
@@ -746,7 +718,7 @@ async function act(cmd){
  case 'replace':confirmAction('이 코디를 덮어쓸까요?','overwrite:'+i,'덮어쓰기');break
  case 'overwrite':close();addLook(i);break
  case 'view':viewLook(i);break
- case 'load':close();front();edit(()=>Object.assign(state,{more:{},avatar:0},copy(book[i].state)),'wear',true);break
+ case 'load':close();front();edit(()=>Object.assign(state,{more:{}},copy(book[i].state)),'wear',true);break
  case 'remove':confirmAction('이 코디를 삭제할까요?','delete:'+i,'삭제');break
  case 'delete':book.splice(i,1);save();showBook();break
  case 'close':close();break
@@ -811,13 +783,11 @@ async function init(){
  })
  doll.addEventListener('pointerdown',e=>{
   if(runway>=0||!e.isPrimary)return
-  doll.setPointerCapture(e.pointerId);drag={x:e.clientX,origin:e.clientX,dx:0}
+  doll.setPointerCapture(e.pointerId);drag={origin:e.clientX}
  })
  doll.addEventListener('pointermove',e=>{
   if(!drag||!e.isPrimary)return
-  let dx=e.clientX-drag.x;drag.dx+=Math.abs(dx);drag.x=e.clientX
-  if(state.avatar===2){if(Math.abs(e.clientX-drag.origin)>45){act(e.clientX>drag.origin?'left':'right');drag=null}return}
-  if(drag.dx>2){let on=renderer.turning;renderer.spin(dx*5.2/doll.clientWidth);if(on)heads()}
+   if(Math.abs(e.clientX-drag.origin)>45){act(e.clientX>drag.origin?'left':'right');drag=null}
  })
  doll.addEventListener('lostpointercapture',()=>drag=null)
  doll.addEventListener('wheel',e=>{
@@ -834,6 +804,6 @@ async function init(){
 init().catch(err=>{
  console.error(err)
  get('loading').style.pointerEvents='auto'
- get('loading').innerHTML='<b>Lumi Closet</b><small>화면을 열지 못했어요. Chrome 또는 Edge에서 그래픽 가속을 켜고 다시 열어 주세요.</small><button class="secondary" type="button">다시 열기</button>'
+ get('loading').innerHTML='<b>Lumi Closet</b><small>화면을 열지 못했어요. Chrome 또는 Edge에서 다시 열어 주세요.</small><button class="secondary" type="button">다시 열기</button>'
  get('loading').querySelector('button').onclick=()=>location.reload()
 })

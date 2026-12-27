@@ -24,7 +24,6 @@ async function main(){
    await click('submit');await finish(page);await snap('newPass',610);await click('retry')
    await click('tab:0');await snap('newVest',490)
    await click('lookbook');await click('look:0')
-   await click('avatar');await snap('newAvatar');await click('close')
   }
   await size(390,844);await page.waitForFunction(()=>!document.querySelector('#toast.show'));await snap('mobileStudio')
   if(!args.includes('simple')){
