@@ -6,7 +6,7 @@
 
 ## 플레이하기
 
-**[웹에서 바로 플레이](https://octos8.github.io/lumi-closet/)** — 처음 열 때 약 15MB를 내려받으므로 Wi-Fi를 권합니다.
+**[웹에서 바로 플레이](https://octos8.github.io/lumi-closet/)** — 처음 열 때 약 17MB를 내려받으므로 Wi-Fi를 권합니다.
 
 파일로 내려받아 플레이할 수도 있습니다.
 
