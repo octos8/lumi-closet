@@ -1,0 +1,386 @@
+/* Travel styling missions */
+.challenge #missionChip{
+ left:auto;right:3.5%;top:3.7%;transform:none;z-index:4
+}
+.challenge #missionChip button{display:flex;gap:.34rem;border-radius:1.23rem;padding:.58rem 1.02rem .585rem .56rem;min-width:10rem;text-align:left;justify-content:flex-start}
+#missionChip img{width:2.57rem;filter:drop-shadow(0 .148rem .12rem #bc4f5536)}
+#missionChip button>div{display:flex;flex-direction:column;gap:.124rem;align-items:flex-start}
+#missionChip button strong{font-size:.979rem;letter-spacing:-.054em;color:#6e203f;font-weight:890}
+#missionChip button small{font-size:.692rem;color:#bd4b65}
+#missionChip button span{font-size:.689rem;font-weight:750;color:#8b6662}
+#missionChip button span svg{width:.8rem;height:.8rem}
+.challenge #actions button{padding-inline:1.09rem}
+.challenge #actions button:nth-child(2) svg{fill:#ffe3eb}
+.formToggle{display:inline-flex;align-items:center;border-radius:1rem;font-size:.76rem;background:linear-gradient(#ffeff2,#ffdae7);color:#972d52;border:.064rem solid #f2b4c7;padding:.31rem .61rem;margin-left:.25rem;gap:.31rem;letter-spacing:-.024em;box-shadow:inset 0 0 0 .1rem #fff8}
+.formToggle svg{height:.997rem;width:.997rem;color:#be4157;fill:#ffe1b8}
+.formToggle span{font-weight:850;color:#c3405e}
+.bodyType{display:flex;gap:.57rem}.bodyType button{flex:1;border:1px solid #ffc6cb}
+.bodyType svg{height:1.2rem;width:1.2rem}
+#items .suggested{border-color:#e3aa42;box-shadow:inset 0 0 0 .12rem #ffe498,0 .11rem .23rem #8c4b3326}
+.tile .reco{position:absolute;top:.39rem;left:.38rem;font-size:.657rem;font-weight:880;color:#914217;padding:.17rem .4rem;border-radius:1rem;background:#ffdf83;box-shadow:0 .056rem .139rem #91421744;z-index:3}
+#items .suggested.active:before{content:none}
+.bgs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem .36rem}
+.bgs .scene{gap:.2rem;font-size:.721rem;color:#734157}
+.bgs .scene span{height:2.53rem;border-radius:.77rem}
+.bgs .scene.on{color:#bc2c62}
+.frames{grid-template-columns:repeat(9,minmax(0,1fr));gap:.26rem}
+.frames .frame span{font-size:.663rem}
+.frames .frame img,.frames .frame>svg{width:1.94rem;height:1.94rem}
+.inStudio #items{gap:.773rem}
+.inStudio #items h3{font-size:.917rem;margin-bottom:.39rem}
+.inStudio #items .section:nth-child(3){display:flex;align-items:center;gap:.79rem}
+.inStudio #items .section:nth-child(3) h3{margin:0}
+.towns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.63rem}
+.trips.wide{width:min(94vw,45.8rem)}
+.venue.mission{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:.24rem .714rem;padding:.54rem .71rem .54rem .54rem;border-radius:1.24rem;min-width:0}
+.venue.mission em{grid-row:1/3;width:5.27rem;height:5.25rem;position:relative;overflow:hidden;background-size:cover;background-position:center;box-shadow:inset 0 -.49rem .91rem #3d112b5c}
+.venue.mission em img{display:block;position:absolute;width:2.3rem;right:.037rem;bottom:.03rem;filter:drop-shadow(0 .15rem .092rem #7a443fa1)}
+.venue.mission strong{font-size:1.02rem;align-self:end;white-space:nowrap}
+.venue.mission>svg{grid-column:3;grid-row:1/3}
+.marks{display:flex;justify-content:flex-start;align-items:center;gap:.5rem;align-self:start}
+.marks>span{font-size:.7rem;opacity:.94}
+.marks .stars{margin:0;gap:.04rem}
+.marks .stars svg{width:.893rem;height:.893rem}
+.trip{display:flex;align-items:center;gap:.89rem}
+.trip b{font-size:.895rem;color:#863255}
+.trip em{flex:1;border-radius:1rem;height:.58rem;background:#f5dad9;box-shadow:inset 0 .11rem .13rem #78273622}
+.trip i{display:block;height:100%;border-radius:1rem;background:var(--strawberry)}
+.details.wide{width:min(94vw,34.35rem);gap:.88rem}
+.missionBanner{display:flex;align-items:center;gap:.79rem;border-radius:1.11rem;padding:1.364rem 1rem;color:white;background-size:cover;background-position:center 58%;text-shadow:0 .086rem .26rem #2e031bb3;border:.104rem solid #f6bf81}
+.missionBanner img{width:4.36rem;filter:drop-shadow(0 .12rem .28rem #470e377d)}
+.missionBanner strong{font-weight:900;font-size:1.31rem;display:block}
+.missionBanner small{display:block;white-space:normal;word-break:keep-all;line-height:1.48;font-weight:650;font-size:.911rem;margin-top:.28rem}
+.briefTop{display:flex;justify-content:space-between;align-items:center;gap:.9rem}
+.briefTop span{font-size:.774rem;color:#976081;text-align:right;word-break:keep-all}
+.briefTop>strong{font-size:.99rem;white-space:nowrap}
+.criteria{display:flex;flex-direction:column;gap:.49rem}
+.rule{display:flex;align-items:center;width:100%;gap:.713rem;padding:.784rem .876rem;text-align:left;border-radius:.86rem;color:#723d59;background:#fceded;border:.077rem solid #f5d0ce}
+.rule>b{display:grid;place-content:center;width:2.84rem;min-height:2.41rem;color:#ac2859;font-size:.902rem;font-weight:900;background:#fff9f6;border-radius:.695rem;box-shadow:0 .056rem .173rem #ab48642b;flex:none}
+.rule>span{flex:1;white-space:normal;display:grid;gap:.22rem}
+.rule strong{font-size:.973rem;font-weight:810}
+.rule strong small{display:inline-block;margin-left:.42rem;font-size:.67rem;background:#ffd49a;color:#80341d;padding:.12rem .376rem;border-radius:.45rem;vertical-align:.089rem}
+.rule>span>small{font-size:.801rem;font-weight:610;line-height:1.345;word-break:keep-all;opacity:.903}
+.rule>svg{width:1.17rem;height:1.17rem}
+.rule.yes{background:#e7f6ee;border-color:#c4e6d7;color:#156751}
+.rule.yes>b{color:#137658}
+.rule.miss{background:#fff1e6;color:#8b413a}
+
+@media(max-aspect-ratio:11/10){
+ .challenge #missionChip button{padding:.58rem}
+ .challenge #missionChip{right:2%;top:1.71%}
+}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ .challenge #missionChip{right:2.3%;top:16.3%}
+ .challenge #missionChip img{display:none}
+ .challenge #missionChip button{min-width:0;padding:.38rem .61rem;border-radius:.92rem}
+ #missionChip button small{font-size:.621rem}
+ #missionChip button strong{font-size:.79rem}
+ #missionChip button span{font-size:.62rem}
+ .challenge #actions button{padding:0}
+ .challenge #actions{top:57%;gap:.54rem}
+ .trips.wide,.details.wide{padding:1.223rem}
+ .towns{grid-template-columns:1fr;gap:.32rem}
+ .venue.mission{grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;padding:.36rem .57rem .36rem .36rem}
+ .venue.mission>svg{grid-column:4}
+ .venue.mission em{width:3.88rem;height:3.55rem}
+ .venue.mission em img{width:1.67rem}
+ .venue.mission strong,.venue.mission .marks{align-self:center}
+ .venue.mission .marks{flex-direction:column;gap:.12rem}
+ .venue.mission strong{font-size:.95rem}
+ .missionBanner{padding:.81rem}
+ .missionBanner img{width:3rem}
+ .missionBanner strong{font-size:1.13rem}
+ .missionBanner small{font-size:.861rem}
+ .criteria .rule{padding:.664rem .59rem;gap:.58rem}
+ .inStudio #items{gap:.57rem}
+ .inStudio #items .section:nth-child(4) h3{display:block}
+ .bgs .scene span{height:2.24rem}
+ .inStudio #items .section:has(.bodyType){display:flex;align-items:center;gap:.82rem}
+ .inStudio #items .section:has(.bodyType) h3{margin:0}
+ .inStudio .bodyType{flex:1}
+ .frames{grid-template-columns:repeat(5,minmax(0,1fr));gap:.381rem}
+ .frames .frame span{font-size:.726rem}
+}
+@media(max-height:710px) and (orientation:portrait){
+ .challenge #actions{top:56%}
+ .challenge #missionChip{top:16.9%}
+ .missionBanner{padding:.57rem .74rem}
+ .criteria .rule{padding:.45rem .64rem}
+ .details.wide{gap:.63rem}
+}
+@media(orientation:landscape) and (max-height:600px){.details.wide,.trips.wide{font-size:1.12rem}}
+
+
+#missionChip button small{display:flex;align-items:center;gap:.055rem}
+#missionChip button small svg{height:.81rem;width:.81rem}
+#missionChip button span{color:#7c4f51;font-size:.799rem;font-weight:730}
+#missionChip button strong{font-size:1.054rem}
+#missionChip button>div{gap:.15rem}
+#missionChip img{width:2.98rem}
+#missionChip button{gap:.47rem}
+.rule em{font-size:.725rem;font-style:normal;font-weight:820;color:#a3335f;background:#ffdfeb;border-radius:.72rem;padding:.22rem .49rem;margin-right:-.48rem}
+.currentFrame{display:none}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ #missionChip button small{font-size:.675rem}
+ #missionChip button strong{font-size:.839rem}
+ #missionChip button span{font-size:.69rem}
+ .photoMode .frames{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.23rem}
+ .photoMode .frames .choice{padding:.29rem .13rem;border-radius:.72rem;aspect-ratio:1}
+ .photoMode .frames .choice img,.photoMode .frames .choice>svg{width:92%;height:auto;aspect-ratio:1}
+ .photoMode .frames .choice>span{display:none}
+ .photoMode .frames .choice i{padding:.05rem}
+ .photoMode .frames .choice i svg{width:.664rem;height:.664rem}
+ .currentFrame{display:inline-block;margin-left:.36rem;color:#b12f59;font-size:.886rem}
+ .photoMode .bgs .scene span{height:1.84rem}
+ .photoMode #items{gap:.55rem}
+ .photoMode #items .section:nth-child(4) h3{display:none}
+ .photoMode .tones{padding:.135rem 0}
+ .photoMode #items .section:nth-child(2) img{width:2.64rem;height:2.64rem}
+}
+@media(max-height:720px) and (orientation:portrait){
+ .photoMode #items{gap:.395rem}
+ .photoMode .bgs .scene span{height:1.52rem}
+ .photoMode .bgs{row-gap:.3rem}
+ .photoMode #items .section:nth-child(2) img{width:2.41rem;height:2.41rem}
+ .photoMode #items .section:nth-child(5) h3{margin-bottom:.13rem}
+ .photoMode .tones{padding:0}
+}
+@media(max-width:378px) and (orientation:portrait){
+ #missionChip button strong{font-size:.8rem}
+ #missionChip button span{font-size:.66rem}
+ .rule em{display:none}
+}
+
+
+.gifts,.tourTop{display:flex;align-items:center}
+.gifts{gap:.23rem}
+.gifts img{width:2.46rem;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 .127rem .081rem #65113a4a);animation:award .5s cubic-bezier(.17,.85,.37,1.31) .17s both}
+.gifts img+img{animation-delay:.29s}
+.trip .openTour{gap:.33rem;padding:.35rem .73rem;background:var(--sugar) padding-box,var(--gold) border-box;border:.093rem solid transparent;border-radius:1rem;color:#ac345d;font-size:.813rem;font-weight:830;box-shadow:0 .085rem .073rem #8b355445}
+.openTour svg{width:1.1rem;height:1.1rem;fill:#ffe6ed}
+dialog.tour{width:min(94vw,47rem);gap:.88rem}
+.tourTop{background:linear-gradient(105deg,#fce6f2,#ffe9dd);padding:.713rem 1.16rem;justify-content:space-between;border-radius:.98rem;color:#972451;font-size:.957rem}
+.tourTop span{white-space:nowrap;font:700 1.079rem F,sans-serif}
+.tourGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.54rem}
+.tourItem{flex-direction:column;position:relative;background:#fffdf8;border:.082rem solid #efc099;border-radius:1.07rem;padding:.326rem .327rem .45rem;box-shadow:0 .133rem .27rem #852a431e;font-size:.938rem;color:#783a56;gap:.312rem;min-width:0}
+.tourItem .shotMini,.tourItem .blankLook{display:grid;place-items:center;width:100%;border-radius:.811rem;aspect-ratio:4/5;background-size:cover;background-position:center}
+.tourItem .blankLook img{width:40%;filter:drop-shadow(0 .132rem .191rem #340f3497)}
+.tourItem b{position:absolute;top:.659rem;right:.671rem;border-radius:1rem;padding:.14rem .441rem;background:#ad2654;color:white;border:.066rem solid white;font-size:.776rem;box-shadow:0 .062rem .17rem #5b20385c}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ dialog.tour{padding:1.06rem}
+ .trip{gap:.61rem}
+ .tourGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem;max-height:60dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#f291a8 transparent;padding:.11rem .13rem .27rem}
+ .tourTop{font-size:.891rem;padding:.615rem}
+ .tourTop span{font-size:.917rem}
+ .tourItem{gap:.225rem;padding:.26rem .261rem .35rem}
+ .gifts img{width:2rem}
+}
+@media(max-aspect-ratio:4/5) and (min-width:620px){
+ .tourGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(orientation:portrait) and (max-height:675px){
+ .photoMode #tools{top:56.1%}
+ .photoMode #history{gap:.29rem}
+ .photoMode #history button{width:2.1rem;height:2.1rem}
+ .gifts img{width:1.63rem}
+ .trip .openTour{padding:.25rem .533rem}
+}
+@media(4/5 < aspect-ratio <= 11/10) and (min-width:691px){
+ .inStudio #items{justify-content:space-evenly}
+ .inStudio #items h3{font-size:1.1rem;margin-bottom:.547rem}
+ .inStudio .bgs .scene span{height:3.63rem}
+ .inStudio .bgs .scene{font-size:.894rem}
+ .inStudio .pose .choice img{height:4.27rem;width:4.27rem}
+ .inStudio .frames{grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
+ .inStudio .frame img,.inStudio .frame>svg{width:2.7rem;height:2.7rem}
+ .inStudio .frame span{font-size:.865rem}
+ .inStudio .mood .choice{padding:.51rem .11rem}
+}
+
+
+#loading{gap:1rem;background:radial-gradient(ellipse at 50% 39%,#ffffec,#fff7f2 18%,#ffdfec 55%,#f8a3b9 92%,#ef86a0);overflow:hidden;text-align:center;padding-inline:1.5rem}
+#loading:before,#loading:after{content:"";border:.135rem solid #fff9;position:absolute;pointer-events:none;width:min(124vw,98dvh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scaleY(.8) rotate(18deg);left:50%;top:50%;box-shadow:0 0 2.5rem #fff7,inset 0 0 3.4rem #fff8}
+#loading:after{transform:translate(-50%,-50%) scale(.946) rotate(-12deg);border-color:#f5bb853f}
+#loading img{display:block;width:min(72vw,48dvh,31rem);filter:drop-shadow(0 .214rem .09rem #fff7d7) drop-shadow(0 .76rem .88rem #ba345763);position:relative;z-index:1;animation:lift 3s ease-in-out infinite alternate}
+#loading i{display:block;position:relative;overflow:hidden;width:min(47vw,31dvh,21.5rem);height:.69rem;background:#ffe4e8;border:.14rem solid #fff;box-shadow:0 .089rem .16rem #95244632,inset 0 .087rem .126rem #95244638;border-radius:1rem}
+#loading i:before{content:"";display:block;width:27%;height:100%;background:var(--strawberry);border-radius:1rem;transition:width .41s}
+#loading.readyArt i:before{width:69%}
+#loading.readyGame i:before{width:100%}
+#loading i:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#fff0 25%,#fffe 50%,#fff0 75%);animation:gloss 1.12s linear infinite}
+#loading small{font-size:1.06rem;word-break:keep-all}
+@keyframes lift{to{transform:translateY(-2.8%)}}
+@keyframes gloss{from{transform:translateX(-86%)}to{transform:translateX(86%)}}
+
+
+/* Short, wide touch screens use the full width to keep labels and targets legible. */
+@media (orientation:landscape) and (max-height:625px) and (min-aspect-ratio:11/10){
+ :root{--panel:min(47vw,92dvh);font-size:clamp(10.55px,min(1.52vw,2.82dvh),13px)}
+ main{width:min(100vw,232dvh)}
+ #closet{right:max(2.15%,env(safe-area-inset-right));top:11.8%;bottom:max(2.05%,env(safe-area-inset-bottom));padding:.665rem .82rem .76rem;gap:.39rem;border-radius:1.51rem}
+ #stage{width:calc(96.8% - var(--panel))}
+ header{top:1.69%;height:8.7%;left:max(2%,env(safe-area-inset-left));right:max(2.25%,env(safe-area-inset-right))}
+ .brand{margin-top:1.88rem}.brand img{width:9.1rem}
+ nav .pill,nav .bubble{height:2.65rem}nav .pill{padding:0 .85rem;font-size:1.015rem}
+ nav .bubble{width:2.65rem}
+ .challenge #missionChip{right:2%;top:2.65%}
+ .challenge #missionChip button{padding:.38rem .7rem;min-width:0;border-radius:1.05rem}
+ #missionChip img{width:2.39rem}
+ #missionChip button small,#missionChip button span{font-size:.746rem}
+ #missionChip button strong{font-size:.981rem}
+ #doll{top:1.55%;height:91%}
+ #rotator{width:74%;bottom:15%}
+ #tools{left:max(4.3%,env(safe-area-inset-left));gap:.66rem}
+ #tools .bubble{width:2.98rem;height:2.98rem}
+ #actions{bottom:max(2.25%,env(safe-area-inset-bottom));gap:.57rem}
+ #actions button,#actions .pill{height:2.78rem;padding-inline:1.12rem}
+ #history .square{width:2.41rem;height:2.41rem}
+ h1{font-size:1.275rem;gap:.24rem}h1 small{font-size:.745rem}
+ .formToggle{padding:.27rem .46rem}
+ .formToggle svg{display:none}
+ #tabs{padding:.15rem}
+ .tab{padding:.245rem 0;font-size:.88rem;gap:.15rem}
+ #tabs .tab svg.enamel{width:1.657rem;height:1.657rem}
+ #items{gap:.32rem}
+ #items .tile{border-radius:.807rem;padding:.045rem .08rem .21rem;gap:.01rem}
+ #items .tile b{font-size:.849rem}
+ .swatch{width:2.25rem}
+ #bottomActions{margin-top:.17rem}
+ #bottomActions button,.controls button{padding:.42rem .82rem;min-height:2.66rem}
+ .bundle{flex-direction:row;gap:.435rem}
+ .bundle button{font-size:.831rem;padding:.3rem .57rem}
+ .inStudio #items{gap:.429rem;padding:.16rem .26rem}
+ .inStudio #items .section:is(:first-child,:has(.bodyType)){display:flex;align-items:center;gap:.55rem}
+ .inStudio #items .section:is(:first-child,:has(.bodyType)) h3{margin:0}
+ .inStudio #items .mood,.inStudio #items .bodyType{flex:1}
+ .inStudio #items h3{font-size:.88rem;margin-bottom:.215rem}
+ .inStudio #items .section:is(:nth-child(2),:has(.bgs)) h3{display:none}
+ .mood .choice img{width:1.895rem;height:1.895rem}
+ .inStudio .pose .choice img{width:2.845rem;height:2.845rem}
+ .inStudio .pose .choice{padding:.11rem .1rem .241rem}
+ .inStudio .choice{font-size:.9rem}
+ .bgs{gap:.38rem}.inStudio .bgs .scene span{height:1.97rem}
+ .inStudio .bgs .scene{font-size:.813rem}
+ .tones{padding:.11rem 0}
+ .inStudio .frames{gap:.24rem}
+ .currentFrame{display:inline;color:#a72b51;margin-left:.38rem}
+ .inStudio .frames .frame{padding:.15rem .15rem}
+ .inStudio .frames .frame span{display:none}
+ .inStudio .frames .frame img,.inStudio .frames .frame>svg{width:2.26rem;height:2.26rem;max-width:100%;object-fit:contain}
+ .inStudio .frames .frame i{padding:.037rem}
+ .inStudio .frames .frame i svg{width:.784rem;height:.784rem}
+ .photoMode #tools{left:1.97%}
+ .photoMode #actions{bottom:1.8%}
+ .photoMode #actions button{height:2.49rem}
+ .controls{bottom:max(2.83%,env(safe-area-inset-bottom))}
+ dialog{max-height:96dvh;padding:1.07rem}
+ dialog[open]{gap:.771rem}
+ .details.wide{width:min(96vw,53.45rem);gap:.64rem}
+ .criteria{display:grid;grid-template-columns:1fr 1fr;gap:.42rem}
+ .criteria .rule{padding:.45rem .61rem;gap:.481rem}
+ .rule em{display:none}
+ .rule>span>small{font-size:.856rem}
+ .rule>svg{width:.97rem}
+ .missionBanner{padding:.67rem .89rem}
+ .missionBanner img{width:3.736rem}
+ .trips.wide{width:min(96vw,60rem)}
+ .towns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .venue.mission{padding:.36rem .53rem;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-rows:auto}
+ .venue.mission .marks,.venue.mission strong{align-self:center}
+ .venue.mission .marks{display:flex;flex-direction:column;gap:.12rem}
+ .venue.mission>svg{grid-column:4}
+ .venue.mission em{width:3.49rem;height:3.34rem}
+ .venue.mission em img{width:1.8rem}
+ .tourGrid{max-height:54dvh;overflow-y:auto}
+}
+@media(orientation:landscape) and (max-height:441px){
+ #missionChip img{display:none}
+ .brand img{width:7.82rem}
+ .photoMode #items .section:has(.frames) h3{display:none}
+ .inStudio .bgs .scene span{height:1.57rem}
+ .inStudio .pose .choice img{width:2.42rem;height:2.42rem}
+ .inStudio #items{gap:.302rem}
+ #rotator{width:80%}
+ #tabs .tab{min-height:2.52rem}
+ #history .square{width:2.28rem;height:2.28rem}
+ .challenge #actions button{padding-inline:.854rem}
+ .frame i{top:-.055rem}
+ .photoMode #doll{mask-image:none!important}
+}
+@media(orientation:landscape) and (max-height:361px){
+ #tabs svg.enamel{display:none}
+ #tabs .tab{min-height:2.24rem}
+ .inStudio #items .section:has(.tones) button{width:2.11rem}
+ #closet{gap:.33rem;padding:.51rem .669rem .584rem}
+ h1{font-size:1.142rem}
+ h1 small{font-size:.674rem}
+ #history{gap:.247rem}
+ #actions .pill svg{width:1.154rem;height:1.154rem}
+ #bottomActions button{font-size:1.021rem}
+ .challenge #missionChip button{padding:.31rem .544rem}
+ .challenge #missionChip span{display:none}
+ .photoMode #actions .pill{height:2.294rem}
+ .inStudio .bgs .scene span{height:1.225rem}
+}
+@media(orientation:portrait) and (max-height:735px){
+ #tabs .tab{min-height:2.29rem}.swatch{width:2.04rem}
+ .photoMode .frames .choice{padding:.1rem}
+ .photoMode #items .section:nth-child(5) h3{display:none}
+ .photoMode .frames .frame i{top:-.04rem}
+}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ .widePose.challenge #missionChip{top:15.15%}
+ .widePose.challenge #missionChip span{display:none}
+}
+
+
+/* Keep mission actions reachable if the list needs to scroll. */
+.trips.wide .towns{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#ed9bb1 transparent;padding:.088rem .13rem}
+@media(max-height:699px) and (orientation:portrait){
+ .trips.wide{padding:1.09rem;gap:.734rem;max-height:94dvh}
+ .trips.wide .towns{gap:.32rem}
+ .trips.wide .mission.venue{padding:.255rem .45rem .255rem .265rem}
+ .trips.wide .mission.venue em{height:3.16rem;width:3.4rem}
+}
+@media(max-height:590px) and (orientation:portrait){
+ .trips.wide .mission.venue em{height:2.955rem}
+}
+@media(max-height:361px) and (orientation:landscape){
+ .trips.wide{padding:.83rem;gap:.56rem}
+ .trips.wide .towns{gap:.31rem}
+ .trips.wide .mission.venue{padding:.249rem .399rem}
+ .trips.wide .mission.venue em{width:3rem;height:2.99rem}
+ .photoMode #tools{left:.72%}
+ .photoMode #tools .bubble{width:2.632rem;height:2.632rem}
+ .photoMode #rotator{width:96.75%}
+}
+@media(min-height:378px) and (max-height:625px) and (orientation:landscape){
+ .inStudio #items{justify-content:space-evenly}
+}
+@media(max-height:460px) and (orientation:portrait){
+ .inStudio #items{justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){#loading img,#loading i:after{animation:none}}
+
+
+/* Portable saved records. Retain the actions while a full book scrolls. */
+dialog.lookBook[open]{display:flex;flex-flow:column;max-height:min(90dvh,50rem);overflow:hidden}
+dialog.lookBook .album{flex-shrink:1;min-height:0;overflow:auto;padding:.3rem;overscroll-behavior:contain;scrollbar-width:thin}
+dialog.lookBook .foot,dialog.lookBook .titlebar,dialog.lookBook p{flex-shrink:0}
+dialog.backup .transferStats{display:flex;align-items:center;justify-content:space-between;gap:.42rem;background:linear-gradient(112deg,#fff2ec,#fff8fa);border:1px solid #ffc4c5;padding:.89rem .73rem;border-radius:1.04rem;margin:.52rem 0;font-size:.91rem;letter-spacing:-.02em}
+.transferStats div{display:flex;flex-wrap:wrap;gap:.68rem}
+.transferStats b{color:#cf2361;font-size:1.08em}
+dialog.backup p{font-size:.92rem;letter-spacing:-.02em;word-break:keep-all}
+dialog.backup .foot{gap:.56rem}
+dialog.backup>button{width:100%}
+dialog.backup [hidden]{display:none}
+@media(max-width:390px){
+ dialog.lookBook .foot button,dialog.backup .foot button{font-size:.87rem;padding-inline:.38rem}
+ dialog.backup .transferStats{font-size:.846rem}
+ .transferStats div{gap:.43rem}
+}
+@media(max-height:400px) and (orientation:landscape){
+ dialog.lookBook p{margin-block:.21rem}
+ dialog.lookBook .album{grid-template-columns:repeat(4,minmax(0,1fr))}
+ dialog.lookBook .look img{max-height:24dvh;object-fit:contain}
+}
+

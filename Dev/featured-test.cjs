@@ -1,0 +1,85 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url')
+process.chdir(__dirname)
+const flags=process.argv.slice(2)
+const url=pathToFileURL(flags.includes('draft')?'QA/Walk/candidate.html':'../Lumi Closet.html').href
+const channel=flags.includes('edge')?'msedge':'chrome'
+;(async()=>{
+ const b=await chromium.launch({channel,headless:true,args:['--no-first-run']})
+ try{
+ const page=await b.newPage()
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+ page.setDefaultTimeout(14000)
+ const act=name=>page.locator('[data-act="'+name+'"]').click()
+ const state=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('lumi.closet.v1')).state)
+ const shot=async name=>{
+  await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('dialog img')].map(img=>img.decode()))})
+  await page.waitForTimeout(290)
+  if(channel==='chrome')await page.screenshot({path:'QA/Walk/featured-'+name+'.png'})
+ }
+ await page.goto(url)
+ await page.waitForSelector('#loading',{state:'detached'})
+ await act('lookbook')
+ for(let [width,height] of [[1440,900],[390,844],[320,690],[1366,768],[768,1024],[844,390]]){
+  await page.setViewportSize({width,height})
+  await shot(width)
+  const info=await page.locator('.presetDialog').evaluate(d=>[d.clientWidth,d.scrollWidth,d.clientHeight,d.scrollHeight,d.querySelector('.capLook').scrollWidth,d.querySelector('.capLook').clientWidth])
+  console.log('lookbook',width,...info)
+  if(width>=1280||height>=650)assert.ok(info[2]+1>=info[3],'vertical overflow')
+  assert.ok(info[0]+1>=info[1]&&info[4]<=info[5]+1,'horizontal overflow')
+ }
+ await page.setViewportSize({width:390,height:844})
+ await act('look:3')
+ await act('tab:5')
+ await act('pick:1')
+ await act('pick:2')
+ const prev=await state()
+ await act('lookbook')
+ await act('capLook')
+ await shot('room')
+ await page.waitForTimeout(2000)
+ await shot('worn')
+ for(const [width,height] of [[320,568],[360,740],[390,844]]){
+  await page.setViewportSize({width,height})
+  if(width===320)await shot('small')
+  const buttons=await page.locator('#actions button').evaluateAll(btns=>btns.map(b=>{
+   const r=b.getBoundingClientRect()
+   return r.left>=0&&r.right<=innerWidth&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+  }))
+  assert.ok(buttons.every(Boolean),'obscured button on '+width)
+ }
+
+ const cap=await state()
+ assert.deepEqual(cap.pick,[2,0,1,8,4,0])
+ assert.deepEqual(cap.colors,[6,6,6,1,6,0])
+ assert.deepEqual(cap.more,{})
+ assert.equal(prev.stage,cap.stage)
+ await act('lookbook')
+ assert.equal(await page.locator('.capLook').getAttribute('aria-pressed'),'true')
+ await shot('on')
+ await act('close')
+ await act('runway')
+ await page.waitForSelector('body.showtime')
+ await page.waitForTimeout(650)
+ await act('endShow')
+ assert.deepEqual(await state(),cap)
+ await act('undo')
+ assert.deepEqual(await state(),prev)
+ await act('redo')
+ assert.deepEqual(await state(),cap)
+ await page.reload()
+ await page.waitForSelector('#loading',{state:'detached'})
+ assert.deepEqual(await state(),cap)
+ await page.keyboard.press('ArrowRight')
+ assert.equal((await state()).pick[0],3)
+ await page.keyboard.press('ArrowLeft')
+ assert.equal((await state()).pick[0],2)
+ for(let i=0;i<9;i++){
+  await act('lookbook');await act('look:'+i)
+  assert.deepEqual((await state()).pick.slice(0,3),[i,[4,0,2,7,1,3,6,5,8][i],[0,1,2,2,5,4,7,3,8][i]])
+ }
+ assert.deepEqual(errors,[])
+ console.log('PASS',channel,'featured outfit, worn status, stage, runway, undo, redo, reload, swiping and 9 looks')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e.message.slice(0,600)); process.exitCode=1})

@@ -1,0 +1,15 @@
+{
+  "appId": "kr.lumicloset.game",
+  "appName": "루미 클로젯",
+  "webDir": "www",
+  "backgroundColor": "#ffe6ec",
+  "loggingBehavior": "debug",
+  "android": {
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "ios": {
+    "preferredContentMode": "mobile",
+    "contentInset": "never"
+  }
+}

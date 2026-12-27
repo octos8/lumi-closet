@@ -1,0 +1,37 @@
+/* Keep the control surfaces clear of display cutouts and system navigation. */
+:root{
+ --gap-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));
+ --gap-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
+ --gap-left:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));
+ --gap-right:max(env(safe-area-inset-right,0px),var(--safe-area-inset-right,0px))
+}
+body main,body #runUI{
+ inset:var(--gap-top) var(--gap-right) var(--gap-bottom) var(--gap-left);
+ max-height:calc(100dvh - var(--gap-top) - var(--gap-bottom));
+ max-width:calc(100vw - var(--gap-left) - var(--gap-right))
+}
+dialog[open]{
+ max-height:calc(94dvh - var(--gap-top) - var(--gap-bottom));
+ max-width:calc(94vw - var(--gap-left) - var(--gap-right))
+}
+#toast{bottom:calc(var(--gap-bottom) + 8.7%)}
+html,body{overscroll-behavior:none}
+
+
+body.showtime main{inset:0;max-width:none;max-height:none}
+body.showtime #runUI{inset:var(--gap-top) var(--gap-right) var(--gap-bottom) var(--gap-left)}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ body:not(.showtime) #stage{height:50%}
+ body:not(.showtime):not(.photoMode) #doll{top:10.6%;height:88%}
+ body:not(.showtime):not(.photoMode) #rotator{bottom:max(13%,3.38rem)}
+ body.photoMode #history{top:calc(var(--gap-top) + 8.18dvh)}
+ body:not(.showtime) #closet{bottom:.71%}
+}
+@media(orientation:landscape) and (max-height:625px){
+ :root{--panel:min(calc(.47 * (100vw - var(--gap-left) - var(--gap-right))),calc(.92 * (100dvh - var(--gap-top) - var(--gap-bottom))))}
+ header{left:2%;right:2.25%}
+ #closet{right:2.15%;bottom:2.05%}
+ #tools{left:4.3%}
+ #actions{bottom:2.25%}
+ .controls{bottom:2.83%}
+}

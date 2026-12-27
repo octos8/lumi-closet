@@ -1,0 +1,37 @@
+export const categories=['top','bottom','shoes','hair','hat','acc']
+export const titles=['상의','하의','신발','헤어','헤드웨어','소품']
+export const names=[
+ ['드레이프 니트','셔츠 레이어드','더블 롱슬리브','라이트 패딩','랩 카디건','트랙 집업','실크 저고리','테일러드 재킷','레더 블루종','궤도 재킷','크롭 트렌치','후드 집업','스웨이드 재킷','시어 레이어드','케이블 카디건','볼레로 니트'],
+ ['로우 플리츠','새틴 맥시','데님 버뮤다','랩 미니','커브드 데님','체크 킬트','한복 치마','와이드 스웨트','레이어드 스커트','펄스 플리츠','카고 팬츠','벌룬 스커트','와이드 슬랙스','데님 롱스커트','코듀로이 팬츠','버뮤다 슬랙스'],
+ ['실버 러너','페니 로퍼','스웨이드 앵클','롱 라이딩','롤러 스케이트','발레리나','바이커 부츠','스퀘어 플랫','슬링백','제트 부츠'],
+ ['슬릭 로우 번','레이어드 C컬','내추럴 업두','태슬 커트','스트레이트','허쉬 커트','로우 브레이드','하이 포니','빌드 펌','혜성 테일'],
+ ['벗기','메탈 바레트','오버이어','소프트 비니','워시드 볼캡','벨벳 리본','이어머프','크롬 밴드','꽃 비녀','링크 헤드셋'],
+ ['벗기','오벌 안경','울 머플러','실버 이어링','호보 숄더백','나일론 백','틴트 선글라스','드롭 펜던트','미니 백팩','오로라 케이프']]
+export const dyes=['68493c','ebdfcd','999894','506883','c59b9c','f6f4f1','27262a','722437']
+export const hairDyes=['251f20','53362d','947058','695549','bb958c','424054','d2bca7','14141a']
+export const dyeNames=['에스프레소','오트밀','그레이 멜란지','워시드 블루','더스티 로즈','오프화이트','차콜 블랙','버건디']
+export const hairNames=['다크 초코','체스트넛','카멜 브라운','애쉬 브라운','로즈 베이지','블루 블랙','밀크티','소프트 블랙']
+export const defaults=[[1,2,6,1,4,7,1,6,0,2,1,2,0,6,5,3],[6,1,3,6,3,0,4,6,5,6,1,7,2,3,0,6],[2,6,0,6,7,7,6,5,6,2],[0,0,0,7,7,1,0,7,1,5],[0,2,2,6,6,7,1,2,5,6],[0,6,2,2,0,6,6,2,6,7]]
+export function fresh(){return {pick:[0,4,0,0,0,0],colors:[1,3,2,0,0,0],tone:0,more:{},stage:0,pose:0,expression:0,avatar:2}}
+// The Orbit reward keeps number 9 in every category. Later garments follow it.
+export const reward=9
+export const id=(cat,i)=>categories[cat]+i
+export const toneColors=['e8c6b8','dca581','b6785c','834c38']
+export const moods=['미소','윙크','방긋','깜짝']
+export const poses=['기본','살랑','인사','날아요','두근두근']
+export const stages=['성수 쇼룸','달빛 테라스','레몬 온실','노을 유원지','롤러장','한옥 마당','스타 런웨이','눈꽃 마을']
+
+
+// Extra accessories are stored separately from the one currently being dyed.
+export const slots=['none','eyes','neck','ear','bag','bag','eyes','neck','bag','neck']
+export function chooseAccessory(s,i){
+ const live=s.pick[5],more=s.more??={}
+ if(i===0){s.pick[5]=s.colors[5]=0;s.more={};return}
+ if(live===i){
+  const last=Number(Object.keys(more).at(-1)||0)
+  s.pick[5]=last;s.colors[5]=more[last]??0;delete more[last];return
+ }
+ if(live&&slots[live]!==slots[i])more[live]=s.colors[5]
+ s.pick[5]=i;s.colors[5]=more[i]??defaults[5][i]
+ for(let j in more)if(slots[j]===slots[i])delete more[j]
+}

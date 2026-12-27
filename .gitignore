@@ -1,0 +1,17 @@
+node_modules/
+*.blend
+*.blend1
+Dev/*.png
+!Dev/decal?.png
+Dev/test.html
+Dev/press.html
+Dev/cues.pcm
+Dev/QA/*
+!Dev/QA/Walk/
+!Dev/QA/Result/
+Dev/QA/Walk/*
+Dev/QA/Result/*
+!.gitkeep
+Dev/Mobile/www/
+Dev/Mobile/android/app/src/main/assets/public/
+Dev/Mobile/ios/App/App/public/

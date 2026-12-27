@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>루미 클로젯 · 스토어 등록 시안</title>
+<link rel="icon" href="../Artwork/lumi-64.png">
+<style>
+@font-face{font-family:P;src:url(../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2) format("woff2");font-weight:100 950}
+*{box-sizing:border-box}
+:root{--pink:#702b41;--ink:#302324;--light:#725f56;--line:#e4d4c9;color:var(--ink);font:550 16px/1.5 P,'Malgun Gothic',sans-serif;letter-spacing:-.025em}
+body{margin:0;background:linear-gradient(150deg,#f1eae1,#fffdf9 29%,#faf4ed 65%,#fffbf4);min-height:100vh}
+button,a{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit}
+a{text-decoration:none}a:hover{text-decoration:underline}
+button{border:0;background:none;color:inherit}
+:focus-visible{outline:3px solid #864558;outline-offset:4px}
+header,main,footer{width:min(92vw,1100px);margin:auto}
+header,nav,.identity,.toolbar,.controls,.links,.platforms{display:flex;align-items:center}
+header{min-height:85px;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line)}
+header div{display:flex;align-items:center;gap:18px}
+header img{width:110px;display:block}
+nav{gap:22px;font-size:.97rem}
+nav a:last-child{padding:10px 19px;border-radius:30px;background:#6b263a;color:white;font-weight:800}
+.gallery{display:grid;grid-template-columns:minmax(0,1fr) min(30%,315px);align-items:center;gap:6.8%;padding:40px 0 32px}
+.identity{gap:23px}
+.identity img{width:clamp(93px,11.45vw,129px);border-radius:24%;box-shadow:0 9px 26px #85274e21}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(37px,4.25vw,58px);letter-spacing:-.062em;line-height:1.18;font-weight:880}
+h2{font-size:1.48rem;line-height:1.28;letter-spacing:-.045em}
+h3{color:#74313d;font-size:1.08rem;margin-top:17px}
+.tag{font-size:1.12rem;color:#794e63;margin-top:5px;word-break:keep-all}
+.badge{color:#7b3843;letter-spacing:.02em;font-size:.85rem;font-weight:800;margin:0 0 7px}
+.summary{font-size:clamp(1.08rem,1.6vw,1.28rem);line-height:1.62;max-width:28em;word-break:keep-all;margin:25px 0 27px}
+.toolbar{justify-content:space-between;margin:21px 0 19px;gap:13px;flex-wrap:wrap}
+.platforms{background:#ecdfd4;padding:4px;gap:2px;border-radius:50px}
+.platforms button{font-size:.94rem;font-weight:740;padding:8px 16px;border-radius:30px;color:#764956;white-space:nowrap}
+.platforms button[aria-pressed=true]{background:white;color:var(--pink);box-shadow:0 3px 6px #95405e1f}
+#dims{color:#81576a;font-variant-numeric:tabular-nums;font-size:.92rem}
+.rail{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:start}
+.tile{padding:0;white-space:nowrap;font-size:.85rem;color:#725663}
+.tile img{display:block;width:100%;border-radius:9px;aspect-ratio:var(--asp,9/16);object-fit:cover;margin-bottom:10px;outline:1px solid #36102312;outline-offset:0;transition:.18s}
+.tile[aria-pressed=true]{font-weight:860;color:#742534}
+.tile[aria-pressed=true] img,.tile:hover img{outline:3px solid #7e3348;outline-offset:2px;transform:translateY(-3px)}
+.links{flex-wrap:wrap;gap:16px;font-size:.93rem;color:var(--pink);margin:21px 0 0;font-weight:700}
+#desc{font-size:.92rem;min-height:2.8em;margin-top:18px;color:#654056;word-break:keep-all}
+.display{margin:0;text-align:center;min-width:0}
+.phone{display:block;max-width:100%;margin:auto;padding:0;border-radius:34px;box-shadow:0 22px 40px -17px #671a4f48,0 0 0 1px #cfa4b8;overflow:hidden;border:7px solid #361828;background:#361828}
+.phone img{height:min(64vh,593px);max-width:100%;display:block;object-fit:contain}
+.controls{justify-content:center;gap:17px;font-size:.94rem;font-weight:780;margin-top:15px;font-variant-numeric:tabular-nums}
+.controls button{width:42px;height:42px;border:1px solid #efd0d8;border-radius:50%;font-size:24px;line-height:1;color:#9f2650;background:white}
+.controls a{color:#8d2650}
+.extras{border-top:1px solid var(--line);padding:32px 0 20px;display:grid;grid-template-columns:1.2fr 1fr;gap:6%}
+.extras p{margin-top:9px;line-height:1.73;font-size:1rem;color:#664352;word-break:keep-all}
+aside img{width:100%;border-radius:18px;display:block;margin:15px 0 12px}
+.notice{display:flex;flex-direction:column;gap:10px;background:#f3e8dd;padding:20px;border-radius:18px;margin-top:23px}
+.notice p{margin:0;font-size:.94rem}
+footer{padding:20px 0 32px;font-size:.84rem;color:#735465;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:20px;padding:0;overflow:hidden;background:transparent;max-width:95vw;max-height:98dvh}
+dialog::backdrop{background:#240d21d9;backdrop-filter:blur(6px)}
+dialog img{display:block;max-height:94dvh;max-width:94vw}
+dialog button{position:absolute;right:10px;top:10px;color:#8e2146;width:35px;height:35px;font-size:24px;line-height:1;background:white;border-radius:50%;box-shadow:0 3px 10px #9130513a}
+@media(max-width:970px){
+ .gallery{gap:4%;grid-template-columns:minmax(0,1fr) min(32%,265px)}
+ .identity{gap:14px}.tag{font-size:1rem}.rail{gap:7px}.phone img{height:auto;width:100%}
+ .tile{font-size:.75rem}.toolbar{gap:8px}.platforms button{font-size:.88rem;padding:7px 12px}#dims{font-size:.8rem}
+}
+@media(max-width:744px){
+ :root{font-size:15px}header{min-height:68px;gap:8px}header div{gap:9px}header img{width:82px}
+ nav{gap:11px;font-size:.84rem}nav a:last-child{padding:8px 12px}
+ .gallery,.extras{display:block}.gallery{padding-top:22px}.identity img{width:83px}
+ h1{font-size:2.12rem}.tag{font-size:.91rem}.badge{font-size:.76rem;margin-bottom:4px}.summary{margin:17px 0;font-size:1.04rem}
+ .toolbar{margin:13px 0 17px}.rail{gap:7px}.tile img{border-radius:6px}.tile span{font-size:.74rem}
+ .links{margin-top:13px;font-size:.87rem;gap:12px}#desc{min-height:2.75em;font-size:.9rem;margin-top:15px}
+ .display{margin:14px auto 0}.phone{width:auto;max-width:min(80vw,310px)}.phone img{height:min(64dvh,548px);width:auto}
+ aside{margin-top:26px}header strong{font-size:.87rem}.extras h2{font-size:1.35rem}
+}
+@media(max-width:470px){header strong{display:none}.rail{gap:6px}.tile span{font-size:.7rem}#dims{font-size:.72rem}.platforms button{font-size:.8rem;padding:6px 11px}}
+@media(max-width:355px){.tile span{font-size:.6rem}.phone img{height:auto;width:100%}.identity img{width:70px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header><div><img src="../Artwork/seoul-logo.webp" alt="Lumi Closet"><strong>스토어 등록 시안</strong></div><nav><a href="../../Lumi%20Closet.html">게임 실행 ↗</a></nav></header>
+<main>
+<section class="gallery"><div>
+<div class="identity"><img src="icon-512.png" alt=""><div><p class="badge">등록 전 미리보기 · 한국어</p><h1>루미 클로젯</h1><p class="tag">APP_TAGLINE</p></div></div>
+<p class="summary">SHORT_COPY</p>
+<div class="toolbar"><div class="platforms"><button id="android" aria-pressed="true">Google Play</button><button id="apple" aria-pressed="false">App Store</button></div><span id="dims"></span></div>
+<div id="rail" class="rail" role="group" aria-label="게임 화면 고르기"></div>
+<p id="desc" aria-live="polite"></p>
+<div class="links"><a id="orig" href="Google-Play/01-Salon.png" target="_blank" rel="noopener">원본 PNG 열기 ↗</a><a id="folder" href="Google-Play/" target="_blank" rel="noopener">폴더 열기 ↗</a><a href="스토어문구.md">소개 문구 ↗</a></div>
+</div>
+<figure class="display">
+<button id="big" class="phone" aria-label="현재 화면 확대"><img src="Google-Play/01-Salon.png" id="picture" alt=""></button>
+<figcaption class="controls"><button id="prev" aria-label="이전 화면">‹</button><span id="count"></span><button id="next" aria-label="다음 화면">›</button></figcaption>
+</figure></section>
+<section class="extras">
+<article><h2>게임 소개</h2>DESCRIPTION</article>
+<aside><h2>아이콘과 배너</h2><a href="feature-1024x500.png"><img src="feature-1024x500.png" alt="성수 쇼룸에서 워시드 블루 니트를 입은 화보 모델과 루미 클로젯 로고"></a>
+<div class="links"><a href="icon-512.png">512 아이콘</a><a href="icon-1024.png">1024 아이콘</a><a href="feature-1024x500.png">1024 × 500 배너</a></div>
+<div class="notice"><strong>제출 전 확인</strong><p>브라우저에서 휴대폰 화면 크기에 맞춰 촬영한 게임입니다. 실제 기기에서 최종 동작과 화면을 확인한 뒤 제출할 수 있습니다.</p></div>
+</aside></section></main>
+<footer>루미 클로젯 · 이 페이지는 로컬에서만 열리는 등록 시안입니다.</footer>
+<dialog id="zoom"><img id="full" alt=""><button aria-label="닫기">×</button></dialog>
+<script>
+const data=SCREENSHOTS,tags=['옷장','한복','미션','합격','촬영','런웨이','앨범']
+const get=id=>document.getElementById(id),zoom=get('zoom')
+let pos=0,ios=false
+const src=n=>(ios?'App-Store/':'Google-Play/')+data[n][0]+'.png'
+function show(index){
+ pos=(index+data.length)%data.length
+ const link=src(pos)
+ for(const id of ['picture','full']){get(id).src=link;get(id).alt=data[pos][1]}
+ get('orig').href=link
+ get('folder').href=ios?'App-Store/':'Google-Play/'
+ get('count').textContent=(pos+1)+' / 7'
+ get('desc').textContent=data[pos][1]
+ for(const [j,b] of [...get('rail').children].entries())b.setAttribute('aria-pressed',j===pos)
+}
+function platform(value){
+ ios=value
+ get('apple').setAttribute('aria-pressed',ios)
+ get('android').setAttribute('aria-pressed',!ios)
+ get('dims').textContent=ios?'1320 × 2868 px':'1080 × 1920 px'
+ get('rail').style.setProperty('--asp',ios?'1320/2868':'9/16')
+ get('rail').replaceChildren(...data.map(([id,desc],j)=>{
+  const b=document.createElement('button'),img=document.createElement('img'),span=document.createElement('span')
+  b.className='tile';b.setAttribute('aria-label',desc);img.src=src(j);img.alt='';span.textContent=tags[j]
+  b.append(img,span);b.onclick=()=>show(j);return b
+ }))
+ show(pos)
+}
+get('android').onclick=()=>platform(false);get('apple').onclick=()=>platform(true)
+get('next').onclick=()=>show(pos+1);get('prev').onclick=()=>show(pos-1)
+get('big').onclick=()=>zoom.showModal();zoom.onclick=()=>zoom.close()
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(pos+(e.key==='ArrowRight'?1:-1))}})
+platform(false)
+</script>
+</body></html>

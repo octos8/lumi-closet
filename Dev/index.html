@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lumi Closet · 서울 에디션</title>
+<link rel="icon" type="image/png" sizes="64x64" href="LUMI_ICON">
+<link rel="apple-touch-icon" sizes="180x180" href="LUMI_TOUCH">
+<meta name="theme-color" content="#68273a">
+<style>/*STYLE*/</style></head><body>
+<canvas id="sky"></canvas>
+<div id="contact"></div>
+<main>
+ <section id="stage" aria-label="루미 피팅룸">
+  <canvas id="studioSky" aria-hidden="true"></canvas>
+  <canvas id="air" aria-hidden="true"></canvas>
+  <canvas id="doll" tabindex="0" aria-label="화보 모델. 좌우로 쓸어 룩 바꾸기, 휠로 확대"></canvas>
+  <canvas id="sparkles" aria-hidden="true"></canvas>
+  <canvas id="frameView" aria-hidden="true"></canvas>
+  <div id="missionChip"></div>
+  <div id="tools" class="column"></div>
+  <div id="rotator" class="row"></div>
+  <div id="actions" class="row"></div>
+ </section>
+ <section id="closet" aria-label="옷장">
+  <div class="row titlebar"><h1></h1><div id="history" class="row"></div></div>
+  <div id="tabs" class="row"></div>
+  <div id="items"></div>
+  <div id="palette"></div>
+  <div id="bottomActions" class="row"></div>
+ </section>
+ <header>
+  <div class="brand" aria-label="Lumi Closet"><div class="word">Lumi<span>★</span></div><div class="caption">C L O S E T</div></div>
+  <nav class="row"></nav>
+ </header>
+</main>
+<section id="runUI" aria-label="런웨이">
+ <div class="showName">Lumi <span>R U N W A Y</span></div>
+ <div id="flash"></div>
+ <div class="row controls"><button data-act="endShow" class="pill">옷장으로</button><button data-act="pause" class="pill" id="showPause">일시 정지</button><button data-act="endPhoto" class="primary">포토 모드</button></div>
+ <div id="timeline"></div>
+</section>
+<section id="result" aria-label="미션 결과" hidden></section>
+<div id="toast" role="status"></div>
+<dialog id="modal"></dialog>
+<div id="loading" role="status"><img id="coverLogo" src="COVER_LOGO" alt="Lumi Closet"><i></i><small id="opening">루미의 옷장을 여는 중…</small></div>
+

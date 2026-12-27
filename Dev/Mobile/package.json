@@ -1,0 +1,22 @@
+{
+  "name": "lumi-closet-native",
+  "version": "1.0.0",
+  "description": "Lumi Closet mobile projects",
+  "private": true,
+  "scripts": {
+    "stage": "node stage.cjs",
+    "sync": "node stage.cjs && cap sync android && cap copy ios && node spm.cjs && node check.cjs",
+    "verify": "node check.cjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/filesystem": "9.0.0",
+    "@capacitor/share": "9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

@@ -1,0 +1,189 @@
+/* Seoul edition. The photo carries the colour. */
+:root{
+ --ink:#282424;--muted:#736763;--violet:#782d40;--berry:#702338;
+ --line:#e4dcd5;--soft:#f4f0eb;--milk:#fffdfa;--sand:#eeeae5;
+ --gold:linear-gradient(#dcd4cc,#dcd4cc);--sugar:linear-gradient(#fffdfa,#fffdfa);
+ --strawberry:linear-gradient(153deg,#793345,#642236);
+ --shadow:0 .23rem .73rem #39231715,0 .07rem .1rem #3421110a;
+}
+body{background:#ddd4ca;font-weight:560}
+button{font-weight:680;transition:transform .18s,background-color .18s,border-color .18s,box-shadow .18s,color .18s}
+button:focus-visible,input:focus-visible{outline:.17rem solid #a16356;outline-offset:.16rem}
+button:disabled{opacity:.35}
+button svg{stroke-width:1.75}
+.brand,.showName{filter:drop-shadow(0 .1rem .69rem #fffffa99)}
+.brand img{width:10.42rem}
+body.night .brand,.showName{filter:brightness(0) invert(1) drop-shadow(0 .08rem .32rem #201b1c78)}
+.brand{margin-top:1.68rem}
+#loading{background:radial-gradient(ellipse at 52% 44%,#fffefa,#ede7e0);color:var(--berry)}
+#loading #coverLogo{width:min(52vw,17rem);filter:none}
+#loading small{font-size:.88rem;letter-spacing:.035em;font-weight:600;color:#674f4c}
+#loading i{background:#e3d6cf;box-shadow:none;height:.19rem}
+#loading i:before{background:var(--berry)}
+#closet,dialog{
+ background:#fffdfaFA;border:1px solid #ffffffed;
+ border-radius:1.1rem;box-shadow:0 .09rem .27rem #452e1c0c,0 1rem 3.65rem #33281f20
+}
+dialog{background:var(--milk)}
+dialog::backdrop{background:#231e1b66;backdrop-filter:blur(8px)}
+#closet{backdrop-filter:none}
+#closet:before,#closet:after,#items .tile.active:before,#items .tile.active:after,.swatch:after{content:none}
+h1,dialog h2,.section h3{color:var(--ink);font-weight:760;letter-spacing:-.048em;text-shadow:none}
+h1{font-size:1.44rem;gap:.4rem}
+h1 svg,h1 small,.formToggle svg,.formToggle span,.currentFrame{color:var(--berry);fill:none;stroke-width:1.84}
+h1 small{font-weight:590}
+.formToggle{padding:.36rem .68rem;color:var(--berry);border:1px solid #e2d7d3;background:#f7f2ef;box-shadow:none;gap:.33rem}
+.square{background:transparent;border:1px solid var(--line);color:#483333;box-shadow:none;border-radius:.64rem}
+.pill,.bubble,#tools .bubble,#rotator .bubble,#missionChip button,#actions .pill:last-child{
+ color:var(--ink);background:#fffdf9ee;backdrop-filter:blur(13px);border:1px solid #fffefa99;box-shadow:var(--shadow);text-shadow:none
+}
+nav .pill,.pill{border-radius:3rem}
+nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools button:nth-child(n) svg,#actions .pill svg,#actions .pill:last-child svg,.challenge #actions button:nth-child(2) svg,#actions button.on svg{
+ fill:none;color:inherit;stroke-width:1.77
+}
+#tools .bubble{border-radius:1.12rem}
+#tools .bubble svg{width:1.55rem;height:1.55rem}
+#rotator .bubble svg{stroke-width:1.88}
+#actions .pill:first-child,.pill.on,.bubble.on,#tools .on{background:#352e2d;color:#fff;border-color:#352e2d}
+#actions .pill:first-child{background:var(--berry);border-color:var(--berry)}
+#actions .pill.on{background:#352e2d;border-color:#352e2d}
+.challenge #missionChip button{border-radius:.86rem;gap:.62rem;padding:.72rem .94rem .73rem .69rem}
+#missionChip img{filter:none;width:2.76rem}
+#missionChip button strong{color:var(--ink);font-weight:760}
+#missionChip button small,#missionChip button span{font-weight:630;color:#75615d}
+#missionChip button small{color:var(--berry);font-weight:750;letter-spacing:.012em}
+#tabs{box-shadow:none;padding:.18rem;background:#f2eee9;border-radius:.83rem}
+#tabs .tab{color:#716460;text-shadow:none;border-radius:.67rem;letter-spacing:-.027em;font-weight:665}
+#tabs .tab:last-child{color:var(--berry)}
+#tabs .tab svg,#tabs .tab:last-child svg{fill:none;stroke:currentColor;stroke-width:1.64;filter:none;color:inherit}
+#tabs .tab.active,#tabs .tab:last-child.active{background:#342e2c;color:white;box-shadow:0 .1rem .2rem #503e3324;text-shadow:none}
+#items .tile,#items .tile:nth-child(even){
+ border:1px solid transparent;border-radius:.73rem;background:linear-gradient(146deg,#f6f3ef,#eeebe7);box-shadow:none
+}
+#items .tile img{filter:drop-shadow(0 .18rem .13rem #382b2521)}
+#items .tile b{color:#403633;font-weight:630}
+#items .tile.active{background:linear-gradient(150deg,#fbf3ef,#f1e3dd);border-color:var(--berry);box-shadow:inset 0 0 0 .045rem var(--berry)}
+#items .tile.active b{color:var(--berry);font-weight:775}
+#items .tile.equipped{box-shadow:inset 0 0 0 1.6px #9a8278}
+#items .tile.suggested{border-style:solid;border-color:#c18c47;box-shadow:inset 0 0 0 .066rem #ddaa69;background:#fbf3e6}
+#items .tile.suggested.active{border-color:var(--berry)}
+.tile .reco{color:white;background:#896339;box-shadow:none}
+.tick,.tile.equipped .tick{background:var(--berry);box-shadow:none}
+.tile.equipped .tick{background:#86716b}
+.tile.unearned .tick{background:#8c7050}
+#palette .swatch,.tones .swatch{border:1px solid #30231b21;box-shadow:inset 0 -.11rem .17rem #2f1e1a0a}
+.swatch.active{outline:.125rem solid #514542;outline-offset:.158rem}
+.swatch.active svg{filter:drop-shadow(0 .034rem .071rem #2e19168c);stroke-width:2.56}
+.swatch:is([aria-label=오트밀],[aria-label=오프화이트],[aria-label="밀크티"],[aria-label=살구]) svg{color:var(--ink);filter:none}
+.primary,.secondary{border-radius:.79rem;min-height:3.11rem;box-shadow:none;text-shadow:none;font-weight:720;border:1px solid var(--line)}
+.primary{background:var(--strawberry);border-color:var(--berry);color:white}
+.secondary{background:var(--milk);color:var(--ink);border-color:#d4c8bf}
+.primary svg,.secondary svg{fill:none;stroke-width:1.88}
+#bottomActions .secondary{color:var(--berry)}
+#timeline{background:#ffdfc4}
+#toast{color:#fffefa;box-shadow:var(--shadow);background:#2e2625ed}
+.photoMode #studioSky{box-shadow:0 0 0 100vw #1e131290,0 .65rem 3rem #200a2499}
+.photoMode #frameView{outline:.17rem solid #fffdf3;box-shadow:0 0 0 .24rem #c4aea3}
+.choice,.choice.frame,.bodyType button{background:#f4f0ed;color:#524340;border-radius:.71rem;box-shadow:none;border:1px solid #eae3dc}
+.choice.on,.bodyType .choice.on,.choice.frame.on,.mission.active{background:#382e2d;color:white;border-color:#382e2d;box-shadow:none}
+.choice.frame.locked{color:var(--muted)}
+.bgs .scene,.trip b,.briefTop span{color:var(--muted)}
+.scene span{border:1px solid var(--line)}
+.scene.on span{box-shadow:inset 0 0 0 .185rem var(--berry)}
+.bgs .scene.on{color:var(--berry)}
+.venue.mission,.missionBanner{border-color:var(--line);outline-color:var(--line)}
+.venue.mission:not(.active),.rule:not(.yes,.miss){color:var(--ink);background:var(--soft);border-color:var(--line)}
+.rule:not(.yes)>b{color:var(--berry);background:#fffdfa;box-shadow:var(--shadow)}
+.trip em{background:#e8ded8}
+.missionBanner strong{font-weight:810}
+.trip i{background:var(--strawberry)}
+.inStudio #items h3{color:#433633;font-weight:705}
+.inStudio #items{scrollbar-color:#d0c5bc transparent}
+.inStudio :is(.mood,.pose) .choice:not(.on){background:#f1ede9;border-color:var(--line);box-shadow:none}
+.inStudio :is(.mood,.pose) .choice.on{border-color:#382e2d;box-shadow:none}
+.inStudio .mood .choice img{background:#fff9f4;box-shadow:0 0 0 .067rem #eae4de}
+.modeTip{font-size:.885rem;line-height:1.44;color:var(--muted);font-weight:535}
+.modeList{display:grid;gap:.6rem}
+.viewOption{width:100%;display:flex;justify-content:start;text-align:left;gap:1rem;padding:.6rem 1.2rem .6rem .6rem;border:1px solid var(--line);border-radius:.81rem;background:var(--soft)}
+.viewOption.on{color:var(--berry);border-color:var(--berry);background:#f8eeea}
+.viewOption img{width:4.45rem;height:4.45rem;object-fit:contain;border-radius:50%;background:#fffaf5}
+.viewOption span{display:grid;gap:.3rem;flex:1}
+.viewOption b{font-size:1.03rem}
+.viewOption small,.preset small{font-weight:530;color:var(--muted)}
+.viewOption svg{width:1.15rem;flex:none}
+.wide.presetDialog{width:min(95vw,53.5rem);padding:1.18rem;gap:.78rem}
+.capLook{flex:none;width:100%;min-height:4.6rem;border:1px solid #dec9c4;border-radius:.77rem;background:linear-gradient(110deg,#eee0d8,#faf1eb 62%,#f0dfdc);padding:.4rem 1rem;gap:1.12rem;justify-content:flex-start;color:var(--ink);text-align:left}
+.capLook:hover,.capLook[aria-pressed=true]{border-color:var(--berry)}
+.capItems{display:flex;align-items:center;gap:.22rem}
+.capItems img{width:3.42rem;height:3.55rem;object-fit:contain;filter:drop-shadow(0 .13rem .09rem #28181124)}
+.capName{display:grid;gap:.26rem}
+.capName b{font-size:1.04rem;font-weight:740;letter-spacing:-.032em}
+.capName small{color:#71564f;font-size:.78rem;font-weight:540}
+.capAction{display:flex;align-items:center;gap:.3rem;margin-left:auto;border-radius:2rem;padding:.67rem .78rem .67rem 1rem;font-size:.85rem;white-space:nowrap;background:var(--strawberry);color:#fff}
+.capAction svg{width:1.02rem;height:1.02rem;stroke-width:2}
+.capLook[aria-pressed=true] .capAction{background:none;color:var(--berry)}
+.fashionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.64rem}
+.preset{background:var(--soft);color:var(--ink);border:1px solid transparent;border-radius:.77rem;gap:.28rem;padding:.55rem;flex-direction:column}
+.preset img{display:block;width:100%;object-fit:contain;height:clamp(5.8rem,calc(29.95dvh - 8.04rem),15.9rem);filter:drop-shadow(0 .14rem .106rem #2c181321);transition:transform .23s}
+.preset b{font-size:.938rem;font-weight:710}
+.preset small{font-size:.732rem;letter-spacing:-.03em;white-space:normal;line-height:1.36}
+.preset.worn{border-color:var(--berry);color:var(--berry);background:#f7ece5}
+@media(hover:hover){
+ .tile:enabled:hover img,.preset:enabled:hover img{transform:scale(1.046)}
+ .preset:hover,.viewOption:hover,#items .tile:not(.active):hover{border-color:#b59b8f}
+ .primary:enabled:hover,#actions .pill:first-child:hover{background:#84384f}
+ .bubble:hover:not(.on),.secondary:hover,.square:hover:enabled{background:#f8f0eb;color:var(--berry)}
+}
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ .brand{margin-top:.16rem}.brand img{width:7.38rem}
+ #closet{border-radius:1.14rem}
+ #tools .bubble{border-radius:1rem}
+ #items .tile,#items .tile:nth-child(even){border-radius:.61rem}
+ .challenge #missionChip button{padding:.41rem .61rem;border-radius:.78rem}
+ #missionChip button small{font-size:.65rem}
+ #history button{background:#fffdfa}
+ #history button:disabled{color:#978984}
+ #toast{bottom:51.5%;max-width:70vw;white-space:normal;font-size:.81rem;padding:.59rem .93rem}
+ #actions .pill:first-child span,#actions [data-act=runway] span{display:block;font-size:.68rem;letter-spacing:-.035em}
+ #actions .pill:first-child,#actions .pill[data-act=runway]{flex-direction:column;width:3.45rem;height:3.58rem;border-radius:1rem;gap:.13rem;padding:0}
+ .challenge #actions{align-items:center;right:2.39%}
+ #actions .pill:first-child svg,#actions [data-act=runway] svg{width:1.37rem;height:1.37rem}
+ .wide.presetDialog{padding:.96rem;gap:.8rem}
+ .fashionGrid{gap:.36rem}
+ .preset{padding:.36rem .09rem;gap:.19rem}
+ .preset img{height:min(17.54dvh,39vw)}
+ .preset b{font-size:.8rem}
+ .preset small{display:none}
+ .capLook{min-height:4.2rem;padding:.36rem .64rem;gap:.55rem}
+ .capItems img{width:3.55rem;height:3.45rem}
+ .capItems img:not(:first-child){display:none}
+ .capName b{font-size:.96rem}
+ .capName small{font-size:.71rem;white-space:normal;line-height:1.25}
+ .capAction{font-size:.8rem;padding:.59rem .53rem .59rem .76rem;gap:.1rem}
+ .modeTip{font-size:.775rem}
+ .primary,.secondary{min-height:2.77rem}
+ .formToggle{font-size:.789rem}
+}
+@media(orientation:landscape) and (max-height:535px){
+ .wide.presetDialog{padding:.86rem;gap:.58rem}
+ .fashionGrid{gap:.42rem}
+ .preset{display:grid;grid-template-columns:31% 1fr;text-align:left;padding:.28rem;column-gap:.5rem;row-gap:.12rem}
+ .preset img{grid-row:1/3;height:clamp(4.1rem,calc(30dvh - 4.28rem),9rem)}
+ .preset b{align-self:end}
+ .preset small{align-self:start}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition:none!important}}
+/* Keep the model control reachable in every wardrobe category. */
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ body:not(.inStudio) #closet>.titlebar{left:.73rem;right:.73rem}
+ body:not(.inStudio) h1{display:flex;font-size:0;gap:0}
+ body:not(.inStudio) h1>svg,body:not(.inStudio) h1 small{display:none}
+ .formToggle{color:#382d2b;background:#fffdfaf7;box-shadow:var(--shadow);margin:0;border-color:#fff9;height:2.14rem;border-radius:.7rem;padding-inline:.59rem}
+ .formToggle svg{width:1.11rem;height:1.11rem}
+}
+@media(min-aspect-ratio:4/5) and (max-width:1200px){
+ h1:has(.formToggle) small{font-size:.66rem}
+}
+/* More than nine garments: keep the familiar tile size and scroll. The next row peeks in as a hint. */
+#items:has(>.tile:nth-child(10)){grid-template-rows:none;grid-auto-rows:29.4%;align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c9b9ae transparent}
+#items:has(>.tile:nth-child(10)) .tile{min-height:0}
