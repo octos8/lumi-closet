@@ -6,6 +6,10 @@
 
 ## 플레이하기
 
+**[웹에서 바로 플레이](https://octos8.github.io/lumi-closet/)** — 처음 열 때 약 36MB를 내려받으므로 Wi-Fi를 권합니다.
+
+파일로 내려받아 플레이할 수도 있습니다.
+
 1. [Lumi Closet.html](Lumi%20Closet.html) 페이지에서 **Download raw file** 버튼을 눌러 내려받습니다. (약 54MB)
 2. 내려받은 파일을 Chrome이나 Edge로 엽니다.
 
