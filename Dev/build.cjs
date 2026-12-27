@@ -16,7 +16,7 @@ if(mode==='main'){
  src+='<script id="music" type="text/plain">'+b64('soda.mp3')+'</script>'
  src+='<script id="licenses" type="text/plain">'+['node_modules/@fontsource/fredoka/LICENSE','Pretendard-LICENSE'].map(read).join('\n\n')+'</script>'
 }
-const modeImages=Object.fromEntries(['look0','look1','look2','look3','look4','look5','look6','look7','look8','tails','lower','lower2','objects','walk','grip','worn','strands','moods'].map(k=>[k,'data:image/webp;base64,'+b64(k==='moods'?'Artwork/muse-moods.webp':'Artwork/Editorial/'+k+'.webp')]))
+const modeImages=Object.fromEntries(['look0','look1','look2','look3','look4','look5','look6','look7','look8','look9','mess','tails','lower','lower2','objects','walk','grip','worn','strands','moods'].map(k=>[k,'data:image/webp;base64,'+b64(k==='moods'?'Artwork/muse-moods.webp':'Artwork/Editorial/'+k+'.webp')]))
 if(mode==='press')modeImages.feet='data:image/webp;base64,'+b64('Artwork/Editorial/feet.webp')
 if(mode==='press')modeImages.products='data:image/webp;base64,'+b64('Artwork/Editorial/products.webp')
 src+='<script id="editorial" type="application/json">'+JSON.stringify(modeImages)+'</script>'

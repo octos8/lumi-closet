@@ -15,6 +15,8 @@ export const capLook=['볼캡 런웨이','워시드 볼캡 · 로우 플리츠 �
 export function wearLook(s,[,,pick],defaults){
  Object.assign(s,{pick:[...pick],more:{},colors:pick.map((n,j)=>defaults[j][n]),expression:0,pose:0})
 }
+// Before any styling the arrows start at either end of the lookbook.
+export const stepLook=(s,d)=>looks[s.pick.slice(0,3).every(k=>k<0)?(d>0?0:looks.length-1):(nearestLook(s)+d+looks.length)%looks.length]
 export function nearestLook(s){
  let ix=0,best=-1
  for(let [i,[,,look]] of looks.entries()){

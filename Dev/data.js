@@ -12,7 +12,11 @@ export const hairDyes=['251f20','53362d','947058','695549','bb958c','424054','d2
 export const dyeNames=['에스프레소','오트밀','그레이 멜란지','워시드 블루','더스티 로즈','오프화이트','차콜 블랙','버건디']
 export const hairNames=['다크 초코','체스트넛','카멜 브라운','애쉬 브라운','로즈 베이지','블루 블랙','밀크티','소프트 블랙']
 export const defaults=[[1,2,6,1,4,7,1,6,0,2,1,2,0,6,5,3],[6,1,3,6,3,0,4,6,5,6,1,7,2,3,0,6],[2,6,0,6,7,7,6,5,6,2],[0,0,0,7,7,1,0,7,1,5],[0,2,2,6,6,7,1,2,5,6],[0,6,2,2,0,6,6,2,6,7]]
-export function fresh(){return {pick:[0,4,0,0,0,0],colors:[1,3,2,0,0,0],tone:0,more:{},stage:0,pose:0,expression:0,avatar:2}}
+// A new game starts before any styling: undershirt, undershorts, bare feet and bed hair.
+export const bare=-1
+export const bareNames=['기본 나시','기본 속바지','맨발','부스스한 머리']
+export const itemName=(c,i)=>i===bare?bareNames[c]:names[c][i]
+export function fresh(){return {pick:[bare,bare,bare,bare,0,0],colors:[0,0,0,0,0,0],tone:0,more:{},stage:0,pose:0,expression:0,avatar:2}}
 // The Orbit reward keeps number 9 in every category. Later garments follow it.
 export const reward=9
 export const id=(cat,i)=>categories[cat]+i

@@ -93,7 +93,7 @@ async function mock(b,platform){
  await tap('save');await tap('book');await tap('backup');await tap('exportProfile')
  await p.waitForFunction(()=>window.ops.shares.length===1)
  if(android){await back();assert.equal(await p.locator('dialog[open]').count(),0)}else await tap('close')
- await tap('pick:1');await tap('tab:2');await tap('pick:1');await tap('submit');await finish(p)
+ await tap('pick:1');await tap('tab:1');await tap('pick:4');await tap('tab:2');await tap('pick:1');await tap('submit');await finish(p)
  assert.equal(await p.locator('.stamp').innerText(),'성공')
  if(android)await back();else await tap('retry')
  assert.equal(await p.locator('#result').isVisible(),false)

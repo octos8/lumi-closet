@@ -1,9 +1,9 @@
-import {chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,id,reward,toneColors,moods,stages} from './data.js'
+import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,id,reward,toneColors,moods,stages} from './data.js'
 import {readProfile,importFile,exportFile,refitPictures,retired} from './profile.js'
 import {icon} from './icons.js'
 import {printTravelAlbum} from './album.js'
 import {fittingRoom} from './room.js'
-import {looks,capLook,wearLook,nearestLook} from './fashion.js'
+import {looks,capLook,wearLook,stepLook} from './fashion.js'
 import {prepareArt,background,logo,drawTheatre as catwalk} from './sky.js'
 import {drawSky} from './sky.js'
 import {scenery,atmosphere} from './effects.js'
@@ -18,9 +18,15 @@ get('stickers').remove();get('previews').remove()
 const stage=get('stage'),doll=get('doll'),dialog=get('modal'),sky=get('sky')
 const fx=scenery(stage,doll)
 const key='lumi.closet.v1'
-let saved={},disk=true
-try{saved=readProfile(JSON.parse(localStorage.getItem(key)||'{}'))}catch{disk=false}
+let saved={},disk=true,plain=false
+try{
+ const raw=JSON.parse(localStorage.getItem(key)||'{}')
+ saved=readProfile(raw)
+ // Players who never changed the former first outfit also begin with the plain look.
+ plain=!!raw.edition&&!raw.plainStart&&JSON.stringify([saved.state.pick,saved.state.colors,saved.state.more])==='[[0,4,0,0,0,0],[1,3,2,0,0,0],{}]'
+}catch{disk=false}
 const state=Object.assign(fresh(),saved.state)
+if(plain)Object.assign(state,{pick:fresh().pick,colors:fresh().colors})
 let history=[],future=[],cat=0,screen='closet',book=saved.book||[]
 let records=missions.map((_,i)=>saved.records?.[i]??0)
 let best=missions.map((_,i)=>saved.best?.[i]??0)
@@ -44,7 +50,7 @@ function rememberStart(look=state){
  start=mission<0?null:{mission,look:structuredClone(look)}
  try{if(start)localStorage.setItem(startKey,JSON.stringify(start))}catch{}
 }
-if(mission>=0&&!start)rememberStart()
+if(mission>=0&&(!start||plain))rememberStart()
 function copyState(s){return structuredClone(s)}
 state.frame??=0
 Object.assign(volumes,saved.volumes)
@@ -94,7 +100,7 @@ function updateRunway(dt){
  get('timeline').style.transform='scaleX('+(runway/runtime)+')'
  if(runway>=runtime){paused=true;get('showPause').textContent='다시 보기'}
 }
-const current=()=>({edition:3,fitVersion:3,season:"seoul",state,book,records,volumes,mission,best,travel,lastMission})
+const current=()=>({edition:3,plainStart:1,fitVersion:3,season:"seoul",state,book,records,volumes,mission,best,travel,lastMission})
 function save(){
  try{localStorage.setItem(key,JSON.stringify(current()));disk=true}
  catch{disk=false;toast('자동 저장에 실패했어요. 코디북에서 기록을 백업해 주세요.')}
@@ -208,7 +214,7 @@ function heads(){
 }
 function header(label,ico='hanger'){
  $('h1').innerHTML=icon(ico)+label
- html('history',button('undo','undo','','square','실행 취소 (Ctrl+Z)',history.length?'':'disabled')+button('redo','redo','','square','다시 실행 (Ctrl+Y)',future.length?'':'disabled')+button('reset','reset','','square','초기 코디로 복원'))
+ html('history',button('undo','undo','','square','실행 취소 (Ctrl+Z)',history.length?'':'disabled')+button('redo','redo','','square','다시 실행 (Ctrl+Y)',future.length?'':'disabled')+button('reset','reset','','square','꾸미기 전으로 돌아가기'))
 }
 function swatches(colors,sel,act,labels,off=false){
  return '<div class="row swatches">'+colors.map((d,i)=>'<button data-act="'+act+':'+i+'" class="swatch '+(i===sel&&!off?'active':'')+'" style="--dye:#'+d+'" title="'+labels[i]+'" aria-label="'+labels[i]+'" aria-pressed="'+(i===sel&&!off)+'" '+(off?'disabled':'')+'>'+(i===sel&&!off?icon('check'):'')+'</button>').join('')+'</div>'
@@ -260,7 +266,7 @@ function wardrobe(){
   return '<button aria-pressed="'+sel+'" aria-label="'+name+'" data-act="pick:'+i+'" class="tile '+(focus?'active ':sel?'equipped ':'')+(img?'':'off')+(recommended?' suggested':'')+'">'+(recommended?'<span class="reco">추천</span>':'')+(img?'<img alt="" draggable="false" src="'+img+'">':icon('no'))+'<b>'+name+'</b>'+(sel?'<div class="tick">'+icon('check')+'</div>':'')+'</button>'
  }).join(''))
  revealTile()
- html('palette',swatches(cat===3?hairDyes:dyes,state.colors[cat],'color',cat===3?hairNames:dyeNames,cat>3&&state.pick[cat]===0))
+ html('palette',swatches(cat===3?hairDyes:dyes,state.colors[cat],'color',cat===3?hairNames:dyeNames,cat>3?state.pick[cat]===0:state.pick[cat]===bare))
  }
  html('bottomActions',main('save','heart','코디 저장',true)+(mission<0?main('photo','camera','촬영하기'):main('submit','star','미션 제출')))
 }
@@ -343,7 +349,7 @@ function travelBook(){
 function revisit(i){
  const b=travel[i]
  if(!b)return
- const look=b.state,namesOn=names.map((a,c)=>a[look.pick[c]]).concat(Object.keys(look.more||{}).map(j=>names[5][j])).filter(t=>t!=='벗기')
+ const look=b.state,namesOn=look.pick.map((k,c)=>itemName(c,k)).concat(Object.keys(look.more||{}).map(j=>names[5][j])).filter(t=>t!=='벗기')
  popDialog(missions[i].name+' · '+b.points+'점','<img class="shot sm" alt="최고점 코디" src="'+b.thumb+'">'+text(namesOn.join(' · '))+'<div class="row foot">'+main('travel','left','앨범으로',true)+main('wearBest:'+i,'hanger','다시 입기')+'</div>')
 }
 function exportError(){
@@ -361,7 +367,7 @@ function ruleList(i,hits,active,look=state){
    const matched=r.ids.find(k=>look.pick[r.cat]===k||r.cat===5&&k in look.more)
    label=names[r.cat][matched]+' · '+r.why
   }else if(hits){
-   label=(look.pick[r.cat]===0&&r.cat>=4?'미착용':names[r.cat][look.pick[r.cat]])+' → '+options.slice(0,3).join(' / ')
+   label=(look.pick[r.cat]===0&&r.cat>=4?'미착용':itemName(r.cat,look.pick[r.cat]))+' → '+options.slice(0,3).join(' / ')
   }
   const jump=active&&!fit
   const group=jump?'button':'div'
@@ -599,7 +605,7 @@ async function applyProfile(){
 }
 function viewLook(i){
  const b=book[i]
- popDialog('저장한 코디','<img class="shot sm" src="'+b.thumb+'" alt="저장한 코디">'+text(names.map((a,k)=>a[b.state.pick[k]]).concat(Object.keys(b.state.more||{}).map(j=>names[5][j])).filter(t=>t!=='벗기').join(' · '))+'<div class="row foot">'+main('book','left','목록',true)+main('remove:'+i,'trash','삭제',true)+main('load:'+i,'hanger','입기')+'</div>')
+ popDialog('저장한 코디','<img class="shot sm" src="'+b.thumb+'" alt="저장한 코디">'+text(b.state.pick.map((k,c)=>itemName(c,k)).concat(Object.keys(b.state.more||{}).map(j=>names[5][j])).filter(t=>t!=='벗기').join(' · '))+'<div class="row foot">'+main('book','left','목록',true)+main('remove:'+i,'trash','삭제',true)+main('load:'+i,'hanger','입기')+'</div>')
 }
 function confirmAction(question,a,t){
  popDialog(question,'<div class="row foot">'+main('close','','취소',true)+main(a,'check',t)+'</div>')
@@ -656,7 +662,7 @@ async function act(cmd){
  case 'color':edit(()=>state.colors[cat===6?focused:cat]=i,'paint');break
  case 'undo':undo();break
  case 'redo':undo(true);break
- case 'reset':confirmAction('첫 코디로 돌아갈까요?','clear','처음으로');break
+ case 'reset':confirmAction('꾸미기 전 모습으로 돌아갈까요?','clear','처음으로');break
  case 'clear':close();front();edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':randomize();break
  case 'studio':changeScreen('studio');break
@@ -688,7 +694,7 @@ async function act(cmd){
   break
  }
  case 'left':case 'right':
-  chooseLook(looks[(nearestLook(state)+(a==='left'?-1:1)+looks.length)%looks.length])
+  chooseLook(stepLook(state,a==='left'?-1:1))
   break
  case 'front':front();break
  case 'zoom':magnify(renderer.zoom()>1);play('tab');break

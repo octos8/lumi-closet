@@ -28,7 +28,10 @@ const shots=[[0,443,29,1757,447,177,33,284,740,290,939],
  [7,368,16,1238,370,114,21,184,511,195,622],
  [7,888,16,1238,889,113.5,21,184,511,196,626],
  [8,383,17,1239,385,112,21,181.5,550,217,617],
- [8,869,17,1239,873.5,113,21,181.5,524,205,618]]
+ [8,869,17,1239,873.5,113,21,181.5,524,205,618],
+ // The look before any styling, cut into plates by Artwork/base_plates.py.
+ [9,361,17,1239,362.5,113.5,22,184,506,193,604]]
+const plain=16
 const cut=["M0 0H887V1010H653L632 1028Q609 1045 611 1030L626 1012Q638 996 635 967L631 963L628 999Q618 1013 614 996L611 945L616 892L608 838L601 785L580 727Q456 746 296 744L304 711L284 737L268 805L259 866L265 905L274 951L275 993Q273 1006 266 1003Q261 1002 260 981L255 963Q251 961 252 985Q252 1009 271 1026L276 1033Q277 1040 262 1031L240 1021L210 1033H0Z",
  "M85 0H616V698H514L488 711L481 712L495 699L503 685L506 661L502 653L499 685Q494 694 488 690L486 638L487 598L482 560L469 502L461 503Q371 509 267 504L260 522L252 552L244 597L246 657L245 684Q242 697 236 690L231 661L229 666L231 690L247 705Q251 717 241 712L207 692L199 726H85Z",
  "M644 0H1197V696H1046L1023 711L1014 712L1030 689L1033 661L1029 657L1026 685Q1021 696 1016 689L1014 647L1011 591L998 540L992 515Q890 512 787 516L776 542L765 582L761 608L762 648L763 689Q756 694 752 685L750 664L746 662L746 685L761 704Q771 716 756 710L716 696L690 718H644Z",
@@ -149,6 +152,7 @@ function sheet(g,texture,box,x,y,w,h,angle=0){
  g.restore()
 }
 function anchors(i){
+ if(i<0)i=plain
  const [id,cx,crown,sole,ex,ey,eyeDist,chin,waist,band,cuff]=shots[i]
  const scale=1220/(sole-crown),left=C-cx*scale,top=20-crown*scale
  return {i,id,cx,crown,sole,scale,left,top,headX:left+ex*scale,eyes:top+ey*scale,pd:eyeDist*scale,chin:top+chin*scale,waist:top+waist*scale,band:band*scale,cuff:top+cuff*scale}
@@ -259,19 +263,21 @@ const wrist=[
  [1037,627,-9,737,629,9],[507,638,2,215,637,-2],[1033,638,4,745,639,-4],
  [505,630,4,217,630,-5],
  [507,612,0,222,613,0],[1030,613,0,746,613,0],[507,622,0,227,623,0],
- [1027,626,2,749,626,-2],[525,616,2,241,617,-2],[1010,617,1,727,617,-2]
+ [1027,626,2,749,626,-2],[525,616,2,241,617,-2],[1010,617,1,727,617,-2],
+ [503,603,0,216,603,0]
 ]
 function cuff(a,left){
  const j=left?3:0,[u,v,k]=wrist[a.i].slice(j,j+3)
  return {x:a.left+u*a.scale,y:a.top+v*a.scale,tilt:k*a.scale}
 }
 function cutHand(g,a,left){
- const {x,y,tilt}=cuff(a,left)
+ const {x,y:edge,tilt}=cuff(a,left),y=edge+(a.i===plain?8:0)
  const w=33
  g.save();g.globalCompositeOperation='destination-out'
  g.beginPath()
  g.moveTo(x-w,y-tilt);g.quadraticCurveTo(x,y-2,x+w,y+tilt)
- g.lineTo(x+39,y+94);g.lineTo(x-39,y+94);g.closePath()
+ const drop=a.i===plain?118:94
+ g.lineTo(x+39,y+drop);g.lineTo(x-39,y+drop);g.closePath()
  g.fill();g.restore()
 }
 // A backpack sits behind the torso. Fit the two curved leather straps to
@@ -281,7 +287,8 @@ const shoulderSeams=[
  [241,244,96,165],[232,232,92,147],[236,234,96,152],
  [235,234,110,155],[236,235,95,162],[235,231,97,152],
  [237,233,88,152],[230,230,100,157],[232,231,107,163],[237,236,99,154],
- [238,235,99,155],[226,224,99,155],[231,229,99,155],[233,231,99,155],[230,228,102,158],[234,231,98,154]
+ [238,235,99,155],[226,224,99,155],[231,229,99,155],[233,231,99,155],[230,228,102,158],[234,231,98,154],
+ [236,236,88,128]
 ]
 function backpack(p,g,a,dye){
  const [yl,yr,arm,height]=shoulderSeams[a.i]
@@ -330,12 +337,12 @@ function backpack(p,g,a,dye){
  }
 }
 function carriedBag(p,g,a,i,dye,tone){
- const {x,y,tilt}=cuff(a,false)
+ const own=a.i===plain,{x:wristX,y,tilt}=cuff(a,false),x=wristX-(own?4:0)
  const [src,sw,anchor,mean,k]=i===4?[3,580,295,82,.348]:[592,562,883,50,.341]
  const top=y-k*55
  g.save()
  g.translate(x,top)
- g.filter='brightness(94%) saturate(86%)'
+ g.filter=own?'brightness(96%) saturate(96%)':'brightness(94%) saturate(86%)'
  g.drawImage(p.grip,src,0,sw,887,(src-anchor)*k,0,sw*k,887*k)
  g.restore()
  const noHand=(x1,y1,r,v,b,l)=>{
@@ -347,6 +354,14 @@ function carriedBag(p,g,a,i,dye,tone){
  const box=[x-124,y-27,248,337]
  if(dye!==defaults[5][i])paintDye(g,box,dyes[dye],mean,noHand,false,true)
  if(tone)paintDye(g,[x-39,y-23,78,96],toneColors[tone],0,(...args)=>1-noHand(...args),true)
+ if(own){
+  // Two bare parts of one arm blend across the wrist.
+  g.save();g.globalCompositeOperation='destination-out'
+  const fade=g.createLinearGradient(0,y-12,0,y+8)
+  fade.addColorStop(0,'#000');fade.addColorStop(1,'#0000')
+  g.fillStyle=fade;g.fillRect(x-50,y-60,100,68);g.restore()
+  return
+ }
  // Tuck the new wrist just behind the actual edge of the sleeve.
  g.save();g.globalCompositeOperation='destination-out'
  g.beginPath();g.moveTo(x-38,y-43);g.lineTo(x-38,y-tilt-2.5)
@@ -541,6 +556,26 @@ function footwear(p,g,i,dye,long,tone,temp){
  }
  g.restore()
 }
+// The starting look comes from one photograph, so its plates always meet.
+// Any plate can also sit beneath or beside a chosen garment.
+const plates={torso:0,arms:1,shorts:2,legs:3}
+function basePlate(p,g,name,tone,from=0,to=H){
+ const {scale,left,top}=anchors(plain)
+ g.save()
+ g.beginPath();g.rect(0,from,W,to-from);g.clip()
+ g.drawImage(p.look9,plates[name]*360,0,360,1254,left+180*scale,top,360*scale,1254*scale)
+ g.restore()
+ if(tone&&name!=='shorts')paintDye(g,[150,165,340,1080],toneColors[tone],0,(x,y,r,v,b)=>clip((r-b-8)/10),true)
+}
+// Bare feet stand under the narrower stance of long hems.
+function bareFeet(p,g,long,tone,temp){
+ if(!long)return basePlate(p,g,'legs',tone)
+ temp.clearRect(0,0,W,H);basePlate(p,temp,'legs',tone,1090)
+ for(const side of [-1,1]){
+  g.save();g.beginPath();g.rect(side<0?0:C,0,C,H);g.clip()
+  g.drawImage(temp.canvas,-side*17,0,W,H);g.restore()
+ }
+}
 function hem(p,g,i,dye,{waist,band}){
  const y=waist-(i===6?30:i>9?16:[0,2,3,4,5].includes(i)?14:20)
  if(i===9){
@@ -578,7 +613,8 @@ const longHair={
  5:[1016,1,487,472,1262,226,396,47],
  6:[36,477,472,547,288,695,855,45],
  8:[511,479,512,545,773,693,855,45],
- 9:[1030,473,506,551,1246,697,855,44]
+ 9:[1030,473,506,551,1246,697,855,44],
+ [-1]:[0,0,752,752,367,400,639,67.2]
 }
 // The fixed landmarks belong to the model, not the selected top. Crop
 // at the jaw and let the garment supply the neckline below it.
@@ -600,7 +636,7 @@ function hairPlate(p,g,a,i,dye,hat){
  const {headX:x,eyes:y,chin}=a
  let pd=a.pd
  g.save()
- if(hat===3||hat===4){
+ if(i>=0&&(hat===3||hat===4)){
   // The crown is tucked into the hat. Loose ends remain below its edge.
   g.clip(new Path2D('M0 105H236 Q250 58 280 49 H360 Q391 55 404 105 H640V1260H0Z'))
  }
@@ -609,10 +645,15 @@ function hairPlate(p,g,a,i,dye,hat){
   const [sx,sy,w,h,ux,uy,b,sp]=longHair[i]
   const k=(chin-y)/(b-uy)
   pd=sp*k
-  g.drawImage([2,3,7].includes(i)?p.tails:p.strands,sx,sy,w,h,x-(ux-sx)*k,y-(uy-sy)*k,w*k,h*k)
+  g.drawImage(i<0?p.mess:[2,3,7].includes(i)?p.tails:p.strands,sx,sy,w,h,x-(ux-sx)*k,y-(uy-sy)*k,w*k,h*k)
  }
  g.restore()
- if(dye!==defaults[3][i])paintDye(g,[173,0,294,i in longHair?280:225],hairDyes[dye],[42,55,53,38,44,47,43,39,55,40][i],(u,v,r,g,b,l)=>{
+ if(i<0&&(hat===3||hat===4)){
+  // Press the wild strands down softly around the edge of the hat.
+  g.save();g.globalCompositeOperation='destination-out';g.filter='blur(5px)'
+  g.fill(new Path2D('M0 -40H640V186Q430 122 398 92 Q390 55 360 49H280Q250 58 242 92 Q210 122 0 186Z'));g.restore()
+ }
+ if(i>=0&&dye!==defaults[3][i])paintDye(g,[173,0,294,i in longHair?280:225],hairDyes[dye],[42,55,53,38,44,47,43,39,55,40][i],(u,v,r,g,b,l)=>{
   const d=Math.abs(u-x)
   const guard=clip((d-39)/12)
   const far=clip((y-v-9)/16)
@@ -655,7 +696,7 @@ function faceTone(g,a,s){
  },true)
 }
 function headwear(p,g,i,dye,{x,y,pd},hair){
- const volume=[0,.5,0,.34,.3,.6,.2,.19,1,.5][hair]
+ const volume=[0,.5,0,.34,.3,.6,.2,.19,1,.5][hair]??1
  if(i===3||i===4){
   const cap=i===4,w=(cap?172:168)+volume*8,h=cap?115:105
   if(cap)object(p,g,3,x,y-67,w,h,0,dye,defaults[4][i])
@@ -834,9 +875,36 @@ export function photoStudio(p){
   // One set of continuous clothing layers for every look, regardless of
   // accessories. A grip may only replace the hand below the sleeve.
   const long=[1,4,6,7,10,12,13,14].includes(j)
-  paint(g=>footwear(p,g,k,d[2],long,s.tone,footLayer))
-  paint(g=>hem(p,g,j,d[1],a))
-  paint(g=>{dress(p,g,i,d[0],false,held);bodyTone(g,a,s)})
+  paint(g=>{
+   if(k<0)bareFeet(p,g,long,s.tone,footLayer)
+   else footwear(p,g,k,d[2],long,s.tone,footLayer)
+   if(j<0&&k>=0){
+    // Bring both legs under the openings of the undershorts.
+    footLayer.clearRect(0,0,W,H);stampBuffer(footLayer,g.canvas);g.clearRect(0,0,W,H)
+    for(const side of [-1,1]){
+     g.save();g.beginPath();g.rect(side<0?0:C+9,0,C-9,H);g.clip()
+     g.drawImage(footLayer.canvas,side*9,0,W,H);g.restore()
+    }
+   }
+   if(j<0)g.clearRect(0,0,W,799)
+  })
+  if(i<0)paint(g=>{
+   if(j===6){g.save();g.clip(new Path2D('M0 0H640V448H408L396 476V489H243V476L232 448H0Z'))}
+   basePlate(p,g,'torso',s.tone,0,j===6?489:H)
+   if(j===6)g.restore()
+  })
+  else if(j<0)paint(g=>basePlate(p,g,'torso',0,a.waist-24))
+  paint(g=>{
+   if(j<0)return basePlate(p,g,'shorts')
+   hem(p,g,j,d[1],j===9&&i<0?{...a,band:181}:a)
+   // This skirt has an unfinished top edge, so the undershirt hangs over it.
+   if(j===9&&i<0){g.clearRect(0,0,W,496);basePlate(p,g,'torso',0,440)}
+  })
+  paint(g=>{
+   if(i>=0){dress(p,g,i,d[0],false,held);bodyTone(g,a,s);return}
+   basePlate(p,g,'arms',s.tone)
+   if(held.right)cutHand(g,a,false)
+  })
   if(bag===8)paint(g=>{
    backpack(p,g,a,accessories[8])
    output.save();output.globalCompositeOperation='source-atop'

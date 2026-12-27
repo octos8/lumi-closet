@@ -61,7 +61,8 @@ async function capture(browser,dir,width,height){
   check(file,3*width,3*height);console.log('OK',file,rgb.length)
  }
  await load()
- await snap('01-Salon','',39)
+ await go('lookbook look:0',39);await page.waitForTimeout(2700)
+ await snap('01-Salon','',4)
  await go('missions mission:3 start:3 tab:0 pick:6 tab:1 pick:6 tab:2 pick:7 color:5 tab:3 pick:2 color:7 tab:4 pick:8 tab:5 pick:0 pick:3 studio mood:0 closet',28)
  await snap('02-Hanok','tab:0',5)
  await snap('03-Mission','brief',12)

@@ -12,7 +12,7 @@ function row(x){valid(x&&typeof x==='object'&&!Array.isArray(x));return x}
 export const retired=new WeakSet()
 function readState(s,old=false){
  row(s)
- const pick=arr(s.pick,6,(k,i)=>id(old&&i===3&&k===8?9:k,names[i].length))
+ const pick=arr(s.pick,6,(k,i)=>id(old&&i===3&&k===8?9:k,names[i].length,i<4?-1:0))
  const colors=arr(s.colors,6,v=>id(v,dyes.length))
  const more={},taken=new Set([legacySlot(pick[5])])
  for(const [k,v] of Object.entries(row(s.more??{}))){

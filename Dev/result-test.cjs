@@ -22,21 +22,21 @@ const channel=flags.includes('edge')?'msedge':'chrome'
  }
  try{
   let {page,act,step,saved,until,snap,reload}=await open()
-  // 25 points with the untouched first outfit: sparkle only.
+  // 0 points before any styling: sparkle only.
   await act('submit');await until('judge');await snap('01-judge')
   await until('morph');await page.waitForTimeout(700);await snap('02-same')
   assert.equal(await page.locator('.tag').innerText(),'내 코디')
   await until('final');await page.waitForTimeout(1100);await snap('03-fail')
-  assert.equal(await stamp(page),'실패');assert.equal(await points(page),25)
+  assert.equal(await stamp(page),'실패');assert.equal(await points(page),0)
   assert.equal(await page.locator('#result .rule').count(),4);assert.equal(await page.locator('#result .stars .lit').count(),0)
   assert.equal(await page.locator('dialog[open]').count(),0)
-  ok('25 points, fail, same outfit sparkles')
+  ok('0 points, fail, same outfit sparkles')
   const first=await saved()
   await act('suggest:0');assert.equal(await step(),'closed')
   assert.equal(await page.locator('#items .suggested').count(),8)
   await page.waitForFunction(()=>location.hash==='')
   ok('recommendation opens the wardrobe with 8 suggestions')
-  await act('pick:1');await act('tab:2');await act('pick:1')
+  await act('pick:1');await act('tab:1');await act('pick:4');await act('tab:2');await act('pick:1')
   const dressed=(await saved()).state
   // Full reveal, watching that nothing leaks before its step.
   await page.evaluate(()=>{window.trace=[];const r=document.querySelector('#result');const f=()=>{if(!r.hidden)trace.push({t:performance.now(),step:r.dataset.step,score:getComputedStyle(r.querySelector('.score')).visibility,n:r.querySelector('.score b').textContent,stamp:r.querySelector('.stamp').textContent,report:r.querySelector('.resultReport').textContent,cls:r.className});requestAnimationFrame(f)};f()})
@@ -126,7 +126,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await page.close()
   // Phones, tablets and short landscape screens.
   ;({page,act,step,saved,until,snap,reload}=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}))
-  await act('tab:0');await act('pick:1');await act('tab:2');await act('pick:1');await act('tab:5');await act('pick:7')
+  await act('tab:0');await act('pick:1');await act('tab:1');await act('pick:4');await act('tab:2');await act('pick:1');await act('tab:5');await act('pick:7')
   await act('submit');await until('morph');await page.waitForTimeout(1300);await snap('m-morph')
   await until('stamp');await page.waitForTimeout(400);await snap('m-stamp');await until('final')
   for(const [width,height] of [[390,844],[320,568],[360,640],[412,915],[768,1024],[844,390],[568,320],[932,430],[667,375],[1024,600],[810,912],[1366,768],[1440,900],[1920,1080]]){

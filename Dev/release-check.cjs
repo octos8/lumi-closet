@@ -31,8 +31,8 @@ async function verify(channel){
    assert.equal(await page.locator('#result .stamp').innerText(),pass?'성공':'실패')
    assert.equal(parseInt(await page.locator('#result .score strong').innerText()),points)
   }
-  await verdict(25,false)
-  await click('suggest:0');await click('pick:1');await click('tab:2');await click('pick:1')
+  await verdict(0,false)
+  await click('suggest:0');await click('pick:1');await click('tab:1');await click('pick:4');await click('tab:2');await click('pick:1')
   await verdict(80,true);await click('retry')
   const checks=[]
   for(const i of [6,1,5,2,3,4,7,0]){
@@ -72,8 +72,8 @@ async function verify(channel){
   await page.keyboard.press('Escape')
   assert.deepEqual((await data()).state.pick,Array(6).fill(9))
   assert.deepEqual(errors,[])
-  console.log('PASS',channel,checks.length,'missions, verdicts 25/80/100, 24 stars, save/restore, runway, zero HTTP requests')
-  cases.push({channel,version:browser.version(),checks,verdicts:[25,80,100],stars:24,backup:true,reload:true,runway:true,errors})
+  console.log('PASS',channel,checks.length,'missions, verdicts 0/80/100, 24 stars, save/restore, runway, zero HTTP requests')
+  cases.push({channel,version:browser.version(),checks,verdicts:[0,80,100],stars:24,backup:true,reload:true,runway:true,errors})
  }finally{await browser.close()}
 }
 ;(async()=>{
