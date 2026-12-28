@@ -6,6 +6,7 @@ async function main(){
  const browser=await chromium.launch({channel,headless:true,args:['--enable-unsafe-swiftshader','--no-first-run']})
  try{
   const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1})
+  await require('./story-open.cjs')(page)
   const errors=[]
   page.on('pageerror',e=>{console.error(e.message.slice(0,300),e.stack?.slice(0,300));errors.push(e.message)})
   page.on('console',e=>{if(e.type()==='error')console.error(e.text().slice(0,300))})

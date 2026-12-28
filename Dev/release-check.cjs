@@ -11,6 +11,7 @@ async function verify(channel){
  const browser=await chromium.launch({channel,headless:true,args:['--no-first-run','--enable-unsafe-swiftshader','--disable-gpu-shader-disk-cache','--disk-cache-size=1048576']})
  try{
   const page=await browser.newPage({locale:'ko-KR',acceptDownloads:true,viewport:{width:1366,height:768}})
+  await require('./story-open.cjs')(page)
   const errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
   page.on('request',q=>{if(/^https?:/.test(q.url()))errors.push(q.url())})

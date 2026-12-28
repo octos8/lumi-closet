@@ -10,6 +10,7 @@ async function run(){
  try{
   for(const [width,height,dpr] of [[1440,900,1],[390,844,2]]){
    const p=await b.newPage({viewport:{width,height},deviceScaleFactor:dpr,isMobile:dpr===2,hasTouch:dpr===2,reducedMotion:'reduce'})
+   await require('./story-open.cjs')(p)
    p.on('pageerror',e=>errors.push(e.message))
    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
    const hit=async a=>p.locator('[data-act="'+a+'"]:visible').last().click({timeout:12000})

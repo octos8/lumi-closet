@@ -1,4 +1,5 @@
 import {names,fresh,poseCount,moods,stages,toneColors,dyes,slots} from './data.js'
+import {freshStory,count as chapters} from './tale.js'
 import {missions,recordPoints,order,passLine} from './missions.js'
 
 const count=missions.length
@@ -84,7 +85,20 @@ export function readProfile(raw,strict=false){
  const volumes={music:read(()=>readVolume(v.music,.34),.34),fx:read(()=>readVolume(v.fx,.56),.56),mute:v.mute===true}
  const mission=read(()=>id(source.mission,count,source.edition===3?-1:0),order[0])
  const lastMission=read(()=>id(source.lastMission,count),order[0])
- return {edition:3,fitVersion:3,season:source.season==='seoul'?'seoul':'',state,book,records,volumes,mission,best,travel,lastMission}
+ return {edition:3,fitVersion:3,season:source.season==='seoul'?'seoul':'',state,book,records,volumes,mission,best,travel,lastMission,story:readStory(source.story,best,records,strict)}
+}
+// Places open one after another. Records from before the story keep every place they had reached.
+function readStory(raw,best,records,strict){
+ if(raw===undefined||raw===null){
+  const s=freshStory()
+  order.forEach((i,j)=>{if(best[i]>=passLine||records[i]>1)s.open=Math.max(s.open,Math.min(j+1,count-1));else if(best[i])s.open=Math.max(s.open,j)})
+  s.seen[0]=[...best,...records].some(Boolean)
+  return s
+ }
+ try{
+  row(raw)
+  return {open:id(raw.open,count),seen:arr(raw.seen,chapters,v=>{valid(typeof v==='boolean');return v})}
+ }catch(e){if(strict)throw e;return readStory(null,best,records)}
 }
 export function exportFile(profile){
  const blob=new Blob([JSON.stringify({format:'lumi-closet',version:1,profile})],{type:'application/json'})

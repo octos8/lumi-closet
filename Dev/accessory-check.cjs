@@ -7,6 +7,7 @@ async function run(){
  const browser=await chromium.launch({channel,headless:true,args:['--no-first-run']})
  try{
   const page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'})
+  await require('./story-open.cjs')(page)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})

@@ -5,6 +5,7 @@ const {finish}=require('./result-check.cjs')
  const b=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true,args:['--enable-unsafe-swiftshader','--no-first-run']})
  try{
  const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})
+ await require('./story-open.cjs')(p)
  const errors=[],reports=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('request',r=>{if(/^http/.test(r.url()))errors.push(r.url())})

@@ -18,6 +18,7 @@ async function main(){
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(s))},[key,old])
+  await require('./story-open.cjs')(p)
   const data=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
   const tap=a=>p.locator('[data-act="'+a+'"]:visible').last().click()
   const ready=async()=>{await p.waitForSelector('#loading',{state:'detached',timeout:45000})}

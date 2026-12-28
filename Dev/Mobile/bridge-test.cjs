@@ -6,6 +6,7 @@ const results=[]
 async function mock(b,platform){
  const android=platform==='android',file=android?'android/app/src/main/assets/public/index.html':'ios/App/App/public/index.html'
  const p=await b.newPage({viewport:{width:android?390:440,height:android?844:956},isMobile:true,hasTouch:true,deviceScaleFactor:1,locale:'ko-KR'})
+ await require('../story-open.cjs')(p)
  const log=[]
  p.on('pageerror',e=>{console.log(e.message);log.push(e.message)})
  p.on('request',req=>{if(/^https?:/.test(req.url()))log.push(req.url())})

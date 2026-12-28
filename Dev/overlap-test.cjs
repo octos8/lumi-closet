@@ -8,6 +8,7 @@ const sizes=[[915,867],[1000,1000],[1100,1000],[860,1000],[1024,768],[1280,720],
  let bad=0
  async function run(list){
   const p=await b.newPage({viewport:{width:915,height:867}});p.setDefaultTimeout(60000)
+  await require('./story-open.cjs')(p)
   p.on('pageerror',e=>{console.log(e.message);bad++})
   await p.goto(pathToFileURL(file).href);await p.waitForSelector('#loading',{state:'detached'})
   const act=a=>p.locator('[data-act="'+a+'"]:visible').last().click()

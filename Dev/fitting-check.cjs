@@ -5,6 +5,7 @@ async function run(){
  const b=await chromium.launch({channel,headless:true,args:['--enable-unsafe-swiftshader','--no-first-run']})
  try{
   const p=await b.newPage({viewport:{width:1440,height:920},acceptDownloads:true})
+  await require('./story-open.cjs')(p)
   const errors=[]
   p.on('pageerror',e=>errors.push(String(e)))
   p.on('request',r=>{if(r.url().startsWith('http'))errors.push(r.url())})

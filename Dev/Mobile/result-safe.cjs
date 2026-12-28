@@ -8,6 +8,7 @@ const sizes=[[390,844,49,0,28,0],[320,568,20,0,0,0],[393,852,59,0,34,0],[440,956
  const found=[]
  await Promise.all(['android/app/src/main/assets/public/index.html','ios/App/App/public/index.html'].map(async file=>{
   const os=file.split('/')[0],p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+  await require('../story-open.cjs')(p)
   p.on('pageerror',e=>found.push([os,e.message]))
   await p.goto(pathToFileURL(file).href);await p.waitForSelector('#loading',{state:'detached',timeout:45000})
   const tap=a=>p.locator('[data-act="'+a+'"]:visible').last().tap()

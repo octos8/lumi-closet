@@ -35,7 +35,7 @@
 .score .stars{color:#ddd3cb}
 .score .stars svg{width:1.95rem;height:1.95rem}
 .score .lit{animation:award .34s ease-out both}
-.skip{position:fixed;z-index:4;right:max(1.3rem,env(safe-area-inset-right),var(--safe-area-inset-right,0px));top:max(1rem,env(safe-area-inset-top),var(--safe-area-inset-top,0px));padding:.55rem 1rem;border-radius:2rem;font-size:.86rem;color:var(--berry);background:#fffdfad9;border:1px solid var(--line)}
+.skip,.leave{position:fixed;z-index:4;right:max(1.3rem,env(safe-area-inset-right),var(--safe-area-inset-right,0px));top:max(1rem,env(safe-area-inset-top),var(--safe-area-inset-top,0px));padding:.55rem 1rem;border-radius:2rem;font-size:.86rem;color:var(--berry);background:#fffdfad9;border:1px solid var(--line)}
 
 .resultReport{width:33rem;max-height:calc(100dvh - 2.4rem);display:flex;flex-direction:column;gap:.95rem;padding:1.3rem;border-radius:1.1rem;background:var(--milk);border:1px solid #ffffffed;box-shadow:0 .09rem .27rem #452e1c0c,0 1rem 3.65rem #33281f20}
 .resultScroll{flex:0 1 auto;min-height:0;overflow:hidden auto;display:flex;flex-direction:column;gap:.95rem;scrollbar-width:thin;scrollbar-color:#d0c5bc transparent}

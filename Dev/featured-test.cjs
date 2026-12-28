@@ -7,6 +7,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
  const b=await chromium.launch({channel,headless:true,args:['--no-first-run']})
  try{
  const page=await b.newPage()
+ await require('./story-open.cjs')(page)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})

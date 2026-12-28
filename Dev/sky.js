@@ -18,6 +18,18 @@ export async function prepareArt(){
  }))
 }
 export const background=i=>mini[i]
+// The place behind the two people of the story. The floor always reaches past their feet.
+export function scenePlace(el,i){
+ const img=rooms[i],g=el.getContext('2d'),w=el.width,h=el.height,tall=h>w*.9
+ const size=Math.max(w,h*(tall?.86:1.04)),bottom=tall?h*.86:Math.max(h*1.02,Math.min(h*1.14,size))
+ g.fillStyle=inks[i];g.fillRect(0,0,w,h);g.imageSmoothingQuality='high'
+ g.filter='blur('+(size*.0016).toFixed(2)+'px)'
+ g.drawImage(img,(w-size)/2,bottom-size,size,size);g.filter='none'
+ if(bottom<h){
+  const f=g.createLinearGradient(0,bottom-size*.05,0,bottom);f.addColorStop(0,inks[i]+'00');f.addColorStop(1,inks[i])
+  g.fillStyle=f;g.fillRect(0,bottom-size*.05,w,h)
+ }
+}
 const inks=['#62534b','#1e203b','#7c8268','#9e654e','#493668','#ab927e','#4f3538','#65718a']
 const lamps=['#fff7e8','#c3dfff','#fffbc7','#ffbc74','#87e9ff','#ffdf92','#ff83ed','#f2deff']
 export function aura(g,x,y,w,h,col,alpha){

@@ -40,6 +40,7 @@ async function capture(browser,dir,width,height){
    }
   }
  },profile)
+ await require('./story-open.cjs')(page)
  const load=async()=>{
   await page.goto(pathToFileURL('../Lumi Closet.html').href)
   await page.waitForSelector('#loading',{state:'detached',timeout:45000})

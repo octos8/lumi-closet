@@ -20,6 +20,7 @@ const paths={
  dice:'<g transform="rotate(-15 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.2" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></g>',
  reset:'<path d="M4 10a8.4 8.4 0 1 1 1.3 7M4 4v6h6"/>',
  check:'<path d="m4.5 12 5.2 5L20 6.5"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
  close:'<path d="m5 5 14 14M5 19 19 5"/>',
  no:'<circle cx="12" cy="12" r="9"/><path d="M5 5l14 14"/>',
  trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',

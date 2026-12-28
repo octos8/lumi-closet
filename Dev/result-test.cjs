@@ -10,6 +10,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
  const errors=[],ok=t=>console.log('PASS',t)
  const open=async(o={})=>{
   const page=await b.newPage({viewport:{width:1440,height:900},...o})
+  await require('./story-open.cjs')(page)
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(20000)
   await page.goto(url);await page.waitForSelector('#loading',{state:'detached'})
   const act=a=>page.locator('[data-act="'+a+'"]:visible').last().click()

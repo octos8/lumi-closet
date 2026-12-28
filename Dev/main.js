@@ -10,6 +10,8 @@ import {scenery,atmosphere} from './effects.js'
 import {decorate,charm} from './frames.js'
 import {missions,score,judge,order,weights,suggestion,nextMission,passLine} from './missions.js'
 import {resultPage} from './result.js'
+import {storyPage} from './story.js'
+import {intro,chapters,chapterOf,following} from './tale.js'
 import {unlock,play,volume,volumes} from './audio.js'
 const $=s=>document.querySelector(s),get=id=>document.getElementById(id),html=(id,v)=>get(id).innerHTML=v
 const stickers=JSON.parse(get('stickers').textContent)
@@ -32,6 +34,7 @@ let records=missions.map((_,i)=>saved.records?.[i]??0)
 let best=missions.map((_,i)=>saved.best?.[i]??0)
 const travel=missions.map((_,i)=>saved.travel?.[i]||null)
 let mission=saved.edition===3&&(saved.mission===-1||missions[saved.mission])?saved.mission:saved.mission>=0&&missions[saved.mission]?saved.mission:order[0]
+const tale=saved.story
 let advice=-1,lastMission=saved.lastMission??order[0]
 if(mission>=0){state.stage=missions[mission].stage;lastMission=mission}
 if(saved.season!=='seoul'&&retired.has(saved.state)){
@@ -100,7 +103,7 @@ function updateRunway(dt){
  get('timeline').style.transform='scaleX('+(runway/runtime)+')'
  if(runway>=runtime){paused=true;get('showPause').textContent='다시 보기'}
 }
-const current=()=>({edition:3,plainStart:1,fitVersion:3,season:"seoul",state,book,records,volumes,mission,best,travel,lastMission})
+const current=()=>({edition:3,plainStart:1,fitVersion:3,season:"seoul",state,book,records,volumes,mission,best,travel,lastMission,story:tale})
 function save(){
  try{localStorage.setItem(key,JSON.stringify(current()));disk=true}
  catch{disk=false;toast('자동 저장에 실패했어요. 코디북에서 기록을 백업해 주세요.')}
@@ -328,10 +331,11 @@ function randomize(){
 function missionMenu(){
  const cleared=best.filter(p=>p>=passLine).length,total=records.reduce((n,x)=>n+x,0)
  const rows=order.map((i,j)=>{
-  const m=missions[i],here=mission===i
+  const m=missions[i],here=mission===i,shut=!isOpen(i)
+  if(shut)return '<button class="mission venue locked" disabled><em style="background-image:url('+background(m.stage)+')"></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>앞 데이트를 성공하면 열려요</span></div>'+icon('lock')+'</button>'
   return '<button class="mission venue '+(here?'active':'')+'" data-act="mission:'+i+'"><em style="background-image:url('+background(m.stage)+')"><img src="'+charms[i]+'" alt=""></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>'+(best[i]>=passLine?'합격 · '+best[i]+'점':here?'진행 중':best[i]?'최고 '+best[i]+'점':'도전하기')+'</span>'+starRow(records[i])+'</div>'+icon('right')+'</button>'
  }).join('')
- popDialog('장소별 스타일 미션','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('travel','album','합격 앨범','openTour')+'</div><div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
+ popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','이야기','openTour openTale','이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div><div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
  dialog.classList.add('trips')
 }
 function travelBook(){
@@ -341,7 +345,7 @@ function travelBook(){
   const b=travel[i],m=missions[i]
   const inner=b?'<img class="shotMini" src="'+b.thumb+'" alt="">':'<div class="blankLook" style="background-image:linear-gradient(#38123459,#36123193),url('+background(m.stage)+')"><img alt="" src="'+charms[i]+'"></div>'
   const score=b?'<b>'+b.points+'점</b>':''
-  return '<button class="tourItem" data-act="'+(b?'revisit:':'mission:')+i+'">'+inner+score+'<span>'+stages[m.stage]+'</span></button>'
+  return '<button class="tourItem" '+(b||isOpen(i)?'':'disabled ')+'data-act="'+(b?'revisit:':'mission:')+i+'">'+inner+score+'<span>'+stages[m.stage]+'</span></button>'
  }).join('')
  popDialog('합격 앨범','<div class="tourTop"><strong>'+intro+'</strong><span>'+count+' / 8</span></div><div class="tourGrid">'+grid+'</div><div class="row foot">'+main('missions','left','장소 선택',true)+main('tourPrint','download','앨범 저장',false,!count)+'</div>',true)
  dialog.classList.add('tour')
@@ -373,6 +377,47 @@ function ruleList(i,hits,active,look=state){
   const group=jump?'button':'div'
   return '<'+group+' class="rule '+(fit?'yes':hits?'miss':'')+'" '+(jump?'data-act="suggest:'+j+'"':'')+'><b>'+(fit?'+'+weights[j]:hits?'0':weights[j])+'점</b><span><strong>'+r.title+(j===0?'<small>필수</small>':'')+'</strong><small>'+label+'</small></span>'+(jump?(!hits?'<em>추천</em>':'')+icon('right'):fit?icon('check'):'')+'</'+group+'>'
  }).join('')+'</div>'
+}
+const isOpen=i=>order.indexOf(i)<=tale.open||best[i]>0||i===mission
+const story=storyPage(get('story'),{icon,play})
+// Chapters that are due after a success, in order. The ending waits for all eight places.
+function due(i){
+ const list=[]
+ if(best[i]<passLine||tale.seen[chapterOf(i)])return list
+ for(let j=order.indexOf(i);j<order.length&&best[order[j]]>=passLine;j++){
+  const k=order[j]
+  if(j===order.length-1&&!best.every(p=>p>=passLine))break
+  if(!tale.seen[j+1])list.push(k)
+ }
+ return list
+}
+function tell(i,then,again=false){
+ const look=lastResult?.mission===i&&lastResult.pass&&!again?lastResult.look:travel[i]?.state
+ const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
+ $('main').inert=true
+ get('toast').classList.remove('show')
+ story.start(i,{lumi,photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again},()=>{
+  $('main').inert=false
+  if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
+  then()
+ })
+}
+function tellDue(i){
+ const list=due(i)
+ const step=()=>{
+  if(list.length){tell(list.shift(),step);return}
+  if(best.every(p=>p>=passLine)){travelBook();return}
+  const to=nextMission(i,best);begin(to);brief(to)
+ }
+ step()
+}
+function chapterList(){
+ const all=[-1,...order]
+ const rows=all.map((i,j)=>{
+  const c=i<0?intro:chapters[i],on=tale.seen[j]
+  return '<button type="button" data-act="retell:'+i+'" '+(on?'':'disabled')+'><b>'+(j||'♡')+'</b><span>'+(on?c.title:'아직 열리지 않은 이야기')+'<small>'+(i<0?'프롤로그':stages[missions[i].stage])+'</small></span>'+icon(on?'right':'lock')+'</button>'
+ }).join('')
+ popDialog('첫눈 오는 날까지','<div class="chapters">'+rows+'</div><div class="row foot">'+main('missions','left','장소 선택',true)+'</div>',true)
 }
 function brief(i){
  const m=missions[i],active=mission===i
@@ -412,7 +457,9 @@ function grade(i){
  const wasComplete=travel.every(Boolean)
  if(pass&&points>=(travel[i]?.points??0))travel[i]={points,state:copy(state),thumb}
  const complete=travel.every(Boolean)
- records[i]=Math.max(stars,old);best[i]=Math.max(points,best[i]);save()
+ records[i]=Math.max(stars,old);best[i]=Math.max(points,best[i])
+ if(pass)tale.open=Math.max(tale.open,Math.min(order.length-1,order.indexOf(i)+1))
+ save()
  const victory=pass&&complete&&!wasComplete
  return {mission:i,look:copy(state),from:copy(from),points,pass,stars,hits,first:stars===3&&old<3,complete,next:nextMission(i,best),
   title:victory?'여덟 곳 모두 성공!':pass?'미션 성공!':'아쉬워요!',...shots,seen:false}
@@ -477,12 +524,12 @@ function wearSubmitted(r){
 }
 function resultReport(r){
  const i=r.mission,m=missions[i],{pass,hits}=r,ready=r.stars===3,fix=hits.findIndex(k=>!k)
- const line=r.first?(i<6?bonusName(i)+' 아이템과 ':'')+m.frame+' 프레임을 얻었어요!':ready?'네 가지 조건을 모두 완성했어요.':pass?'합격했어요. 남은 한 가지도 맞추면 보상을 얻어요.':'조금만 더 다듬으면 돼요. '+m.rules[fix].why
+ const line=r.first?(i<6?bonusName(i)+' 아이템과 ':'')+m.frame+' 프레임을 얻었어요!':ready?'네 가지 조건을 모두 완성했어요.':pass?'합격했어요. 남은 한 가지도 맞추면 보상을 얻어요.':'약속 시간까지 조금 남았어요. '+m.rules[fix].why
  const gifts=r.first?'<div class="gifts">'+(i<6?'<img alt="'+bonusName(i)+'" src="'+thumbnail(prize[i],bonus(prize[i]))+'">':'')+'<img alt="보상 프레임" src="'+charms[i]+'"></div>':''
  const shot=(n,k,t)=>'<button type="button" data-act="compare:'+n+'" aria-pressed="'+(n===1)+'"><img data-shot="'+k+'" alt=""><span>'+t+'</span></button>'
  const compare='<div class="compare">'+(r.same?'<p>시작할 때와 같은 코디예요.</p>':shot(0,'before','비포')+shot(1,'after','애프터'))+main('replay','rotate','변신 다시 보기',true)+'</div>'
  const head='<div class="briefTop"><strong>코디 평가</strong><span>'+(pass?'합격 기준 75점':!hits[0]?'필수 조건을 먼저 맞춰 주세요.':'합격까지 '+(passLine-r.points)+'점이 더 필요해요.')+'</span></div>'
- const go=pass&&r.complete?main('travel','album','합격 앨범'):pass?main('next:'+r.next,'right','다음 장소'):main('suggest:'+fix,'spark',titles[m.rules[fix].cat]+' 추천 보기')
+ const go=pass&&due(i).length?main('tale:'+i,'heart',following(i)===undefined?'마지막 이야기':'다음 이야기'):pass&&r.complete?main('travel','album','합격 앨범'):pass?main('next:'+r.next,'right','다음 장소'):main('suggest:'+fix,'spark',titles[m.rules[fix].cat]+' 추천 보기')
  return '<div class="resultScroll"><div class="resultNote"><p>'+line+'</p>'+gifts+'</div>'+compare+head+ruleList(i,hits,true,r.look)+'</div>'+
   '<div class="row foot">'+main('retry','hanger','다시 코디',true)+(ready?main('reward','camera','기념 촬영',true):'')+go+'</div>'
 }
@@ -498,7 +545,7 @@ dialog.addEventListener('input',e=>{
 })
 dialog.addEventListener('change',e=>{if(e.target.dataset.sound==='fx')play('wear')})
 function help(){
- popDialog('루미 클로젯',text('장소별로 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이에요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
+ popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
 }
 function capture(full=false,w=full?1440:448,h=full?1800:560){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -596,6 +643,7 @@ async function applyProfile(){
  Object.assign(state,p.state);book=p.book;records=p.records;best=p.best
  travel.splice(0,travel.length,...p.travel)
  mission=p.mission;lastMission=p.lastMission
+ Object.assign(tale,p.story)
  Object.assign(volumes,p.volumes);volume()
  rememberStart();lastResult=null
  try{sessionStorage.removeItem(resultKey)}catch{}
@@ -699,11 +747,14 @@ async function act(cmd){
  case 'front':front();break
  case 'zoom':magnify(renderer.zoom()>1);play('tab');break
  case 'missions':missionMenu();break
- case 'mission':brief(i);break
+ case 'mission':if(isOpen(i))brief(i);break
  case 'brief':brief(mission);break
  case 'free':mission=-1;advice=-1;close();changeScreen('closet');save();break
  case 'start':begin(i);break
  case 'next':begin(i);brief(i);break
+ case 'tale':tellDue(i);break
+ case 'chapters':chapterList();break
+ case 'retell':close();tell(i,chapterList,true);break
  case 'suggest':if(mission>=0)begin(mission,i);break
  case 'submit':submit();break
  case 'skip':page.skip();break
@@ -749,7 +800,7 @@ async function init(){
   if(!document.hidden&&now-last>14){
    const dt=Math.min(.115,(now-last)*.001)
    updateRunway(dt)
-   if(!page.open&&(runway<0||!paused)){renderer.render(dt);fx.draw(dt,runway>=0?6:state.stage,renderer.view)}
+   if(!page.open&&!story.open&&(runway<0||!paused)){renderer.render(dt);fx.draw(dt,runway>=0?6:state.stage,renderer.view)}
    last=now
   }
   requestAnimationFrame(loop)
@@ -757,7 +808,8 @@ async function init(){
  requestAnimationFrame(loop)
  window.addEventListener('resize',resize)
  window.addEventListener('lumi:nativeback',event=>{
-  if(dialog.open)close()
+  if(story.open)story.skip()
+  else if(dialog.open)close()
   else if(page.open){if(page.settled)act('retry');else page.skip()}
   else if(runway>=0)showtime(-1)
   else if(closeup)front()
@@ -774,6 +826,11 @@ async function init(){
  document.addEventListener('keydown',e=>{
   keyboard=true
   unlock()
+  if(story.open){
+   if(e.key==='Escape'){e.preventDefault();story.skip()}
+   else if([' ','Enter','ArrowRight'].includes(e.key)&&!e.target.closest('button')){e.preventDefault();story.next()}
+   return
+  }
   if(dialog.open)return
   if(page.open){if(e.key==='Escape'){if(page.settled)act('retry');else page.skip()}return}
   let key=e.key.toLowerCase(),a=''
@@ -806,6 +863,7 @@ async function init(){
  get('opening').textContent='오늘의 코디를 시작해 볼까요?'
  loading.classList.add('readyGame')
  loading.style.opacity=0;setTimeout(()=>loading.remove(),400)
+ if(!tale.seen[0]&&!page.open)tell(-1,()=>{})
 }
 init().catch(err=>{
  console.error(err)
