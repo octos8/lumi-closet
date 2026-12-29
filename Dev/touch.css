@@ -1,0 +1,64 @@
+/* Fingers need about 44px. Mouse screens keep their own sizes. */
+@media(pointer:coarse){
+ :root{--tap:44px;--reach:-1px;--gap:6px;--column:66px}
+ nav .pill,nav .bubble,#bottomActions button,.controls button,#tabs .tab{min-height:var(--tap)}
+ nav .bubble,#tools .bubble,#rotator .bubble,#actions .pill,#actions .bubble,#history .square{min-width:var(--tap);min-height:var(--tap)}
+ .swatches{padding-block:.1rem}
+ /* The dot stays small; the area around it answers too. */
+ nav .bubble,#tools .bubble,#history .square,.swatch,.tones .swatch{position:relative}
+ nav .bubble:before,#tools .bubble:before,#history .square:before{content:"";position:absolute;inset:var(--reach);border-radius:inherit}
+ .swatch:before{content:"";position:absolute;inset:-9px -7px;border-radius:.6rem}
+ #palette .swatch,.tones .swatch{width:max(2.09rem,30px)}
+ .tones,.photoMode .tones{width:max(12rem,176px);padding:.3rem 0}
+}
+@media(pointer:coarse) and (max-aspect-ratio:4/5),(pointer:coarse) and (max-width:690px) and (orientation:portrait){
+ header nav{gap:.36rem}
+ #tools,.challenge #actions,#actions{gap:7px}
+ #palette{padding-block:6px}
+ #closet{gap:.5rem}
+ body:not(.inStudio) #closet>.titlebar{top:calc(-1*var(--tap) - 7px)}
+ #history{gap:6px}
+ /* The arrows stand between the two side columns, above undo. */
+ body:not(.photoMode) #rotator{width:62%;bottom:max(13%,var(--tap) + 18px)}
+ .photoMode #rotator{bottom:8px}
+ /* Photo mode: one column on the left, undo first and then zoom. */
+ .photoMode #history{width:var(--tap);top:calc(max(env(safe-area-inset-top),0px) + var(--column));gap:var(--gap)}
+ .photoMode #history button{width:var(--tap);height:var(--tap)}
+ .photoMode #tools{top:calc(var(--edge,env(safe-area-inset-top,0px)) + var(--column) + 3*var(--tap) + 3*var(--gap));transform:none;gap:var(--gap)}
+ .photoMode #tools .bubble{width:var(--tap);height:var(--tap)}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:700px),(pointer:coarse) and (orientation:portrait) and (max-width:359px){
+ :root{--tap:40px;--reach:-2px;--gap:4px;--column:52px}
+ header nav{margin-top:4px}
+ #tools,.challenge #actions,#actions{gap:4px}
+ #tabs .tab{min-height:38px}
+ #palette{padding-block:4px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:625px){
+ :root{--tap:40px;--reach:-2px}
+ header{top:max(1.69%,4px);height:max(8.7%,var(--tap))}
+ #closet{top:max(11.8%,56px)}
+ #tools{gap:6px}
+ #palette{padding-block:3px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:370px){
+ :root{--tap:36px}
+ #closet{top:46px;gap:.3rem}
+ #tools{gap:4px;top:calc(50% - 14px)}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-height:620px){
+ .photoMode{--tap:36px;--gap:2px;--column:46px}
+ .photoMode #rotator{bottom:0}
+ body:not(.photoMode) #tools{top:calc(50% - 8px)}
+}
+/* Pop-ups, results and the story. */
+@media(pointer:coarse){
+ dialog button,#result button,#story button{min-height:40px}
+ #story .options button{min-height:max(2.85rem,44px)}
+ dialog .square{min-width:40px}
+ dialog .primary,dialog .secondary,#result .primary,#result .secondary,#story .speech button{min-height:42px}
+ #result button.primary,#result button.secondary{min-height:42px!important}
+ /* Small on screen, but the area around it answers too. */
+ #story .leave{min-height:30px}
+ #story .leave:before{content:"";position:absolute;inset:-7px -4px}
+}

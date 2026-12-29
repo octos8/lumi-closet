@@ -11,7 +11,7 @@ import {decorate,charm} from './frames.js'
 import {missions,score,judge,order,weights,suggestion,nextMission,passLine} from './missions.js'
 import {resultPage} from './result.js'
 import {storyPage} from './story.js'
-import {intro,chapters,chapterOf,following} from './tale.js'
+import {intro,chapters,chapterOf,following,affection,closeness} from './tale.js'
 import {unlock,play,volume,volumes} from './audio.js'
 const $=s=>document.querySelector(s),get=id=>document.getElementById(id),html=(id,v)=>get(id).innerHTML=v
 const stickers=JSON.parse(get('stickers').textContent)
@@ -335,7 +335,7 @@ function missionMenu(){
   if(shut)return '<button class="mission venue locked" disabled><em style="background-image:url('+background(m.stage)+')"></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>앞 데이트를 성공하면 열려요</span></div>'+icon('lock')+'</button>'
   return '<button class="mission venue '+(here?'active':'')+'" data-act="mission:'+i+'"><em style="background-image:url('+background(m.stage)+')"><img src="'+charms[i]+'" alt=""></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>'+(best[i]>=passLine?'합격 · '+best[i]+'점':here?'진행 중':best[i]?'최고 '+best[i]+'점':'도전하기')+'</span>'+starRow(records[i])+'</div>'+icon('right')+'</button>'
  }).join('')
- popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','이야기','openTour openTale','이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div><div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
+ popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','이야기','openTour openTale','이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div>'+(tale.seen[1]?loveBar():'')+'<div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
  dialog.classList.add('trips')
 }
 function travelBook(){
@@ -379,7 +379,12 @@ function ruleList(i,hits,active,look=state){
  }).join('')+'</div>'
 }
 const isOpen=i=>order.indexOf(i)<=tale.open||best[i]>0||i===mission
-const story=storyPage(get('story'),{icon,play})
+const love=()=>affection(tale.picks,best)
+const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()}})
+function loveBar(){
+ const n=love()
+ return '<div class="loveBar">'+icon('heart')+'<span><strong>도윤의 호감도 '+n+'</strong><small>'+closeness(n)+'</small></span><em><i style="width:'+n+'%"></i></em></div>'
+}
 // Chapters that are due after a success, in order. The ending waits for all eight places.
 function due(i){
  const list=[]
@@ -417,7 +422,7 @@ function chapterList(){
   const c=i<0?intro:chapters[i],on=tale.seen[j]
   return '<button type="button" data-act="retell:'+i+'" '+(on?'':'disabled')+'><b>'+(j||'♡')+'</b><span>'+(on?c.title:'아직 열리지 않은 이야기')+'<small>'+(i<0?'프롤로그':stages[missions[i].stage])+'</small></span>'+icon(on?'right':'lock')+'</button>'
  }).join('')
- popDialog('첫눈 오는 날까지','<div class="chapters">'+rows+'</div><div class="row foot">'+main('missions','left','장소 선택',true)+'</div>',true)
+ popDialog('첫눈 오는 날까지',loveBar()+text('이야기를 다시 보면 답장도 새로 고를 수 있어요.')+'<div class="chapters">'+rows+'</div><div class="row foot">'+main('missions','left','장소 선택',true)+'</div>',true)
 }
 function brief(i){
  const m=missions[i],active=mission===i
@@ -545,7 +550,7 @@ dialog.addEventListener('input',e=>{
 })
 dialog.addEventListener('change',e=>{if(e.target.dataset.sound==='fx')play('wear')})
 function help(){
- popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
+ popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요. 도윤에게 보낼 답장을 고르거나 100점 코디를 입으면 호감도가 올라가요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+line('개인정보',text('이름이나 연락처를 묻지 않아요. 코디, 점수, 이야기 기록은 이 기기 안에만 저장되고 밖으로 보내지 않아요. 앱이나 브라우저의 데이터를 지우면 기록도 함께 지워져요.'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
 }
 function capture(full=false,w=full?1440:448,h=full?1800:560){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -828,6 +833,7 @@ async function init(){
   unlock()
   if(story.open){
    if(e.key==='Escape'){e.preventDefault();story.skip()}
+   else if(/^[1-3]$/.test(e.key))story.answer(e.key-1)
    else if([' ','Enter','ArrowRight'].includes(e.key)&&!e.target.closest('button')){e.preventDefault();story.next()}
    return
   }

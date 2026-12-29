@@ -84,7 +84,7 @@ async function mock(b,platform){
   await p.screenshot({path:'../QA/'+name+'.png',scale:'css'})
  }
  await inspect('native-'+platform)
- const sizes=[[320,568,20,0,0,0],[393,852,59,0,34,0],[440,956,63,0,34,0],[568,320,0,0,0,0],[844,390,0,47,21,47],[932,430,0,59,21,59],[768,1024,24,0,20,0]]
+ const sizes=[[320,568,20,0,0,0],[393,852,59,0,34,0],[440,956,63,0,34,0],[568,320,0,0,0,0],[844,390,0,47,21,47],[932,430,0,59,21,59],[768,1024,24,0,20,0],[375,812,50,0,34,0],[360,780,30,0,24,0],[375,667,20,0,0,0],[740,360,0,30,0,30],[667,375,0,0,0,0]]
  if(android)for(const mode of ['closet','photo']){
   if(mode==='photo')await tap('photo')
   for(const dims of sizes)safe.push(await edges(...dims,mode))

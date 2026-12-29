@@ -97,7 +97,9 @@ function readStory(raw,best,records,strict){
  }
  try{
   row(raw)
-  return {open:id(raw.open,count),seen:arr(raw.seen,chapters,v=>{valid(typeof v==='boolean');return v})}
+  return {open:id(raw.open,count),seen:arr(raw.seen,chapters,v=>{valid(typeof v==='boolean');return v}),
+   // Records from before the answers simply have none yet.
+   picks:raw.picks===undefined?freshStory().picks:arr(raw.picks,count*2,v=>id(v,3,-1))}
  }catch(e){if(strict)throw e;return readStory(null,best,records)}
 }
 export function exportFile(profile){

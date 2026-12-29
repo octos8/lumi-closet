@@ -180,3 +180,6 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
 /* More than nine garments: keep the familiar tile size and scroll. The next row peeks in as a hint. */
 #items:has(>.tile:nth-child(10)){grid-template-rows:none;grid-auto-rows:29.4%;align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#c9b9ae transparent}
 #items:has(>.tile:nth-child(10)) .tile{min-height:0}
+
+/* The check mark on the empty tile keeps its own size and colour. */
+#items .off .tick svg{width:.86rem;height:.86rem;color:white}

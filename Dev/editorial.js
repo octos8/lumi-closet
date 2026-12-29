@@ -636,10 +636,6 @@ function hairPlate(p,g,a,i,dye,hat){
  const {headX:x,eyes:y,chin}=a
  let pd=a.pd
  g.save()
- if(i>=0&&(hat===3||hat===4)){
-  // The crown is tucked into the hat. Loose ends remain below its edge.
-  g.clip(new Path2D('M0 105H236 Q250 58 280 49 H360 Q391 55 404 105 H640V1260H0Z'))
- }
  if(i===0)originalHead(p,g,a)
  if(i in longHair){
   const [sx,sy,w,h,ux,uy,b,sp]=longHair[i]
@@ -648,10 +644,11 @@ function hairPlate(p,g,a,i,dye,hat){
   g.drawImage(i<0?p.mess:[2,3,7].includes(i)?p.tails:p.strands,sx,sy,w,h,x-(ux-sx)*k,y-(uy-sy)*k,w*k,h*k)
  }
  g.restore()
- if(i<0&&(hat===3||hat===4)){
-  // Press the wild strands down softly around the edge of the hat.
-  g.save();g.globalCompositeOperation='destination-out';g.filter='blur(5px)'
-  g.fill(new Path2D('M0 -40H640V186Q430 122 398 92 Q390 55 360 49H280Q250 58 242 92 Q210 122 0 186Z'));g.restore()
+ if(hat===3||hat===4){
+  // The crown is tucked into the hat. The rest comes out from under its edge and falls outwards.
+  const {half,edge}=hatFit(hat,i),l=x-half+5,r=x+half-5,out=i<0?86:46
+  g.save();g.globalCompositeOperation='destination-out';g.filter='blur('+(i<0?5:2.6)+'px)'
+  g.fill(new Path2D(`M0 -40H640V${edge+out}Q${r+34} ${edge+20} ${r} ${edge-8}Q${r-6} 58 ${x+36} 46H${x-36}Q${l+6} 58 ${l} ${edge-8}Q${l-34} ${edge+20} 0 ${edge+out}Z`));g.restore()
  }
  if(i>=0&&dye!==defaults[3][i])paintDye(g,[173,0,294,i in longHair?280:225],hairDyes[dye],[42,55,53,38,44,47,43,39,55,40][i],(u,v,r,g,b,l)=>{
   const d=Math.abs(u-x)
@@ -695,25 +692,36 @@ function faceTone(g,a,s){
   return margin*clip((l-48)/65)*(1-.78*eye*clip((22-r+b)/22))
  },true)
 }
+// How each hat sits on the head: a little wider than the skull and hair, down to the forehead.
+const hairVolume=[0,.5,0,.34,.3,.6,.2,.19,1,.5]
+function hatFit(hat,hair){
+ const v=hairVolume[hair]??1
+ return hat===4?{half:75+v*3,top:3,height:110,edge:90}:{half:69+v*3,top:6,height:97,edge:108}
+}
 function headwear(p,g,i,dye,{x,y,pd},hair){
- const volume=[0,.5,0,.34,.3,.6,.2,.19,1,.5][hair]??1
+ const volume=hairVolume[hair]??1
  if(i===3||i===4){
-  const cap=i===4,w=(cap?172:168)+volume*8,h=cap?115:105
-  if(cap)object(p,g,3,x,y-67,w,h,0,dye,defaults[4][i])
+  const cap=i===4,{half,top,height}=hatFit(i,hair),w=half*2
+  if(cap)object(p,g,3,x,top+height/2,w,height,0,dye,defaults[4][i])
   else{
    // Follow the curve of the forehead with the ribbed cuff of the beanie.
-   const ww=Math.round(w*S),hh=Math.round(h*S)
+   const ww=Math.round(w*S),hh=Math.round(height*S)
    const patch=cell(ww,hh),c=context(patch)
    c.drawImage(p.objects,...tools[2],0,0,ww,hh)
-   const dx=Math.round(x*S)-Math.floor(ww/2),dy=Math.round((y-125)*S)
+   const dx=Math.round(x*S)-Math.floor(ww/2),dy=Math.round(top*S)
    g.save();g.resetTransform()
    for(let col=0;col<ww;col++){
     const bias=col*2/(ww-1)-1
-    g.drawImage(patch,col,0,1,hh,dx+col,dy,1,hh+S*(11.3*bias*bias+bias*1.2-3.2))
+    g.drawImage(patch,col,0,1,hh,dx+col,dy,1,hh+S*(15*bias*bias+bias*1.2-2))
    }
    g.restore()
    if(dye!==defaults[4][i])paintDye(g,[x-106,0,212,143],dyes[dye],185,null,false,true)
   }
+  // The sides turn away from the light, so the hat wraps around the head.
+  g.save();g.globalCompositeOperation='source-atop'
+  const turn=g.createLinearGradient(x-half,0,x+half,0)
+  for(const [at,v] of [[0,.42],[.1,.24],[.27,.05],[.42,0],[.66,0],[.82,.09],[.93,.28],[1,.46]])turn.addColorStop(at,'rgba(34,22,16,'+v+')')
+  g.fillStyle=turn;g.fillRect(x-half-6,0,w+12,150);g.restore()
   return
  }
  if(i===5){
@@ -748,27 +756,64 @@ function headwear(p,g,i,dye,{x,y,pd},hair){
 }
 // Keep the view through each lens clear. Product photos contain the
 // temples folded behind the glass, which would show over the eyes.
-function wornGlasses(g,{x,y,pd},dye){
- const k=pd/59,metal='#'+dyes[dye]
- g.save();g.translate(x,y+1);g.scale(k,k)
- const sheen=g.createLinearGradient(-154,-42,125,55)
- ;[[0,'#ffffff38'],[.16,'#fffffe21'],[.23,'#fafbff05'],[.58,'#706c840e'],[.7,'#ffffff26'],[.83,'#ffffff08'],[1,'#67738714']].forEach(([o,c])=>sheen.addColorStop(o,c))
+// The pupils sit in the same place under every hairstyle, so the frames have one size:
+// as wide as the face at eye level, with arms that disappear past the temples.
+const faceUnit=.365
+function wornGlasses(g,{x,y},dye){
+ const metal='#'+dyes[dye]
+ g.save();g.translate(x,y);g.scale(faceUnit,faceUnit)
  g.lineCap='round';g.lineJoin='round'
  for(const s of [-1,1]){
   g.save();g.scale(s,1)
-  const lens=new Path2D('M12 -4 C13 -25 42 -39 76 -39 C108 -39 136 -31 136 -9 C136 26 106 50 76 50 C43 50 14 26 12 -4Z')
+  const lens=new Path2D('M18 5C18 -18 38 -32 66 -32C95 -32 117 -18 117 4C117 27 95 42 67 42C39 42 18 28 18 5Z')
+  const sheen=g.createLinearGradient(28,-30,104,44)
+  for(const [o,c] of [[0,'#ffffff2b'],[.22,'#ffffff0a'],[.5,'#ffffff00'],[.72,'#ffffff16'],[.86,'#ffffff05'],[1,'#ffffff00']])sheen.addColorStop(o,c)
   g.fillStyle=sheen;g.fill(lens)
-  g.shadowColor='#3c241e40';g.shadowOffsetX=.44;g.shadowOffsetY=1.43;g.shadowBlur=2
-  g.strokeStyle='#20191db5';g.lineWidth=5.6;g.stroke(lens)
-  g.strokeStyle=metal;g.lineWidth=3.83;g.stroke(lens)
-  g.stroke(new Path2D('M12 -10Q7 -14 -1 -14M135 -10L161 -14'))
-  g.shadowColor='transparent'
-  g.strokeStyle='#fffbf9ad';g.lineWidth=1.17
-  g.stroke(new Path2D('M23 -23Q53 -44 99 -36M48 42Q74 55 101 43M139 -12L151 -14'))
-  g.fillStyle=metal;g.fillRect(134,-15,9,10)
+  // Arms turn back towards the ears.
+  const arm=g.createLinearGradient(117,0,133,0);arm.addColorStop(0,metal);arm.addColorStop(1,metal+'00')
+  g.strokeStyle=arm;g.lineWidth=4.2;g.stroke(new Path2D('M116 -4L133 -6'))
+  // Nose pads.
+  g.strokeStyle='#ffffff8c';g.lineWidth=3;g.stroke(new Path2D('M17 11Q12 17 13 24'))
+  g.strokeStyle='#17131359';g.lineWidth=4.6;g.stroke(lens)
+  g.strokeStyle=metal;g.lineWidth=3.3;g.stroke(lens)
+  g.stroke(new Path2D('M19 -5Q10 -13 -1 -13'))
+  g.strokeStyle='#ffffff80';g.lineWidth=.9
+  g.stroke(new Path2D('M36 -26Q62 -36 92 -27M50 40.500Q72 43.500 90 37'))
   g.restore()
  }
  g.restore()
+}
+// The product photo shows the folded arms through its lenses. On a face the
+// lenses are clear dark glass, and the eyes are just visible behind them.
+function wornShades(p,g,{x,y},dye){
+ const [,,sw,sh]=tools[13],w=101,h=w*sh/sw+1,k=w/sw
+ object(p,g,13,x,y+1.5,w,h,0,dye,defaults[5][6])
+ const tint=rgb(dyes[dye]).map(v=>Math.round(18+v*.2)).join()
+ for(const cx of [88,247]){
+  const lens=new Path2D();lens.ellipse(x-w/2+cx*k,y+1.5-h/2+50*k,65*k,32*k,0,0,Math.PI*2)
+  g.save();g.globalCompositeOperation='destination-out';g.fill(lens);g.restore()
+  const glass=g.createLinearGradient(0,y-9,0,y+13)
+  glass.addColorStop(0,`rgba(${tint},.95)`);glass.addColorStop(1,`rgba(${tint},.76)`)
+  g.fillStyle=glass;g.fill(lens)
+  g.save();g.clip(lens);g.fillStyle='#ffffff17'
+  const l=x-w/2+cx*k;g.fill(new Path2D(`M${l-13} ${y-12}H${l-5}L${l-13} ${y+14}H${l-21}Z`));g.restore()
+ }
+}
+// Locks of hair that fall over the temples stay in front of the frames.
+function behindHair(g,under,{x,y}){
+ const l=Math.round((x-60)*S),t=Math.round((y-24)*S),w=Math.round(120*S),h=Math.round(48*S)
+ const soft=cell(w,h),c=context(soft,true)
+ c.filter='blur(2.4px)';c.drawImage(under.canvas,-l,-t)
+ const back=c.getImageData(0,0,w,h).data,top=g.getImageData(l,t,w,h),px=top.data
+ const lum=k=>back[k]*.255+back[k+1]*.624+back[k+2]*.121
+ const skin=lum((Math.round((y+12)*S-t)*w+Math.round(x*S-l))*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const k=(j*w+i)*4
+  if(!px[k+3])continue
+  const side=clip((Math.abs((l+i)/S-x)-29)/6),dark=clip((skin*.6-lum(k))/(skin*.14))
+  px[k+3]*=1-side*dark*(back[k+3]>200?1:0)
+ }
+ g.putImageData(top,l,t)
 }
 function scarf(p,g,dye,face,cape){
  const w=cape?236:191,h=cape?286:258
@@ -785,8 +830,9 @@ function scarf(p,g,dye,face,cape){
 function styling(p,g,i,dye,face){
  const {x,y,pd,chin}=face
  if(i===1)return wornGlasses(g,face,dye)
+ if(i===6)return wornShades(p,g,face,dye)
  if(i===2||i===9)return scarf(p,g,dye,face,i===9)
- const spec={3:[10,0,0,0,0,0],6:[13,x,y,pd*5.78,pd*1.61,-.009],7:[14,C,chin+92,99,144,-.028]}
+ const spec={3:[10,0,0,0,0,0],7:[14,C,chin+92,99,144,-.028]}
  const [index,X,Y,w,h,rot]=spec[i]
  if(i===3){
   for(let s of [-1,1]){
@@ -915,6 +961,12 @@ export function photoStudio(p){
   if(held.right)paint(g=>carriedBag(p,g,a,bag,accessories[bag],s.tone))
   for(let n of [7,2,9,3,1,6])if(n in accessories)paint(g=>{
    styling(p,g,n,accessories[n],face)
+   if(n===1||n===6){
+    if(n===1)behindHair(g,output,face)
+    output.save();output.globalCompositeOperation='source-atop'
+    output.filter='blur(1.6px) brightness(0)';output.globalAlpha=.3
+    output.drawImage(g.canvas,.4,2,W,H);output.restore()
+   }
    if(n===2||n===9){
     output.save()
     output.globalCompositeOperation='source-atop'

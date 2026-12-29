@@ -3,20 +3,32 @@ process.chdir(__dirname)
 // The story between the missions: opening, unlocking, all eight chapters, replays and older records.
 const m={exports:{}}
 new Function('module','exports',es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export * from './tale.js';export {readProfile} from './profile.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text)(m,m.exports)
-const {missions,order,score,chapters,intro,following,readProfile}=m.exports
+const {missions,order,score,chapters,intro,following,readProfile,affection,asked,closeness,freshStory}=m.exports
 const key='lumi.closet.v1'
 // Text: every chapter leads to the next place, and only known speakers talk.
 for(const i of order){
  const c=chapters[i]
- assert.ok(c.chat.length>=5&&c.scene.lines.length>=5&&c.praise<=c.chat.length)
- for(const [w,t] of [...c.chat,...c.scene.lines,c.perfect])assert.ok(['l','d','s','photo'].includes(w)&&t)
+ assert.ok(c.chat.length>=4&&c.scene.lines.length>=5&&c.praise<=c.chat.length)
+ for(const [w,t] of [...c.chat,...c.scene.lines,c.perfect])assert.ok(['l','d','s','photo','ask'].includes(w)&&t)
+ // Three answers in the messages, two in person. Each pays 2 to 4 and gets its own reaction.
+ for(const [part,n] of [['chat',3],['scene',2]]){
+  const a=asked(i,part);if(!a){assert.ok(i===0&&part==='chat');continue}
+  assert.equal(a.length,n);assert.equal(Math.max(...a.map(o=>o[0])),4);assert.equal(Math.min(...a.map(o=>o[0])),2)
+  for(const [,say,back] of a)assert.ok(say&&back[0]==='d'&&back[1])
+ }
  assert.equal(!!c.then,following(i)!==undefined);assert.equal(!!c.finale,following(i)===undefined)
 }
 // Records saved before the story keep the places already reached.
 const old=readProfile({edition:3,best:[0,75,0,0,0,0,100,0],records:[0,2,0,0,0,0,3,0]})
 assert.deepEqual([old.story.open,old.story.seen[0]],[2,true])
 assert.deepEqual((s=>[s.open,s.seen[0]])(readProfile({records:Array(8).fill(3)}).story),[7,true])
-assert.deepEqual(readProfile({}).story,{open:0,seen:Array(9).fill(false)})
+assert.deepEqual(readProfile({}).story,{open:0,seen:Array(9).fill(false),picks:Array(16).fill(-1)})
+// Affection runs from 0 to 100, and a story saved before the answers is kept as it was.
+const top=order.flatMap(i=>['chat','scene'].map(p=>asked(i,p)?.findIndex(o=>o[0]===4)??-1)),low=order.flatMap(i=>['chat','scene'].map(p=>asked(i,p)?.findIndex(o=>o[0]===2)??-1))
+assert.equal(affection(top,Array(8).fill(100)),100);assert.equal(affection(freshStory().picks,Array(8).fill(80)),0);assert.equal(affection(low,Array(8).fill(80)),30)
+assert.deepEqual(readProfile({story:{open:4,seen:Array(9).fill(true)}}).story,{open:4,seen:Array(9).fill(true),picks:Array(16).fill(-1)})
+assert.equal(readProfile({story:{open:4,seen:Array(9).fill(true),picks:Array(16).fill(7)}}).story.open,0)
+assert.ok(closeness(0)&&closeness(100)&&chapters[0].finale.at(-1)[0]===0)
 assert.equal(readProfile({story:{open:99,seen:'x'}}).story.open,0)
 const good=i=>{const pick=[0,0,0,0,0,0];for(const r of missions[i].rules)pick[r.cat]=r.ids.find(v=>v!==9);return pick}
 const url=pathToFileURL('../Lumi Closet.html').href
@@ -28,11 +40,16 @@ async function open(b,o={}){
   saved:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),
   next:()=>p.locator('#story [data-story="next"]:visible').click(),
   // The conversation also moves on by itself, so stop exactly at the last message.
-  read:()=>p.evaluate(()=>{const b=document.querySelector('#story .reply button');for(let k=0;k<40&&b.classList.contains('quiet');k++)b.click()}),
-  fits:()=>p.evaluate(()=>{const s=document.querySelector('#story'),bad=[];for(const e of s.querySelectorAll('.phone,.speech,.place,button')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1))bad.push(e.className)}
+  read:(k=0)=>p.evaluate(k=>{const s=document.querySelector('#story'),b=s.querySelector('.reply>button');for(let n=0;n<40&&(s.dataset.asking||b.classList.contains('quiet'));n++)s.dataset.asking?s.querySelector('.reply [data-pick="'+k+'"]').click():b.click()},k),
+  asking:()=>p.evaluate(()=>document.querySelector('#story').dataset.asking||''),
+  pick:k=>p.locator('#story [data-pick="'+k+'"]:visible').click(),
+  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next()}return said},
+  fits:()=>p.evaluate(()=>{const s=document.querySelector('#story'),bad=[];for(const e of s.querySelectorAll('.phone,.speech,.place,button,.love')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1))bad.push(e.className)}
    const box=s.querySelector('.speech').getBoundingClientRect(),place=s.querySelector('.place').getBoundingClientRect(),skip=s.querySelector('.leave').getBoundingClientRect()
    if(s.dataset.part==='meet'){if(place.right>skip.left)bad.push('place under skip');for(const f of s.querySelectorAll('.figure:not(:empty)>*')){const r=f.getBoundingClientRect();if(r.top<0||r.bottom>box.top+4||!r.width)bad.push('figure '+[r.top,r.bottom,box.top].map(Math.round))}
-    const t=s.querySelector('.speech p').getBoundingClientRect(),n=s.querySelector('.speech button').getBoundingClientRect();if(t.bottom>n.top&&t.right>n.left)bad.push('text under button')}
+    const t=s.querySelector('.speech p').getBoundingClientRect(),n=s.querySelector('.speech>button').getBoundingClientRect();if(n.width&&t.bottom>n.top&&t.right>n.left)bad.push('text under button')}
+   for(const e of s.querySelectorAll('.options button')){const r=e.getBoundingClientRect(),t=e.firstChild.getBoundingClientRect();if(r.width&&(t.left<r.left||t.right>r.right||t.top<r.top-1||t.bottom>r.bottom+1||r.height<40))bad.push('answer '+e.textContent)}
+   if(s.dataset.asking==='chat'&&s.querySelector('.log').clientHeight<90)bad.push('messages squeezed')
    return bad})})
 }
 async function wear(p,i){
@@ -65,21 +82,35 @@ async function journey(b){
   await submit(p)
   const data=await p.saved();assert.equal(data.best[i],100);assert.equal(data.story.open,Math.min(7,n+1));assert.equal(data.story.seen[n+1],false)
   await p.act('tale:'+i)
-  const c=chapters[i],talk=c.chat.length+1,scene=c.scene.lines.length+(c.then?1:0)+(c.finale?1:0)
+  const c=chapters[i],talk=c.chat.length+1+(asked(i,'chat')?1:0)
+  assert.match(await p.innerText('#story .chatNote'),/\+5/)
   assert.equal(await p.getAttribute('#story','data-part'),'talk')
-  await p.read()
+  await p.read(top[n*2])
   assert.equal(await p.locator('#story .bubbleRow').count(),talk);assert.equal(await p.locator('#story .snapshot img').count(),1)
   assert.ok((await p.locator('#story .log').innerText()).includes(c.perfect[1]))
   await p.next();assert.equal(await p.getAttribute('#story','data-part'),'meet')
   assert.equal(await p.locator('#story .her canvas').count(),1);assert.equal(await p.locator('#story .him img').count(),1)
-  for(let k=1;k<scene;k++){assert.deepEqual(await p.fits(),[]);await p.next()}
-  assert.deepEqual(await p.fits(),[])
-  await p.next();assert.equal(await p.isVisible('#story'),false);assert.equal((await p.saved()).story.seen[n+1],true)
+  const said=await p.walk(top[n*2+1],async()=>assert.deepEqual(await p.fits(),[]))
+  assert.ok(said.includes(asked(i,'scene')[top[n*2+1]][2][1]))
+  if(c.finale)assert.equal(said.at(-1),c.finale[0][2])
+  assert.deepEqual((await p.saved()).story.picks.slice(0,n*2+2),top.slice(0,n*2+2))
+assert.equal((await p.saved()).story.seen[n+1],true)
   if(n<7){assert.equal(await p.innerText('#dlgTitle'),missions[order[n+1]].name);await p.act('start:'+order[n+1])}
  }
  assert.match(await p.innerText('#dlgTitle'),/앨범/)
  // Every chapter can be watched again without changing the records.
  const before=await p.saved()
+ // A second reading marks the last answer. Another answer changes the affection, never the score.
+ await p.act('missions');assert.match(await p.innerText('.loveBar'),/호감도 100/);await p.act('chapters');await p.act('retell:6')
+ await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
+ assert.equal(await p.locator('#story [data-pick] small').count(),1)
+ await p.keyboard.press(String(low[0]+1));assert.equal(await p.asking(),'')
+ let now=await p.saved();assert.equal(now.story.picks[0],low[0]);assert.deepEqual([now.best,now.records],[before.best,before.records]);await p.keyboard.press('Escape')
+ assert.match(await p.innerText('.loveBar'),/호감도 98/)
+ // Skipping while an answer is open leaves the earlier answer as it was, and the next story still works.
+ await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
+ await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])
+ await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.act('close')
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),0)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
@@ -96,8 +127,10 @@ async function screens(b){
   await p.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,done]);await p.reload();await p.waitForSelector('#loading',{state:'detached'})
   await wear(p,6);await submit(p);await p.act('tale:6')
   assert.deepEqual(await p.fits(),[],width+'x'+height)
+  await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()});await p.waitForTimeout(400)
+  assert.deepEqual(await p.fits(),[],width+'x'+height+' answers')
   await p.read();assert.deepEqual(await p.fits(),[],width+'x'+height);await p.next()
-  for(let k=0;k<5;k++){await p.waitForTimeout(620);assert.deepEqual(await p.fits(),[],width+'x'+height);await p.next()}
+  for(let k=0;k<5;k++){await p.waitForTimeout(620);assert.deepEqual(await p.fits(),[],width+'x'+height+' '+k);if(await p.asking())await p.pick(1);else await p.next()}
   assert.deepEqual(await p.fits(),[],width+'x'+height+' arrival')
   // The phone's back button leaves the story and still leads to the next date.
   await p.evaluate(()=>window.dispatchEvent(new CustomEvent('lumi:nativeback',{cancelable:true})))

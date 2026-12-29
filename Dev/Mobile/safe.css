@@ -1,5 +1,7 @@
 /* Keep the control surfaces clear of display cutouts and system navigation. */
 :root{
+ /* main already starts below the cutout */
+ --edge:0px;
  --gap-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));
  --gap-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
  --gap-left:max(env(safe-area-inset-left,0px),var(--safe-area-inset-left,0px));
@@ -23,8 +25,8 @@ body.showtime #runUI{inset:var(--gap-top) var(--gap-right) var(--gap-bottom) var
 @media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
  body:not(.showtime) #stage{height:50%}
  body:not(.showtime):not(.photoMode) #doll{top:10.6%;height:88%}
- body:not(.showtime):not(.photoMode) #rotator{bottom:max(13%,3.38rem)}
- body.photoMode #history{top:calc(var(--gap-top) + 8.18dvh)}
+ body:not(.showtime):not(.photoMode) #rotator{bottom:max(13%,3.38rem,var(--tap,0px) + 18px)}
+ body.photoMode #history{top:calc(var(--gap-top) + var(--column,8.18dvh))}
  body:not(.showtime) #closet{bottom:.71%}
 }
 @media(orientation:landscape) and (max-height:625px){
