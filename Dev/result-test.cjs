@@ -47,6 +47,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await until('meet');await page.waitForTimeout(900);await snap('07-meet');await until('feel');await page.waitForTimeout(900);await snap('07-feel')
   await until('stamp');await page.waitForTimeout(500);await snap('08-stamp');await until('score');await page.waitForTimeout(600);await snap('08-score')
   await until('final');await page.waitForTimeout(1200);await snap('09-success')
+  assert.equal(await page.locator('#result h2').innerText(),'미션 성공!')
   const trace=await page.evaluate(()=>trace)
   for(const f of trace){
    // His face comes first, then the verdict, then the points.

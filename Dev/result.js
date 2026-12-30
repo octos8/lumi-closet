@@ -191,7 +191,7 @@ export function resultPage(root,{icon,play,report,settled}){
  function finish(calm=false){
   const old=look.getBoundingClientRect()
   if(calm||replaying)root.classList.add('calm')
-  replaying=false
+  replaying=false;title.textContent=data.title
   skipper.hidden=true
   panel.innerHTML=report(data)
   for(const im of panel.querySelectorAll('[data-shot]'))im.src=data[im.dataset.shot]
