@@ -67,11 +67,11 @@ async function capture(browser,dir,width,height){
  await go('missions mission:3 start:3 tab:0 pick:6 tab:1 pick:6 tab:2 pick:7 color:5 tab:3 pick:2 color:7 tab:4 pick:8 tab:5 pick:0 pick:3 studio mood:0 closet',28)
  await snap('02-Hanok','tab:0',5)
  await snap('03-Mission','brief',12)
- await go('start:3 submit',1)
+ await go('start:3 beauty submit',1)
  await page.waitForFunction(()=>document.querySelector('#result').dataset.step==='judge',null,{polling:60})
  // Skip the reveal, then let the falling petals and the report settle.
  await go('skip',45)
- assert.equal(await page.locator('#result .stamp').textContent(),'성공')
+ assert.equal(await page.locator('#result .look .stamp').textContent(),'성공')
  await snap('04-Pass','',6)
  await page.evaluate(()=>sessionStorage.setItem('useTour','1'))
  await load()

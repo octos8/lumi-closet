@@ -59,7 +59,7 @@ async function wear(p,i){
  }
 }
 async function submit(p){
- await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
+ await p.act('beauty');await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
  await p.waitForFunction(()=>document.querySelector('#result').dataset.step==='final',null,{polling:50})
 }
 async function journey(b){

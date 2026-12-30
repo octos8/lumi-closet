@@ -1,6 +1,7 @@
 // Fixed-pose fashion plates, in 640 x 1260 units. Every photograph is
 // displayed at its native aspect ratio, registered to a common ground line.
-import {defaults,dyes,hairDyes,toneColors} from './data.js'
+import {lipMask,makeUp} from './makeup.js'
+import {names,defaults,dyes,hairDyes,toneColors} from './data.js'
 import {looks} from './fashion.js'
 const W=640,H=1260,C=W/2,S=1.44,foot=1240
 const cell=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c}
@@ -672,6 +673,37 @@ function expression(p,g,{x,y,pd},mood){
  a.fillStyle=mask;a.fillRect(-2,-2,4,4)
  g.drawImage(c,x-126*k,y-43*k,252*k,228*k)
 }
+// Four earrings drawn at the lobes: pearls, hoops, hearts and fine chains.
+const gold='#c79a4b',silver='#b9b8b6'
+function newEarrings(g,i,dye,{x,y},scale=1){
+ const metal=dye!==defaults[5][i]?'#'+dyes[dye]:i===13?silver:gold
+ const line=(d,w,c=metal)=>{g.lineWidth=w;g.strokeStyle='#3b241b66';g.stroke(new Path2D(d),g.lineWidth=w+.7);g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(d))}
+ const shine=(cx,cy,r,c)=>{
+  const f=g.createRadialGradient(cx-r*.34,cy-r*.4,r*.05,cx,cy,r)
+  f.addColorStop(0,'#fff');f.addColorStop(.38,c);f.addColorStop(1,'#6b52497d')
+  g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle=f;g.fill()
+ }
+ for(const s of [-1,1]){
+  g.save();g.translate(x+s*50.5,y+27);g.scale(scale,scale);g.lineCap=g.lineJoin='round'
+  if(i===10){
+   const c=dye===5?'#f1e9df':'#'+dyes[dye]
+   shine(0,0,1.5,gold);line('M0 1V4.5',.6,gold);shine(0,8.2,4.1,c)
+  }else if(i===11){
+   line('M0 0C-6.6 1.5 -8.6 8 -6.6 13.500C-4 19.500 4 19.500 6.600 13.500C8.600 8 6.600 1.500 0 0',1.7)
+   g.strokeStyle='#fff6dcc4';g.lineWidth=.55;g.stroke(new Path2D('M-6.500 5.500C-7.700 9 -7 13 -4.700 15.500M3 17.200C5 16 6.300 14 6.700 12'))
+  }else if(i===12){
+   shine(0,0,1.3,metal===gold?gold:silver);line('M0 1V5.500',.6,gold)
+   const c=dye===4?'#b8495f':'#'+dyes[dye],h=new Path2D('M0 15.500C-7 10.500 -6 5.500 -2.900 5.500C-1.200 5.500 0 7 0 8C0 7 1.200 5.500 2.900 5.500C6 5.500 7 10.500 0 15.500Z')
+   g.fillStyle=c;g.fill(h);g.strokeStyle=gold;g.lineWidth=.7;g.stroke(h)
+   g.strokeStyle='#ffffffb8';g.lineWidth=.8;g.stroke(new Path2D('M-3.700 8.500Q-3.600 7.200 -2.500 7'))
+  }else{
+   shine(0,0,1.4,metal);line('M0 1V26',.75)
+   for(let v=4;v<25;v+=4.2)shine(0,v,1,metal)
+   shine(0,28,2.3,metal)
+  }
+  g.restore()
+ }
+}
 function bodyTone(g,a,s){
  if(!s.tone)return
  const shade=toneColors[s.tone]
@@ -831,14 +863,15 @@ function styling(p,g,i,dye,face){
  const {x,y,pd,chin}=face
  if(i===1)return wornGlasses(g,face,dye)
  if(i===6)return wornShades(p,g,face,dye)
+ if(i>9)return newEarrings(g,i,dye,face)
  if(i===2||i===9)return scarf(p,g,dye,face,i===9)
  const spec={3:[10,0,0,0,0,0],7:[14,C,chin+92,99,144,-.028]}
  const [index,X,Y,w,h,rot]=spec[i]
  if(i===3){
   for(let s of [-1,1]){
    const box=s<0?[685,645,79,206]:[786,645,86,206]
-   sheet(g,p.objects,box,x+58*s,y+48,13,32,-s*.096)
-   if(dye!==2)paintDye(g,[x+58*s-11,y+28,21,42],dyes[dye],143)
+   sheet(g,p.objects,box,x+51.5*s,y+42,13,32,-s*.096)
+   if(dye!==2)paintDye(g,[x+51.5*s-11,y+22,21,42],dyes[dye],143)
   }
   return
  }
@@ -886,12 +919,14 @@ export function photoStudio(p){
  let lastPortrait='',landmarks
  head.scale(S,S)
  function paintPortrait(h,dye,hat,s){
-  const key=[h,dye,hat===3||hat===4,s.expression,s.tone].join('/')
+  const key=[h,dye,hat===3||hat===4,s.expression,s.tone,s.makeup].join('/')
   if(lastPortrait!==key){
    head.clearRect(0,0,W+1,321)
    landmarks=hairPlate(p,head,identity,h,dye,hat)
    expression(p,head,landmarks,s.expression)
+   const lips=lipMask(head,landmarks,s.makeup)
    faceTone(head,landmarks,s)
+   makeUp(head,landmarks,s,lips)
    sealPortrait(head)
    // Bake the throat lighting into the same portrait to keep skin
    // and the soft jawline stable even while other layers repaint.
@@ -959,7 +994,7 @@ export function photoStudio(p){
   })
   const face=paintPortrait(h,d[3],hat,s)
   if(held.right)paint(g=>carriedBag(p,g,a,bag,accessories[bag],s.tone))
-  for(let n of [7,2,9,3,1,6])if(n in accessories)paint(g=>{
+  for(let n of [7,2,9,3,10,11,12,13,1,6])if(n in accessories)paint(g=>{
    styling(p,g,n,accessories[n],face)
    if(n===1||n===6){
     if(n===1)behindHair(g,output,face)
@@ -1034,7 +1069,7 @@ export async function makeCatalog(p,save){
  }
  const cats=['top','bottom','shoes','hair','hat','acc']
  const work=stageBuffer()
- for(let c=0;c<6;c++)for(let i=0;i<(c<2?16:10);i++){
+ for(let c=0;c<6;c++)for(let i=0;i<names[c].length;i++){
   if(c>=4&&i===0)continue
   const key=cats[c]+i,preview=[]
   for(let d=0;d<8;d++){
@@ -1077,6 +1112,14 @@ export async function makeCatalog(p,save){
     work.drawImage(p.look5,243,974,239,270,193,206,239,270)
     if(d!==natural)paintDye(work,[160,160,350,343],dyes[d],148)
     crop=[159,187,316,316]
+   }else if(c===5&&i>9){
+    // A close view of the pair.
+    work.save();work.translate(320,319);work.scale(1,1)
+    newEarrings(work,i,d,{x:0,y:-27},1);work.restore()
+    crop=[245,266,150,150]
+    const pair=cell(W*S,H*S),q=context(pair),k=i===13?10.5:15,top=[4,8,7,14][i-10]
+    for(const s of [-1,1])q.drawImage(work.canvas,(320+s*50.5-13)*S,(319-6)*S,26*S,42*S,(320+s*92-13*k)*S,(319-(top+6)*k)*S,26*k*S,42*k*S)
+    board=pair;crop=[95,95,450,450]
    }else{
     const t=c===4?i===9?1:i-1:i===9?9:i+7,src=tools[t]
     const scale=371/Math.max(src[2],src[3])

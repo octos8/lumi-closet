@@ -20,9 +20,9 @@ async function main(){
   if(!args.includes('simple')){
    await click('lookbook');await snap('newLooks');await click('close')
    await click('zoom');await snap('newPortrait',670);await click('zoom');await page.waitForTimeout(530)
-   await click('brief');await snap('newBrief');await click('close');await click('submit');await finish(page);await snap('newFail',610);await click('retry')
+   await click('brief');await snap('newBrief');await click('close');await click('beauty');await click('submit');await finish(page);await snap('newFail',610);await click('retry')
    await click('lookbook');await click('look:1');await click('tab:5');await click('pick:3')
-   await click('submit');await finish(page);await snap('newPass',610);await click('retry')
+   await click('beauty');await click('submit');await finish(page);await snap('newPass',610);await click('retry')
    await click('tab:0');await snap('newVest',490)
    await click('lookbook');await click('look:0')
   }

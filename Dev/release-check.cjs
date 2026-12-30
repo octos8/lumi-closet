@@ -28,9 +28,9 @@ async function verify(channel){
   assert.equal(await page.evaluate(()=>!!window.LumiNative),false)
   assert.equal(await page.locator('[data-act="avatar"]').count(),0)
   const verdict=async(points,pass)=>{
-   await click('submit');await finish(page)
-   assert.equal(await page.locator('#result .stamp').innerText(),pass?'성공':'실패')
-   assert.equal(parseInt(await page.locator('#result .score strong').innerText()),points)
+   await click('beauty');await click('submit');await finish(page)
+   assert.equal(await page.locator('#result .look .stamp').innerText(),pass?'성공':'실패')
+   assert.equal(parseInt(await page.locator('#result .resultShow .score strong').innerText()),points)
   }
   await verdict(0,false)
   await click('suggest:0');await click('pick:1');await click('tab:1');await click('pick:4');await click('tab:2');await click('pick:1')

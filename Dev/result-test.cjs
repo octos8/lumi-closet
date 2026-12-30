@@ -24,12 +24,12 @@ const channel=flags.includes('edge')?'msedge':'chrome'
  try{
   let {page,act,step,saved,until,snap,reload}=await open()
   // 0 points before any styling: sparkle only.
-  await act('submit');await until('judge');await snap('01-judge')
+  await act('beauty');await act('submit');await until('judge');await snap('01-judge')
   await until('morph');await page.waitForTimeout(700);await snap('02-same')
   assert.equal(await page.locator('.tag').innerText(),'내 코디')
   await until('final');await page.waitForTimeout(1100);await snap('03-fail')
   assert.equal(await stamp(page),'실패');assert.equal(await points(page),0)
-  assert.equal(await page.locator('#result .rule').count(),4);assert.equal(await page.locator('#result .stars .lit').count(),0)
+  assert.equal(await page.locator('#result .rule').count(),4);assert.equal(await page.locator('#result .resultShow .stars .lit').count(),0)
   assert.equal(await page.locator('dialog[open]').count(),0)
   ok('0 points, fail, same outfit sparkles')
   const first=await saved()
@@ -40,21 +40,24 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await act('pick:1');await act('tab:1');await act('pick:4');await act('tab:2');await act('pick:1')
   const dressed=(await saved()).state
   // Full reveal, watching that nothing leaks before its step.
-  await page.evaluate(()=>{window.trace=[];const r=document.querySelector('#result');const f=()=>{if(!r.hidden)trace.push({t:performance.now(),step:r.dataset.step,score:getComputedStyle(r.querySelector('.score')).visibility,n:r.querySelector('.score b').textContent,stamp:r.querySelector('.stamp').textContent,report:r.querySelector('.resultReport').textContent,cls:r.className});requestAnimationFrame(f)};f()})
-  await page.evaluate(()=>{const s=document.querySelector('[data-act="submit"]');s.click();s.click();s.click()})
+  await page.evaluate(()=>{window.trace=[];const r=document.querySelector('#result');const f=()=>{if(!r.hidden)trace.push({t:performance.now(),step:r.dataset.step,score:r.querySelector('.date').hidden?getComputedStyle(r.querySelector('.score')).visibility:getComputedStyle(r.querySelector('.date .score')).display==='none'?'hidden':'visible',n:r.querySelector('.score b').textContent,stamp:r.querySelector('.stamp').textContent,line:r.querySelector('.date p').textContent,mood:r.querySelector('.him .on')?.dataset.mood||'',report:r.querySelector('.resultReport').textContent,cls:r.className});requestAnimationFrame(f)};f()})
+  await act('beauty');await page.evaluate(()=>{const s=document.querySelector('[data-act="submit"]');s.click();s.click();s.click()})
   await until('morph');await page.waitForTimeout(350);await snap('04-glow')
   await page.waitForTimeout(700);await snap('05-morph');await page.waitForTimeout(600);await snap('06-morph')
-  await until('score');await page.waitForTimeout(600);await snap('07-score')
-  await until('stamp');await page.waitForTimeout(500);await snap('08-stamp')
+  await until('meet');await page.waitForTimeout(900);await snap('07-meet');await until('feel');await page.waitForTimeout(900);await snap('07-feel')
+  await until('stamp');await page.waitForTimeout(500);await snap('08-stamp');await until('score');await page.waitForTimeout(600);await snap('08-score')
   await until('final');await page.waitForTimeout(1200);await snap('09-success')
   const trace=await page.evaluate(()=>trace)
   for(const f of trace){
-   if(['wait','judge','morph'].includes(f.step))assert.equal(f.score,'hidden')
-   if(['wait','judge','morph','score','pause'].includes(f.step)){assert.equal(f.stamp,'');assert.equal(f.report,'');assert.equal(f.cls.trim(),'')}
+   // His face comes first, then the verdict, then the points.
+   if(['wait','judge','morph','meet','notice','feel','stamp'].includes(f.step))assert.equal(f.score,'hidden')
+   if(['meet','notice'].includes(f.step)){assert.equal(f.line,'');assert.equal(f.mood,'calm')}
+   if(f.step==='feel'){assert.ok(f.line);assert.equal(f.mood,'glad')}
+   if(['wait','judge','morph','meet','notice','feel'].includes(f.step)){assert.equal(f.stamp,'');assert.equal(f.report,'');assert.equal(f.cls.trim(),'')}
   }
   const span=s=>{const a=trace.filter(f=>f.step===s);return Math.round(a.at(-1).t-a[0].t)}
-  console.log('ms',Object.fromEntries(['wait','judge','morph','score','pause','stamp'].map(s=>[s,span(s)])))
-  assert.equal(await stamp(page),'성공');assert.equal(await points(page),80);assert.equal(await page.locator('#result .stars .lit').count(),2)
+  console.log('ms',Object.fromEntries(['wait','judge','morph','meet','notice','feel','stamp','score','pause'].map(s=>[s,span(s)])))
+  assert.equal(await stamp(page),'성공');assert.equal(await points(page),80);assert.equal(await page.locator('#result .resultShow .stars .lit').count(),2)
   assert.equal(await page.evaluate(()=>history.length),3,'one result entry for a triple click')
   ok('80 points, success, no early score or verdict, triple click submits once')
   await act('compare:0');await page.waitForTimeout(150);await snap('10-before')
@@ -84,14 +87,14 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   ok('retry restores the submission after later changes')
   // Immediate resubmission races the pending history step.
   await page.waitForFunction(()=>location.hash==='')
-  await page.evaluate(()=>document.querySelector('[data-act="submit"]').click());await finish(page)
-  await page.evaluate(()=>{document.querySelector('#result [data-act="retry"]').click();document.querySelector('[data-act="submit"]').click()})
+  await page.evaluate(()=>{document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="submit"]').click()});await finish(page)
+  await page.evaluate(()=>{document.querySelector('#result [data-act="retry"]').click();document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="submit"]').click()})
   await finish(page);await page.waitForTimeout(400);assert.equal(await step(),'final')
   assert.equal(await page.evaluate(()=>location.hash),'#result')
   await page.keyboard.press('Escape');assert.equal(await step(),'closed');await page.waitForFunction(()=>location.hash==='')
   ok('quick resubmission, Escape')
   // Reload in the middle of the reveal replays it and does not spoil it.
-  await act('submit');await until('morph');await reload();assert.ok(['judge','morph'].includes(await step()))
+  await act('beauty');await act('submit');await until('morph');await reload();assert.ok(['judge','morph'].includes(await step()))
   await page.keyboard.press('Escape');assert.equal(await step(),'final')
   await act('next:1');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
   const s1=await page.evaluate(()=>JSON.parse(localStorage.getItem('lumi.closet.start')))
@@ -100,13 +103,13 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   // A failed photo shoot is not a failed mission.
   const best=(await saved()).best
   await page.evaluate(()=>{window.oldUrl=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=()=>{throw Error('test')}})
-  await act('submit');await page.waitForSelector('#toast.show');assert.equal(await step(),'closed')
+  await act('beauty');await act('submit');await page.waitForSelector('#toast.show');assert.equal(await step(),'closed')
   assert.deepEqual((await saved()).best,best);await page.evaluate(()=>{HTMLCanvasElement.prototype.toDataURL=oldUrl})
   ok('picture error leaves records alone')
   // Background and framing of the two photos match, even with a cap on one side.
   {
    await act('tab:4');await page.locator('[data-act="pick:4"]:visible').click()
-   await act('submit');await until('morph');await page.waitForTimeout(1500);await snap('12-cap')
+   await act('beauty');await act('submit');await until('morph');await page.waitForTimeout(1500);await snap('12-cap')
    await page.locator('.skip').click();assert.equal(await step(),'final')
    const diff=await page.evaluate(async()=>{
     const r=JSON.parse(sessionStorage.getItem('lumi.closet.result')),px=[]
@@ -128,14 +131,15 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   // Phones, tablets and short landscape screens.
   ;({page,act,step,saved,until,snap,reload}=await open({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}))
   await act('tab:0');await act('pick:1');await act('tab:1');await act('pick:4');await act('tab:2');await act('pick:1');await act('tab:5');await act('pick:7')
-  await act('submit');await until('morph');await page.waitForTimeout(1300);await snap('m-morph')
-  await until('stamp');await page.waitForTimeout(400);await snap('m-stamp');await until('final')
+  await act('beauty');await act('submit');await until('morph');await page.waitForTimeout(1300);await snap('m-morph')
+  for(const k of ['wow','feel','stamp','score'])  {await until(k);await page.waitForTimeout(900);await snap('m-'+k)}
+  await until('final');await page.waitForFunction(()=>document.querySelector('.date').hidden)
   for(const [width,height] of [[390,844],[320,568],[360,640],[412,915],[768,1024],[844,390],[568,320],[932,430],[667,375],[1024,600],[810,912],[1366,768],[1440,900],[1920,1080]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(150)
    const flaws=()=>page.evaluate(()=>{
     const r=document.querySelector('#result'),out=[]
     if(r.scrollWidth>r.clientWidth+1)out.push('horizontal overflow')
-    for(const e of r.querySelectorAll('.foot button,.look,.score,h2,.compare button,.rule,.skip')){
+    for(const e of r.querySelectorAll('.foot button,.look,.resultShow .score,h2,.compare button,.rule,.skip')){
      const q=e.getBoundingClientRect();if(!q.width)continue
      if(q.left<-1||q.right>innerWidth+1)out.push('clipped '+(e.dataset.act||e.className||e.tagName))
      if(e.scrollWidth>e.clientWidth+2&&e.matches('button,h2'))out.push('text cut '+(e.dataset.act||e.tagName))
@@ -157,7 +161,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   ok('14 screen sizes, reward')
   await page.close()
   ;({page,act,step,saved,until,snap}=await open({reducedMotion:'reduce'}))
-  await act('tab:0');await act('pick:1');await act('submit');await until('morph');await page.waitForTimeout(300)
+  await act('tab:0');await act('pick:1');await act('beauty');await act('submit');await until('morph');await page.waitForTimeout(300)
   const calm=await page.evaluate(()=>[document.querySelector('.after').style.clipPath,Number(document.querySelector('.after').style.opacity)])
   assert.equal(calm[0],'none');assert.ok(calm[1]>0&&calm[1]<1);await until('final')
   ok('reduced motion fades')

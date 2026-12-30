@@ -1,7 +1,10 @@
-import {star} from './sky.js'
+import {star,scenePlace} from './sky.js'
+import {stages} from './data.js'
+import {portrait,feeling} from './story.js'
 // Full-page mission result. Scoring and records stay in main.js. This file only
 // plays the reveal, so nothing about the outcome is on the page before its turn.
-const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760}
+const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:2700,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
+const drop='<svg viewBox="0 0 24 24"><path d="M12 2.500C15.500 8 18 11.500 18 15a6 6 0 0 1-12 0c0-3.500 2.500-7 6-12.500Z"/></svg>'
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=v=>Math.min(1,Math.max(0,v))
 const smooth=v=>v*v*(3-2*v)
@@ -14,12 +17,18 @@ export function resultPage(root,{icon,play,report,settled}){
   '<div class="look"><div class="shots"><img class="before" alt=""><img class="after" alt=""><i class="beam"></i><i class="flash"></i></div><span class="tag"></span><b class="stamp" hidden></b></div>'+
   '<div class="score"><strong><b>0</b><small> / 100점</small></strong><div class="stars">'+('<span>'+icon('star',true)+'</span>').repeat(3)+'</div></div>'+
   '</div><div class="resultReport" hidden></div></div>'+
-  '<button type="button" class="skip" data-act="skip" hidden>건너뛰기</button><canvas aria-hidden="true"></canvas>'
+  '<div class="date meet" hidden><div class="set"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div></div>'+
+  '<div class="place"><small></small><strong></strong></div><b class="stamp" hidden></b>'+
+  '<div class="speech"><b>도윤</b><p aria-live="polite"></p><div class="score"><strong><b>0</b><small> / 100점</small></strong><div class="stars">'+('<span>'+icon('star',true)+'</span>').repeat(3)+'</div></div></div></div>'+
+  '<button type="button" class="skip" data-act="skip" hidden>건너뛰기</button><canvas class="dust" aria-hidden="true"></canvas>'
  const $=s=>root.querySelector(s)
  const look=$('.look'),before=$('.before'),after=$('.after'),beam=$('.beam'),flash=$('.flash')
- const stamp=$('.stamp'),tag=$('.tag'),title=$('h2'),number=$('.score b'),stars=[...root.querySelectorAll('.score .stars span')]
- const panel=$('.resultReport'),canvas=$('canvas'),g=canvas.getContext('2d'),skipper=$('.skip')
+ const stamp=$('.stamp'),tag=$('.tag'),title=$('h2'),numbers=root.querySelectorAll('.score strong b'),rows=[...root.querySelectorAll('.stars')].map(r=>[...r.children])
+ const panel=$('.resultReport'),canvas=$('.dust'),g=canvas.getContext('2d'),skipper=$('.skip')
+ const date=$('.date'),set=$('.set'),bg=$('.set canvas'),cast=$('.cast'),him=$('.him'),her=$('.her'),speech=$('.speech'),line=$('.speech p'),verdictStamp=$('.date .stamp')
+ let scene=null,room=0,watching=false
  let data=null,plan=[],index=0,from=0,frame=0,last=0,dust=[],turn=0,replaying=false,lit=0
+ const count=v=>numbers.forEach(n=>n.textContent=v),light=(i,on)=>rows.forEach(r=>r[i].classList.toggle('lit',on))
 
  function stage(name){root.dataset.step=name}
  function size(){
@@ -33,8 +42,44 @@ export function resultPage(root,{icon,play,report,settled}){
   panel.hidden=true;panel.replaceChildren();stamp.hidden=true;stamp.textContent=''
   look.dataset.view='';flash.style.opacity=0;beam.style.opacity=0
   before.style.transform=after.style.transform=''
-  number.textContent='0';stars.forEach(s=>s.classList.remove('lit'));lit=0
+  count(0);[0,1,2].forEach(i=>light(i,false));lit=0;closeDate()
   tag.textContent='';skipper.hidden=true
+ }
+ // The date. The place and both people are the ones from the story.
+ function closeDate(){
+  date.hidden=true;scene=null;watching=false;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
+  set.style.transform='';date.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ }
+ function paintRoom(){
+  if(date.hidden)return
+  const d=Math.min(2,devicePixelRatio||1)
+  bg.width=Math.round(innerWidth*d);bg.height=Math.round(innerHeight*d);scenePlace(bg,room);camera()
+ }
+ function go(to,when,dark=false){
+  room=to;$('.place small').textContent=when;$('.place strong').textContent=stages[to];set.classList.toggle('dusk',dark);paintRoom()
+ }
+ // Watching: his face fills the free space above the words. Otherwise the whole couple.
+ function camera(){
+  if(!watching){set.style.transform='';return}
+  const h=him.offsetHeight,x=him.offsetLeft,y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight
+  const top=speech.offsetTop,z=Math.max(1,Math.min(top*.44,W*.5)/(h*.0855)),fit=(v,size)=>Math.min(0,Math.max(size-z*size,v))
+  set.style.transform='translate('+fit(W/2-z*x,W)+'px,'+fit(top*.58-z*y,H)+'px) scale('+z+')'
+ }
+ function fade(el,length=520){if(!still.matches)el.animate([{opacity:0},{opacity:1}],{duration:length,easing:'ease-out'})}
+ function mood(name){
+  him.querySelectorAll('[data-mood]').forEach(im=>im.classList.toggle('on',im.dataset.mood===name))
+  him.querySelector('.signs')?.remove()
+  if(name==='calm')return
+  const s=document.createElement('div');s.className='signs '+name;s.setAttribute('aria-hidden','true')
+  s.innerHTML=name==='wow'?'<b>!</b>':name==='glad'?icon('heart',true).repeat(3):drop
+  him.append(s)
+ }
+ async function setDate(s){
+  scene=s
+  him.replaceChildren(portrait(s.man).cloneNode(),...[...new Set(['calm',...s.moods])].map(m=>feeling(s.man,m)))
+  her.replaceChildren(s.her)
+  await Promise.all([...him.querySelectorAll('img')].map(im=>im.decode()))
+  mood('calm')
  }
  function cover(p){
   // p = 0 shows the first outfit, p = 1 the submitted one.
@@ -98,18 +143,42 @@ export function resultPage(root,{icon,play,report,settled}){
    },
    leave(){cover(1);flash.style.opacity=beam.style.opacity=0;before.style.transform=after.style.transform='';if(!data.same)tag.textContent='애프터'}
   },
+  meet:{enter(){
+   title.textContent='도윤을 만나러 왔어요'
+   date.hidden=false;cast.classList.toggle('single',!!scene.apart);him.hidden=!!scene.apart;her.hidden=false
+   go(scene.place,scene.when);play('turn')
+   if(still.matches)return
+   date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
+   // She walks up to him, a little sway with every step.
+   const steps=[];for(let i=0;i<=12;i++){const k=i/12,rest=(1-k)**1.5;steps.push({transform:'translateX(calc(-50% + '+(scene.apart?0:rest*72)+'%)) translateY('+(i%2&&i<11?-.7:0)+'%)',opacity:Math.min(1,k*4)})}
+   her.animate(steps,{duration:scene.apart?900:1900,delay:180,fill:'backwards',easing:'linear'})
+  }},
+  away:{enter(){
+   him.hidden=false;her.hidden=true;go(scene.apart.place,scene.apart.when,scene.apart.dark);fade(set);play('turn')
+   if(scene.apart.photo){const im=new Image();im.src=data.after;im.alt='';im.className='sent';him.append(im)}
+  }},
+  notice:{enter(){watching=true;camera()}},
+  wow:{enter(){mood('wow');play('pop')}},
+  feel:{enter(){
+   mood(scene.moods.at(-1));line.textContent=scene.line;speech.classList.add('on');play(data.pass?'paint':'tab')
+  }},
   score:{
    enter(){title.textContent='점수 공개'},
    draw(p){
-    number.textContent=Math.round(data.points*(1-(1-p)**3))
+    count(Math.round(data.points*(1-(1-p)**3)))
     const n=Math.min(data.stars,Math.floor(p*3.6))
-    for(;lit<n;lit++){stars[lit].classList.add('lit');play('tab')}
+    for(;lit<n;lit++){light(lit,true);play('tab')}
    },
-   leave(){number.textContent=data.points;stars.forEach((s,i)=>s.classList.toggle('lit',i<data.stars))}
+   leave(){count(data.points);[0,1,2].forEach(i=>light(i,i<data.stars))}
   },
   pause:{},
   stamp:{enter(){
    verdict();play(data.pass?'goal':'score');celebrate()
+   if(scene){
+    watching=false;camera()
+    if(scene.joy)her.replaceChildren(scene.joy)
+    return
+   }
    if(!still.matches)look.animate([{transform:'none'},{transform:'none',offset:.42},{transform:'translate(-.7%,.5%) rotate(-.5deg)',offset:.52},{transform:'translate(.5%,-.3%) rotate(.3deg)',offset:.72},{transform:'none'}],{duration:620})
   }},
   final:{enter(){finish()}}
@@ -117,6 +186,7 @@ export function resultPage(root,{icon,play,report,settled}){
  function verdict(){
   root.classList.add(data.pass?'win':'lose')
   title.textContent=data.title;stamp.textContent=data.pass?'성공':'실패';stamp.hidden=false
+  verdictStamp.textContent=stamp.textContent;verdictStamp.hidden=false
  }
  function finish(calm=false){
   const old=look.getBoundingClientRect()
@@ -129,6 +199,11 @@ export function resultPage(root,{icon,play,report,settled}){
   const now=look.getBoundingClientRect()
   if(!calm&&!still.matches&&now.width)look.animate([{transformOrigin:'0 0',transform:'translate('+(old.x-now.x)+'px,'+(old.y-now.y)+'px) scale('+old.width/now.width+')'},{transformOrigin:'0 0',transform:'none'}],{duration:520,easing:'cubic-bezier(.2,.75,.25,1)'})
   title.focus({preventScroll:true})
+  if(!date.hidden){
+   const old=scene
+   if(calm||still.matches)closeDate()
+   else date.animate([{opacity:1},{opacity:0}],{duration:460,easing:'ease-in',fill:'forwards'}).finished.then(()=>{if(scene===old)closeDate()},()=>{})
+  }
   settled(data)
  }
  function enter(){
@@ -153,8 +228,9 @@ export function resultPage(root,{icon,play,report,settled}){
   enter();cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
  }
  const morphing=()=>['morph',still.matches?700:data.same?time.glitter:time.morph]
- root.addEventListener('click',()=>api.skip())
- window.addEventListener('resize',()=>{if(!root.hidden)size()})
+ // A tap moves on by one beat. Only the button leaves out the date.
+ root.addEventListener('click',e=>{if(e.target.closest('.skip')||!scene)api.skip();else api.next()})
+ window.addEventListener('resize',()=>{if(!root.hidden){size();paintRoom()}})
  const api={
   get open(){return !root.hidden},
   get settled(){return !root.hidden&&root.dataset.step==='final'},
@@ -166,13 +242,20 @@ export function resultPage(root,{icon,play,report,settled}){
    stage('wait');title.focus({preventScroll:true})
   },
   // Both pictures are decoded before the first frame of the transformation.
-  async show(next,done=false){
+  async show(next,done=false,meeting=null){
    before.src=next.before;after.src=next.after
    await Promise.all([before.decode(),after.decode()])
+   if(root.hidden)return
+   if(meeting)try{await setDate(meeting)}catch(e){console.error(e);scene=null}
    if(root.hidden)return
    data=next
    if(done){
     steps.morph.leave();steps.score.leave();verdict();finish(true);return
+   }
+   if(scene){
+    const s=scene
+    run([['judge',time.judge],morphing(),['meet',s.apart?1900:time.meet],...s.apart?[['away',time.away]]:[],['notice',time.notice],...s.moods.length>1?[['wow',time.wow]]:[],['feel',time.feel],['stamp',time.verdict],['score',still.matches?400:time.score],['pause',time.hold],['final',0]])
+    return
    }
    run([['judge',time.judge],morphing(),['score',still.matches?400:time.score],['pause',time.pause],['stamp',time.stamp],['final',0]])
   },
@@ -184,6 +267,11 @@ export function resultPage(root,{icon,play,report,settled}){
    dust=[]
    if(loud){play(data.pass?'goal':'score');celebrate()}
    finish()
+  },
+  next(){
+   const now=performance.now()
+   if(!data||!plan[index]||plan[index][0]==='final'||now-from<260)return
+   from=Math.min(from,now-plan[index][1])
   },
   replay(){
    if(!api.settled)return

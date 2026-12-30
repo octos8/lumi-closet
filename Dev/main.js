@@ -1,4 +1,4 @@
-import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,id,reward,toneColors,moods,stages} from './data.js'
+import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,makeup,earrings,id,reward,toneColors,moods,stages} from './data.js'
 import {readProfile,importFile,exportFile,refitPictures,retired} from './profile.js'
 import {icon} from './icons.js'
 import {printTravelAlbum} from './album.js'
@@ -11,6 +11,7 @@ import {decorate,charm} from './frames.js'
 import {missions,score,judge,order,weights,suggestion,nextMission,passLine} from './missions.js'
 import {resultPage} from './result.js'
 import {storyPage} from './story.js'
+import {dateScene} from './date.js'
 import {intro,chapters,chapterOf,following,affection,closeness} from './tale.js'
 import {unlock,play,volume,volumes} from './audio.js'
 const $=s=>document.querySelector(s),get=id=>document.getElementById(id),html=(id,v)=>get(id).innerHTML=v
@@ -153,7 +154,7 @@ function undo(re=false){
 }
 function backdrop(){
  let r=stage.getBoundingClientRect(),cr=doll.getBoundingClientRect(),w=innerWidth,h=innerHeight,d=Math.min(2,devicePixelRatio||1)
- const stamp=[w,h,d,runway>=0,closeup,state.stage,r.x,r.width,cr.width,cr.height].join(',')
+ const near=closeup||screen==='beauty',stamp=[w,h,d,runway>=0,near,state.stage,r.x,r.width,cr.width,cr.height].join(',')
  if(sky.dataset.view===stamp)return
  const change=sky.dataset.room!==undefined&&sky.dataset.room!==String(runway>=0?4:state.stage)
  sky.dataset.room=runway>=0?4:state.stage
@@ -165,7 +166,7 @@ function backdrop(){
  sky.width=Math.round(w*d);sky.height=Math.round(h*d)
  if(runway>=0){catwalk(sky);return}
  let base=(cr.y+cr.height*(.5+2.386/Math.max(5.78,3.27*cr.height/cr.width)))/h
- drawSky(sky,state.stage,w/h,(r.x+r.width/2)/w,closeup?1.36:base,Math.min(r.width*.958,cr.height*.912)/w)
+ drawSky(sky,state.stage,w/h,(r.x+r.width/2)/w,near?1.36:base,Math.min(r.width*.958,cr.height*.912)/w)
  document.body.classList.toggle('night',[1,4,6].includes(state.stage))
 }
 function crop(){
@@ -206,9 +207,9 @@ const starRow=n=>'<div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=n?'lit
 function heads(){
  document.body.classList.toggle('challenge',mission>=0&&screen==='closet')
  $('nav').innerHTML=pill('missions','trophy','미션',mission>=0)+pill('book','album','코디북')+circle('sound',volumes.mute?'mute':'sound','사운드 설정')+circle('help','help','도움말')
- html('tools',screen==='closet'?circle('random','dice','랜덤 코디')+circle('studio','face','표정 · 피부 톤')+circle('stage','bg',mission>=0?'다른 장소 미션':'배경 바꾸기')+circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기'):circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기')+circle('front','reset','정면 보기'))
+ html('tools',screen==='closet'?circle('random','dice','랜덤 코디')+circle('studio','face','표정 · 피부 톤')+circle('stage','bg',mission>=0?'다른 장소 미션':'배경 바꾸기')+circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기'):screen==='beauty'?'':circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기')+circle('front','reset','정면 보기'))
  html('rotator',circle('left','left','이전 추천 코디')+circle('right','right','다음 추천 코디'))
- html('actions',pill('lookbook','album','서울 룩북')+(mission>=0&&screen==='closet'?pill('photo','camera','촬영'):'')+pill('runway','spark','화보 쇼'))
+ html('actions',pill('lookbook','album','서울 룩북')+(screen==='closet'?pill('photo','camera','촬영'):'')+pill('runway','spark','화보 쇼'))
  let chip=get('missionChip')
  if(mission>=0&&screen==='closet'){
   const m=missions[mission]
@@ -271,7 +272,27 @@ function wardrobe(){
  revealTile()
  html('palette',swatches(cat===3?hairDyes:dyes,state.colors[cat],'color',cat===3?hairNames:dyeNames,cat>3?state.pick[cat]===0:state.pick[cat]===bare))
  }
- html('bottomActions',main('save','heart','코디 저장',true)+(mission<0?main('photo','camera','촬영하기'):main('submit','star','미션 제출')))
+ html('bottomActions',main('save','heart','코디 저장',true)+main('beauty','lip','화장하러 가기'))
+}
+// Step two, at the mirror. Only the earrings can count for a mission, as the accessory they are.
+let brush=0
+const lash=i=>'<span class="lash"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="#fff" stroke="#8d736b" d="M6 18Q22 3 40 16 24 27 6 18Z"/><circle cx="23.500" cy="15.500" r="5.600" fill="#5c4038"/><path fill="none" stroke="#241918" stroke-linecap="round" stroke-width="'+[0,1.5,2.3,3.2][i]+'" d="M6 18Q22 3 40 16'+(i===2?'L46.500 8':i===3?'L43 14.500M27 22.500Q34 21 40 16':'')+'"/></svg></span>'
+const beautyTabs=[...makeup.map((m,i)=>[m.title,['lip','cheek','shadow','liner'][i]]),['귀걸이','earring']]
+const wornEarring=()=>earrings.find(i=>state.pick[5]===i||i in state.more)??0
+function mirror(){
+ header('화장 <small>화장은 점수에 들어가지 않아요</small>','lip')
+ html('tabs',beautyTabs.map(([t,k],i)=>button('brush:'+i,k,t,'tab'+(brush===i?' active':''),'','aria-pressed="'+(i===brush)+'"')).join(''))
+ const tile=(cmd,label,on,art)=>'<button aria-pressed="'+on+'" aria-label="'+beautyTabs[brush][0]+' '+label+'" data-act="'+cmd+'" class="tile shade'+(on?' active':'')+'">'+art+'<b>'+label+'</b>'+(on?'<div class="tick">'+icon('check')+'</div>':'')+'</button>'
+ html('items',brush<4?makeup[brush].names.map((n,i)=>tile('shade:'+i,n,state.makeup[brush]===i,i?brush===3?lash(i):'<i class="k'+brush+'" style="--dye:#'+makeup[brush].colors[i]+'"></i>':icon('no'))).join(''):
+  [0,...earrings].map(i=>tile('earring:'+i,i?names[5][i]:'없음',wornEarring()===i,i?'<img alt="" draggable="false" src="'+thumbnail(5,i)+'">':icon('no'))).join(''))
+ html('palette','')
+ html('bottomActions',main('closet','left','옷 다시 고르기',true)+(mission<0?main('photo','camera','촬영하러 가기'):main('submit','heart','데이트하러 가기')))
+}
+function wearEarring(i){
+ const on=wornEarring()
+ if(i===on)return
+ if(i){chooseAccessory(state,i);return}
+ if(state.pick[5]===on)chooseAccessory(state,on);else delete state.more[on]
 }
 // Long shelves scroll. Follow the chosen garment, or the first suggestion,
 // only when it changes so the player's own scrolling is left alone.
@@ -308,15 +329,17 @@ function studio(){
 function paint(){
  const keep=document.activeElement?.dataset?.act
  document.body.classList.toggle('photoMode',screen==='photo')
- document.body.classList.toggle('inStudio',screen!=='closet')
+ document.body.classList.toggle('inStudio',screen!=='closet'&&screen!=='beauty')
+ document.body.classList.toggle('beauty',screen==='beauty')
  document.body.classList.toggle('accessories',cat===5&&screen==='closet')
- heads();if(screen==='closet')wardrobe();else studio()
+ heads();if(screen==='closet')wardrobe();else if(screen==='beauty')mirror();else studio()
  backdrop();viewfinder()
  if(keep&&!dialog.open&&document.body.matches(':focus-within')===false&&document.activeElement===document.body&&keyboard)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true})
 }
 function changeScreen(to){
  const changed=screen!==to
- screen=to;setVenue();paint();get('items').scrollTop=0
+ if(to==='beauty'&&closeup)front()
+ screen=to;setVenue();document.body.classList.toggle('closer',to==='beauty'||closeup);renderer.face(to==='beauty');shelf='';paint();get('items').scrollTop=0
  if(changed)resize()
 }
 function randomize(){
@@ -324,7 +347,7 @@ function randomize(){
  edit(()=>{
   let a=r(8),b=[5,6,1,4,0][r(5)]
   if(a===b)b=(a+4)%8
-  state.more={};state.pick=names.map((x,c)=>r(x.length-(earned(c)?0:1)))
+  state.more={};state.pick=names.map((x,c)=>{const open=x.map((_,i)=>i).filter(i=>i!==reward||earned(c));return open[r(open.length)]})
   state.colors=[a,b,[b,5,a][r(3)],r(8),a,[a,b][r(2)]]
  },'roll',true)
 }
@@ -444,13 +467,13 @@ function begin(i,hint=-1){
 }
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name
-const sameLook=(a,b)=>['pick','colors','more'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]))
+const sameLook=(a,b)=>['pick','colors','more','makeup'].every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]))
 // Face, skin tone, place and framing all come from the submission. Only the clothes differ.
 function resultShots(from){
  const now=copy(state),after=capture(false,960,1200)
  if(sameLook(from,now))return {before:after,after,same:true}
  try{
-  Object.assign(state,{pick:[...from.pick],colors:[...from.colors],more:{...from.more}})
+  Object.assign(state,{pick:[...from.pick],colors:[...from.colors],more:{...from.more},makeup:[...from.makeup]})
   renderer.wear()
   return {before:capture(false,960,1200),after,same:false}
  }finally{Object.assign(state,now);renderer.wear();resize()}
@@ -489,15 +512,18 @@ function openResult(i){
 }
 function closeResult(){
  page.hide();$('main').inert=false
- $('[data-act="submit"]')?.focus({preventScroll:true})
+ $('[data-act="beauty"]')?.focus({preventScroll:true})
 }
 function showResult(r,done){
- return page.show(r,done).catch(()=>{leaveResult();toast('결과 사진을 불러오지 못했어요. 다시 제출해 주세요.')})
+ let scene=null
+ // Without the meeting the page still shows the change of clothes and the score.
+ if(!done)try{scene={...dateScene(r),her:renderer.figure({...copy(r.look),expression:0}),joy:r.pass?renderer.figure({...copy(r.look),expression:2}):null}}catch(e){console.error(e)}
+ return page.show(r,done,scene).catch(()=>{leaveResult();toast('결과 사진을 불러오지 못했어요. 다시 제출해 주세요.')})
 }
 async function submit(){
  if(mission<0||page.open)return
  const i=mission
- openResult(i)
+ openResult(i);changeScreen('closet')
  // Let the page paint, and let a pending step back finish, before the photo shoot.
  await Promise.all([leaving,new Promise(r=>setTimeout(r,60))])
  let r
@@ -550,7 +576,7 @@ dialog.addEventListener('input',e=>{
 })
 dialog.addEventListener('change',e=>{if(e.target.dataset.sound==='fx')play('wear')})
 function help(){
- popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 골라 미션 제출을 눌러 보세요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요. 도윤에게 보낼 답장을 고르거나 100점 코디를 입으면 호감도가 올라가요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+line('개인정보',text('이름이나 연락처를 묻지 않아요. 코디, 점수, 이야기 기록은 이 기기 안에만 저장되고 밖으로 보내지 않아요. 앱이나 브라우저의 데이터를 지우면 기록도 함께 지워져요.'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
+ popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 고르고, 화장을 마치면 데이트하러 가기를 눌러 보세요. 도윤의 반응으로 결과를 알 수 있어요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요. 도윤에게 보낼 답장을 고르거나 100점 코디를 입으면 호감도가 올라가요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+line('개인정보',text('이름이나 연락처를 묻지 않아요. 코디, 점수, 이야기 기록은 이 기기 안에만 저장되고 밖으로 보내지 않아요. 앱이나 브라우저의 데이터를 지우면 기록도 함께 지워져요.'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
 }
 function capture(full=false,w=full?1440:448,h=full?1800:560){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -666,7 +692,7 @@ function confirmAction(question,a,t){
 function magnify(on){
  closeup=on
  const refresh=document.body.classList.contains('closer')!==on
- document.body.classList.toggle('closer',on)
+ document.body.classList.toggle('closer',on||screen==='beauty')
  heads();if(refresh)resize()
 }
 function front(){
@@ -680,7 +706,7 @@ function equip(c){
 }
 async function act(cmd){
  const [a,index]=cmd.split(':'),i=Number(index)
- if(!['submit','skip','replay','capture','random','save','pick','color','tab','tone','mood','scene','undo','redo','zoom'].includes(a))play('tap')
+ if(!['submit','skip','replay','capture','random','save','pick','color','tab','brush','shade','earring','tone','mood','scene','undo','redo','zoom'].includes(a))play('tap')
  if(page.open&&!['submit','skip','replay','compare'].includes(a)){
   if(!page.settled)return
   const r=page.data
@@ -716,8 +742,12 @@ async function act(cmd){
  case 'undo':undo();break
  case 'redo':undo(true);break
  case 'reset':confirmAction('꾸미기 전 모습으로 돌아갈까요?','clear','처음으로');break
- case 'clear':close();front();edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
- case 'random':randomize();break
+ case 'clear':close();front();if(screen==='beauty')changeScreen('closet');edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
+ case 'random':if(screen!=='beauty')randomize();break
+ case 'beauty':changeScreen('beauty');break
+ case 'brush':brush=i;play('tab');paint();get('items').scrollTop=0;break
+ case 'shade':edit(()=>state.makeup[brush]=i,'paint');break
+ case 'earring':edit(()=>wearEarring(i),'wear');break
  case 'studio':changeScreen('studio');break
  case 'closet':changeScreen('closet');break
  case 'photo':changeScreen('photo');break
@@ -747,6 +777,7 @@ async function act(cmd){
   break
  }
  case 'left':case 'right':
+  if(screen==='beauty')break
   chooseLook(stepLook(state,a==='left'?-1:1))
   break
  case 'front':front();break
@@ -851,7 +882,7 @@ async function init(){
   if(a){e.preventDefault();act(a)}
  })
  doll.addEventListener('pointerdown',e=>{
-  if(runway>=0||!e.isPrimary)return
+  if(runway>=0||screen==='beauty'||!e.isPrimary)return
   doll.setPointerCapture(e.pointerId);drag={origin:e.clientX}
  })
  doll.addEventListener('pointermove',e=>{
@@ -860,11 +891,11 @@ async function init(){
  })
  doll.addEventListener('lostpointercapture',()=>drag=null)
  doll.addEventListener('wheel',e=>{
-  if(runway>=0)return
+  if(runway>=0||screen==='beauty')return
   e.preventDefault();let prev=closeup;closeup=renderer.zoom(e.deltaY>0?-.16:.16)>1
   if(prev!==closeup)magnify(closeup)
  },{passive:false})
- doll.addEventListener('dblclick',()=>{if(runway<0)front()})
+ doll.addEventListener('dblclick',()=>{if(runway<0&&screen!=='beauty')front()})
  const loading=get('loading')
  get('opening').textContent='오늘의 코디를 시작해 볼까요?'
  loading.classList.add('readyGame')

@@ -1,4 +1,4 @@
-import {names,fresh,poseCount,moods,stages,toneColors,dyes,slots} from './data.js'
+import {names,makeup,fresh,poseCount,moods,stages,toneColors,dyes,slots} from './data.js'
 import {freshStory,count as chapters} from './tale.js'
 import {missions,recordPoints,order,passLine} from './missions.js'
 
@@ -17,7 +17,7 @@ function readState(s,old=false){
  const colors=arr(s.colors,6,v=>id(v,dyes.length))
  const more={},taken=new Set([legacySlot(pick[5])])
  for(const [k,v] of Object.entries(row(s.more??{}))){
-  valid(/^[1-9]$/.test(k)&&!!pick[5]&&!taken.has(legacySlot(k)))
+  valid(/^[1-9]\d?$/.test(k)&&Number(k)<names[5].length&&!!pick[5]&&!taken.has(legacySlot(k)))
   taken.add(legacySlot(k))
   more[k]=id(v,dyes.length)
  }
@@ -26,7 +26,7 @@ function readState(s,old=false){
  if(pick[5]===8){delete more[4];delete more[5]}
  else if(slots[pick[5]]==='bag'||4 in more||5 in more)delete more[8]
  id(s.pose??0,poseCount)
- const state={pick,colors,tone:id(s.tone??0,toneColors.length),more,stage:id(s.stage??0,stages.length),pose:0,expression:id(s.expression??0,moods.length),avatar:2,frame:id(s.frame??0,count+1)}
+ const state={pick,colors,tone:id(s.tone??0,toneColors.length),more,makeup:arr(s.makeup??[0,0,0,0],makeup.length,(v,i)=>id(v,makeup[i].names.length)),stage:id(s.stage??0,stages.length),pose:0,expression:id(s.expression??0,moods.length),avatar:2,frame:id(s.frame??0,count+1)}
  if(id(s.avatar??(old?0:2),3)!==2)retired.add(state)
  return state
 }

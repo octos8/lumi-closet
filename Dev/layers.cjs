@@ -19,7 +19,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  await click('missions');await click('mission:0');await click('start:0')
  await click('tab:0');await click('pick:0')
  await click('tab:1');await click('pick:0');await click('color:4');await click('tab:2');await click('pick:0');await click('tab:4');await click('pick:1');await click('tab:5');await click('pick:4')
- await click('submit');await finish(page);assert.equal((await saved()).records[0],3)
+ await click('beauty');await click('submit');await finish(page);assert.equal((await saved()).records[0],3)
  await click('retry');await click('tab:5');await click('pick:0')
  assert.deepEqual((await saved()).state.more,{})
  await page.keyboard.press('Control+z')

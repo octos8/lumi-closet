@@ -19,11 +19,11 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
   btn.click()
  }},args)
  const judge=async(points,pass)=>{
-  await click('submit');await finish(page)
-  assert.equal(await page.locator('#result .stamp').innerText(),pass?'성공':'실패')
-  assert.equal(parseInt(await page.locator('#result .score strong').innerText()),points)
+  await click('beauty');await click('submit');await finish(page)
+  assert.equal(await page.locator('#result .look .stamp').innerText(),pass?'성공':'실패')
+  assert.equal(parseInt(await page.locator('#result .resultShow .score strong').innerText()),points)
   assert.equal(await page.locator('#result .rule').count(),4)
-  assert.equal(await page.locator('#result .stars .lit').count(),points===100?3:pass?2:points>=35?1:0)
+  assert.equal(await page.locator('#result .resultShow .stars .lit').count(),points===100?3:pass?2:points>=35?1:0)
   const hits=await page.locator('#result .rule.yes>b').allInnerTexts()
   assert.equal(hits.reduce((v,x)=>v+parseInt(x),0),points)
  }

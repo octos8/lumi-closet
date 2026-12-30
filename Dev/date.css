@@ -1,0 +1,71 @@
+/* At the mirror: her face fills the stage, the shades take the place of the clothes. */
+.beauty #tools,.beauty #rotator,.beauty #actions,.beauty #missionChip{display:none}
+.beauty #doll{touch-action:auto;cursor:default}
+.beauty #tabs .tab:last-child{color:#716460}
+#tabs [data-act^=brush] svg,#tabs [data-act^=brush].active svg{fill:none!important;stroke:currentColor!important}
+.beauty #tabs .tab:last-child.active{color:#fff}
+.beauty #items .shade{justify-content:center;gap:.35rem;padding:.6rem .2rem .5rem}
+.shade i{flex:none;width:min(3.5rem,46%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff8f,#fff0 42%),var(--dye);box-shadow:inset 0 -.2rem .5rem #2a151526,0 .12rem .3rem #3b242426}
+.shade .k0{border-radius:46% 46% 50% 50%/38% 38% 62% 62%}
+.shade .k1{background:radial-gradient(circle,var(--dye),color-mix(in srgb,var(--dye) 62%,#fff) 74%)}
+.shade .k2{border-radius:.9rem}
+.shade>svg{flex:none;width:2.3rem;height:2.3rem;color:#a4958e}
+.shade .lash svg{display:block;width:3.7rem;height:2.3rem}
+.shade .tick svg{width:.86rem;height:.86rem}
+.beauty #palette:empty{display:none}
+
+/* The date, played over the result page. */
+#result .date{
+ --t:max(1rem,env(safe-area-inset-top),var(--safe-area-inset-top,0px));--b:max(1rem,env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));
+ --l:max(1rem,env(safe-area-inset-left),var(--safe-area-inset-left,0px));--r:max(1rem,env(safe-area-inset-right),var(--safe-area-inset-right,0px));
+ position:fixed;inset:0;z-index:5;overflow:hidden;background:#e8dbd0
+}
+/* No score behind the scene before its turn. */
+#result:not([data-step=final]) .resultBody:has(+.date:not([hidden])) .score{visibility:hidden}
+#result .dust{z-index:6}
+#result .skip{z-index:7}
+.set{position:absolute;inset:0;transform-origin:0 0;transition:transform 1s cubic-bezier(.45,.05,.2,1)}
+.set>canvas{position:absolute;inset:0;width:100%;height:100%}
+.set.dusk>canvas{filter:brightness(.42) saturate(.75) hue-rotate(8deg)}
+.set.dusk .him>img{filter:brightness(.86)}
+.date .him>[data-mood]{position:absolute;left:39.574%;top:4.677%;width:21.277%;height:8.548%;opacity:0;transition:opacity .28s}
+.date .him>[data-mood].on{opacity:1}
+.date .him>.sent{position:absolute;left:73%;top:15%;width:30%;height:auto;border:.12rem solid #fff;border-radius:.3rem;box-shadow:0 .1rem .5rem #0006;filter:none}
+.signs{position:absolute;left:0;top:0;width:100%;height:100%}
+.signs>*{position:absolute}
+.signs.wow b{left:63.5%;top:1.6%;font-size:calc(var(--fig)*.058);line-height:1;font-weight:900;color:#d5475f;-webkit-text-stroke:.05em #fff;paint-order:stroke fill;transform:rotate(9deg);animation:signIn .4s cubic-bezier(.3,.7,.3,1.5)}
+.signs.glad svg{width:7%;height:auto;color:#de5e76;stroke:#fff;stroke-width:1.300;animation:heartUp 1.9s ease-out infinite backwards}
+.signs.glad svg:nth-child(1){left:62.5%;top:4.900%}
+.signs.glad svg:nth-child(2){left:31%;top:5.600%;width:5.500%;animation-delay:.4s}
+.signs.glad svg:nth-child(3){left:63.500%;top:1.400%;width:5%;animation-delay:.8s}
+.signs.awkward svg{left:62%;top:4.300%;width:5%;fill:#9fd0ea;stroke:#fff;stroke-width:1.400;animation:sweat 1.6s ease-in infinite}
+@keyframes signIn{from{opacity:0;transform:scale(.3) rotate(-14deg)}}
+@keyframes heartUp{from{opacity:0;transform:translateY(40%) scale(.5)}25%{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(-60%)}}
+@keyframes sweat{from{opacity:0;transform:translateY(-15%)}25%{opacity:1}75%{opacity:1}to{opacity:0;transform:translateY(55%)}}
+.date .speech{opacity:0;transform:translate(-50%,.8rem);transition:opacity .3s,transform .3s;align-items:center;cursor:pointer}
+.date .speech.on{opacity:1;transform:translateX(-50%)}
+.date .speech .score{display:none;justify-self:end;gap:1rem}
+.date .speech .score strong{font-size:2.4rem}
+.date .speech .score strong small{font-size:.95rem}
+.date .speech .score strong b{display:inline-block;color:inherit;font-size:inherit}
+#result:is([data-step=score],[data-step=pause],[data-step=final]) .date .score{display:flex}
+#result .date>.stamp{right:auto;left:50%;bottom:calc(var(--ground) + .8rem);translate:-50% 0;font-size:2.5rem;padding:.5rem 1.7rem}
+@media(max-aspect-ratio:11/10){.date .speech{align-items:start}.date .speech .score{justify-self:center;align-self:end}}
+@media(orientation:landscape) and (max-height:625px){#result .date{--fig:min(66dvh,calc(100dvh - var(--b) - 9.6rem))}.date .speech .score strong{font-size:1.8rem}#result .date>.stamp{font-size:1.9rem}}
+@media(prefers-reduced-motion:reduce){.set,.date .speech,.date .him>[data-mood]{transition:none}.signs>*{animation:none!important}}
+#result.calm .date .stamp{animation:none}
+/* Short shelves: smaller shades, then the name beside the shade. */
+.beauty #items .shade{container-type:size}
+.beauty #items .shade i{width:min(3.5rem,46cqw,100cqh - 1.8rem)}
+.beauty h1{white-space:nowrap}
+@media(orientation:portrait) and (max-height:700px){.beauty #items .shade{padding:.25rem .2rem;gap:.15rem}.shade .lash svg,.shade>svg{height:1.7rem}}
+@media(orientation:landscape) and (max-height:625px){
+ .beauty h1 small{display:none}
+ .beauty #items .shade{flex-direction:row;gap:.4rem;padding:.1rem .3rem}
+ .beauty #items .shade i{width:min(1.5rem,70cqh)}
+ .beauty #items .shade>svg{width:1.3rem;height:1.3rem}
+ .beauty #items .shade .lash svg{width:1.9rem;height:1.3rem}
+ .beauty #items .shade img{width:1.7rem;flex:none;height:88%}
+ .beauty #items .shade b{white-space:normal;word-break:keep-all;text-align:left;max-width:58%;line-height:1.15}
+ .beauty #items .shade .tick{transform:scale(.8);transform-origin:100% 0}
+}

@@ -6,13 +6,20 @@ import {scenePlace} from './sky.js'
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const art=new Map()
 let sources=null
-const portrait=k=>{
+export const portrait=k=>{
  sources??=JSON.parse(document.getElementById('partner').textContent)
  if(!art.has(k)){
   const img=new Image();img.src=sources[k];img.alt=''
   art.set(k,img)
  }
  return art.get(k)
+}
+// The same portrait with another expression, cut to the face.
+let feelings=null
+export const feeling=(k,mood)=>{
+ feelings??=JSON.parse(document.getElementById('reactions').textContent)
+ const img=new Image();img.src=feelings[k][mood];img.alt='';img.dataset.mood=mood
+ return img
 }
 export function storyPage(root,{icon,play,love,picks,choose}){
  const heart='<span class="love" role="img">'+icon('heart')+'<b></b><em aria-hidden="true"></em></span>'

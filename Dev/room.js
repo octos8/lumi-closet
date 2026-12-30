@@ -6,9 +6,9 @@ const ease=x=>x*x*(3-2*x)
 export async function fittingRoom(canvas,state){
  const studio=photoStudio(await readFashion()),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
  const g=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)')
- let portrait,key='',size=[1,1,1],time=-1,zoom=1,goal=1,dirty=true
+ let portrait,key='',size=[1,1,1],time=-1,zoom=1,goal=1,near=0,nearGoal=0,dirty=true
  function wear(){
-  const next=JSON.stringify([state.pick,state.colors,state.tone,state.more,state.expression])
+  const next=JSON.stringify([state.pick,state.colors,state.tone,state.more,state.expression,state.makeup])
   if(next!==key){portrait=studio.compose(state);key=next}
   dirty=true
  }
@@ -30,7 +30,13 @@ export async function fittingRoom(canvas,state){
   const a=shots[n-1],b=shots[n],p=ease(Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]))))
   return {scale:a[1]*(b[1]/a[1])**p,focus:(a[2]??full)*(1-p)+(b[2]??full)*p}
  }
- function photo(scale=zoom){
+ // The dressing table: the face and both ears fill the picture.
+ function mirror(height,y){
+  const {width:w,height:h}=canvas,unit=Math.min(w/178,h/214),p=ease(near)
+  const from=(h*.5-y)/height,size=height*(1260*unit/height)**p,focus=from*(1-p)+136/1260*p
+  return {height:size,y:h*.5-focus*size}
+ }
+ function photo(scale=zoom,close=true){
   const {width:w,height:h}=canvas
   g.clearRect(0,0,w,h);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
   let {height,y}=layout(scale)
@@ -38,6 +44,7 @@ export async function fittingRoom(canvas,state){
    const c=camera(time);height=layout(1).height*c.scale;y=h*.5-c.focus*height
    view.zoom=c.scale
   }
+  if(close&&near>0&&time<0)({height,y}=mirror(height,y))
   const width=height*640/1260,x=(w-width)/2,base=y+height*1240/1260
   view.floor=view.base=base/h;view.scale=height/(5.016*h)
   g.save();g.translate(w*.5,base)
@@ -61,6 +68,10 @@ export async function fittingRoom(canvas,state){
    if(Math.abs(goal-zoom)<.0008)zoom=goal
    dirty=true
   }
+  if(near!==nearGoal){
+   near=still.matches?nearGoal:nearGoal>near?Math.min(1,near+dt/.75):Math.max(0,near-dt/.5)
+   dirty=true
+  }
   if(dirty)photo()
  }
  wear()
@@ -72,7 +83,8 @@ export async function fittingRoom(canvas,state){
  }
  return {wear,render,view,figure,
   resize(w,h,d){size=[w,h,d];correctDimensions();photo()},
-  snapshot(w,h,composed){refresh(w,h);photo(composed?1:goal)},
+  snapshot(w,h,composed){refresh(w,h);photo(composed?1:goal,false)},
+  face(on){nearGoal=on?1:0;if(on)goal=1},
   reset(){goal=zoom=1;dirty=true},
   show(t){
    if(time>=0!==t>=0){goal=zoom=1;view.zoom=1}

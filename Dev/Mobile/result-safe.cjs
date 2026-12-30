@@ -12,13 +12,13 @@ const sizes=[[390,844,49,0,28,0],[320,568,20,0,0,0],[393,852,59,0,34,0],[440,956
   p.on('pageerror',e=>found.push([os,e.message]))
   await p.goto(pathToFileURL(file).href);await p.waitForSelector('#loading',{state:'detached',timeout:45000})
   const tap=a=>p.locator('[data-act="'+a+'"]:visible').last().tap()
-  await tap('pick:1');await tap('submit');await p.waitForSelector('#result[data-step="final"]',{timeout:30000})
+  await tap('pick:1');await tap('beauty');await tap('submit');await p.waitForSelector('#result[data-step="final"]',{timeout:30000})
   for(const [w,h,t,r,bt,l] of sizes){
    await p.setViewportSize({width:w,height:h})
    await p.evaluate(v=>['top','right','bottom','left'].forEach((k,i)=>document.documentElement.style.setProperty('--safe-area-inset-'+k,v[i]+'px')),[t,r,bt,l])
    const look=()=>p.evaluate(([t,r,b,l])=>{
     const root=document.querySelector('#result'),end=root.dataset.step==='final',out=[]
-    for(const e of root.querySelectorAll(end?'.foot button,.look,h2':'.look,h2,.score,.skip')){
+    for(const e of root.querySelectorAll(end?'.foot button,.look,h2':'.look,h2,.resultShow .score,.skip')){
      const q=e.getBoundingClientRect();if(!q.width)continue
      const name=(end?'final ':'reveal ')+(e.dataset.act||e.className||e.tagName)
      if(q.left<l-1||q.right>innerWidth-r+1)out.push(name+' side')
