@@ -1,9 +1,13 @@
 // Fixed-pose fashion plates, in 640 x 1260 units. Every photograph is
 // displayed at its native aspect ratio, registered to a common ground line.
-import {lipMask,makeUp} from './makeup.js'
+import {lipMask,makeUp,makeupScale} from './makeup.js'
 import {names,defaults,dyes,hairDyes,toneColors} from './data.js'
 import {looks} from './fashion.js'
-const W=640,H=1260,C=W/2,S=1.44,foot=1240
+const W=640,C=W/2,foot=1240
+// Pixels per unit and height of the picture being drawn. The whole figure uses 1.44 x 1260;
+// close-ups redraw the upper body near the detail of the photographs.
+let S=1.44,H=1260
+const blur=n=>'blur('+n*S/1.44+'px)'
 const cell=(w,h)=>{const c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);return c}
 function context(c,read=false){
  const g=c.getContext('2d',{willReadFrequently:read})
@@ -220,7 +224,7 @@ const skinTest={
  14:(r,g)=>clip((r-g-15)/9),15:(r,g,b)=>clip((r-b)/22)
 }
 function plateMask(g,a,small){
- const key=a.i+(small?'s':'')
+ const key=a.i+(small?'s':'')+'@'+S
  if(plateMasks.has(key))return plateMasks.get(key)
  const x0=Math.round(57*S),y0=Math.round(168*S),w=Math.round(526*S),h=Math.round(460*S)
  const px=g.getImageData(x0,y0,w,h).data,neck=new Float32Array(w*h),mesh=a.i===13?new Float32Array(w*h):null
@@ -236,7 +240,7 @@ function plateMask(g,a,small){
   if(mesh)mesh[n]=clip((lum(k)-58)/28)
  }
  if(mesh){
-  const t=new Float32Array(w*h),R=5
+  const t=new Float32Array(w*h),R=Math.round(3.5*S)
   for(let q=0;q<2;q++)for(const [from,to,step,len,rows,skip] of [[mesh,t,1,w,h,w],[t,mesh,w,h,w,1]])
    for(let j=0;j<rows;j++){
     let sum=0
@@ -462,7 +466,7 @@ function shoePixels(p,g,i,dye,long,tone){
  g.drawImage(p[file],u,start,sw,end-start,left,y,w,h)
  g.restore()
  if(!tone&&dye===defaults[2][i])return
- const maskKey=long?i+10:i
+ const maskKey=(long?i+10:i)+'@'+S
  if(!shoeMasks.has(maskKey)){
   const mask=stageBuffer()
   mask.translate(left,y);mask.scale(w/sw,h/(end-start));mask.translate(-u,-start)
@@ -511,7 +515,8 @@ const ankles=[
 ]
 const legCache=new Map()
 function bareLegs(p,tone){
- if(legCache.has(tone))return legCache.get(tone)
+ const legKey=tone+'@'+S
+ if(legCache.has(legKey))return legCache.get(legKey)
  const g=stageBuffer()
  g.save()
  g.filter='saturate(76%) brightness(97%)'
@@ -519,7 +524,7 @@ function bareLegs(p,tone){
  g.drawImage(p.walk,1488,54,274,574,C-94.5,661,189,574*579/761)
  g.restore()
  if(tone)paintDye(g,[196,651,248,452],toneColors[tone],0,()=>1,true)
- legCache.set(tone,g.canvas)
+ legCache.set(legKey,g.canvas)
  return g.canvas
 }
 function footwear(p,g,i,dye,long,tone,temp){
@@ -648,7 +653,7 @@ function hairPlate(p,g,a,i,dye,hat){
  if(hat===3||hat===4){
   // The crown is tucked into the hat. The rest comes out from under its edge and falls outwards.
   const {half,edge}=hatFit(hat,i),l=x-half+5,r=x+half-5,out=i<0?86:46
-  g.save();g.globalCompositeOperation='destination-out';g.filter='blur('+(i<0?5:2.6)+'px)'
+  g.save();g.globalCompositeOperation='destination-out';g.filter=blur(i<0?5:2.6)
   g.fill(new Path2D(`M0 -40H640V${edge+out}Q${r+34} ${edge+20} ${r} ${edge-8}Q${r-6} 58 ${x+36} 46H${x-36}Q${l+6} 58 ${l} ${edge-8}Q${l-34} ${edge+20} 0 ${edge+out}Z`));g.restore()
  }
  if(i>=0&&dye!==defaults[3][i])paintDye(g,[173,0,294,i in longHair?280:225],hairDyes[dye],[42,55,53,38,44,47,43,39,55,40][i],(u,v,r,g,b,l)=>{
@@ -750,7 +755,7 @@ function bodyTone(g,a,s){
  if(!s.tone)return
  const shade=toneColors[s.tone]
  paintDye(g,[170,168,300,139],shade,0,(x,y,r,v,b,l)=>
-  a.i>9?plateMasks.get(String(a.i)).neck(x,y):skinAt(a,x,y)*clip((l-62)/64)*clip((r-b-5)/17),true)
+  a.i>9?plateMasks.get(a.i+'@'+S).neck(x,y):skinAt(a,x,y)*clip((l-62)/64)*clip((r-b-5)/17),true)
  for(const left of [false,true]){
   const {x,y}=cuff(a,left)
   paintDye(g,[x-30,y-(a.i>9?5:2),60,95],shade,0,(_x,_y,r,v,b)=>
@@ -877,7 +882,7 @@ function wornShades(p,g,{x,y},dye){
 function behindHair(g,under,{x,y}){
  const l=Math.round((x-60)*S),t=Math.round((y-24)*S),w=Math.round(120*S),h=Math.round(48*S)
  const soft=cell(w,h),c=context(soft,true)
- c.filter='blur(2.4px)';c.drawImage(under.canvas,-l,-t)
+ c.filter=blur(2.4);c.drawImage(under.canvas,-l,-t)
  const back=c.getImageData(0,0,w,h).data,top=g.getImageData(l,t,w,h),px=top.data
  const lum=k=>back[k]*.255+back[k+1]*.624+back[k+2]*.121
  const skin=lum((Math.round((y+12)*S-t)*w+Math.round(x*S-l))*4)
@@ -952,7 +957,15 @@ function sealPortrait(g){
  }
  g.putImageData(pixels,x,y)
 }
-export function photoStudio(p){
+export function photoStudio(p,scale=1.44,tall=1260){
+ // Every step reads S and H, so they are set for the length of one drawing.
+ const sized=fn=>(...a)=>{
+  const was=[S,H];S=scale;H=tall;makeupScale(S)
+  try{return fn(...a)}finally{[S,H]=was;makeupScale(S)}
+ }
+ return sized(()=>{const studio=drawing(p);return {compose:sized(studio.compose)}})()
+}
+function drawing(p){
  const output=stageBuffer(),layer=stageBuffer(),footLayer=stageBuffer()
  // Preserve the same raster when garments are swapped; invalidate the
  // portrait only when hair, expression, skin or the tucked crown changes.
@@ -1031,7 +1044,7 @@ export function photoStudio(p){
   if(bag===8)paint(g=>{
    backpack(p,g,a,accessories[8])
    output.save();output.globalCompositeOperation='source-atop'
-   output.filter='blur(4px) brightness(0)';output.globalAlpha=.35
+   output.filter=blur(4)+' brightness(0)';output.globalAlpha=.35
    output.drawImage(g.canvas,1,3,W,H);output.restore()
   })
   const face=paintPortrait(h,d[3],hat,s)
@@ -1041,13 +1054,13 @@ export function photoStudio(p){
    if(n===1||n===6){
     if(n===1)behindHair(g,output,face)
     output.save();output.globalCompositeOperation='source-atop'
-    output.filter='blur(1.6px) brightness(0)';output.globalAlpha=.3
+    output.filter=blur(1.6)+' brightness(0)';output.globalAlpha=.3
     output.drawImage(g.canvas,.4,2,W,H);output.restore()
    }
    if(n===2||n===9){
     output.save()
     output.globalCompositeOperation='source-atop'
-    output.filter='blur(6px) brightness(0)'
+    output.filter=blur(6)+' brightness(0)'
     output.globalAlpha=.22
     output.drawImage(g.canvas,1,5,W,H)
     output.restore()
@@ -1060,13 +1073,14 @@ export function photoStudio(p){
     if([2,3,4,5,6,7,8,9].includes(hat)){
      output.save()
      output.globalCompositeOperation='source-atop'
-     output.filter='blur('+(hat===4?10:hat===3?6:hat===5?3:4)+'px) brightness(0)'
+     output.filter=blur(hat===4?10:hat===3?6:hat===5?3:4)+' brightness(0)'
      output.globalAlpha=hat===4?.41:hat===3?.33:hat===5?.4:.26
      output.drawImage(g.canvas,1,hat===4?10:hat===3?6:3,W,H)
      output.restore()
     }
    })
   }
+  if(H<foot)return output.canvas
   // Locate both actual outsoles in model units once per outfit. Roller wheels,
   // loafer heels and the tips of pumps all have different contact points.
   {

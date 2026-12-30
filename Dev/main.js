@@ -201,7 +201,7 @@ function resize(){
  document.body.classList.toggle('fullSkirt',state.pick[1]===6)
  if(screen==='photo')crop()
  let r=doll.getBoundingClientRect()
- if(renderer)renderer.resize(r.width,r.height,Math.min(2.3,Math.max(1.75,devicePixelRatio),1710/r.height))
+ if(renderer)renderer.resize(r.width,r.height,Math.min(3,Math.max(1.75,devicePixelRatio),1800/r.height))
  backdrop();fx.resize();viewfinder()
 }
 const starRow=n=>'<div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=n?'lit':'')+'">'+icon('star',true)+'</span>').join('')+'</div>'
@@ -362,7 +362,7 @@ function missionMenu(){
   if(shut)return '<button class="mission venue locked" disabled><em style="background-image:url('+background(m.stage)+')"></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>앞 데이트를 성공하면 열려요</span></div>'+icon('lock')+'</button>'
   return '<button class="mission venue '+(here?'active':'')+'" data-act="mission:'+i+'"><em style="background-image:url('+background(m.stage)+')"><img src="'+charms[i]+'" alt=""></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>'+(best[i]>=passLine?'합격 · '+best[i]+'점':here?'진행 중':best[i]?'최고 '+best[i]+'점':'도전하기')+'</span>'+starRow(records[i])+'</div>'+icon('right')+'</button>'
  }).join('')
- popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','이야기','openTour openTale','이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div>'+(tale.seen[1]?loveBar():'')+'<div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
+ popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','채팅','openTour openTale','도윤과의 채팅과 이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div>'+(tale.seen[1]?loveBar():'')+'<div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
  dialog.classList.add('trips')
 }
 function travelBook(){
@@ -412,14 +412,15 @@ function loveBar(){
  const n=love()
  return '<div class="loveBar">'+icon('heart')+'<span><strong>도윤의 호감도 '+n+'</strong><small>'+closeness(n)+'</small></span><em><i style="width:'+n+'%"></i></em></div>'
 }
-// Chapters that are due after a success, in order. The ending waits for all eight places.
+// Chapters that follow a success, in order. The messages of the place just passed come every time, also when they
+// were read before. The ending waits for all eight places.
 function due(i){
  const list=[]
- if(best[i]<passLine||tale.seen[chapterOf(i)])return list
+ if(best[i]<passLine)return list
  for(let j=order.indexOf(i);j<order.length&&best[order[j]]>=passLine;j++){
   const k=order[j]
   if(j===order.length-1&&!best.every(p=>p>=passLine))break
-  if(!tale.seen[j+1])list.push(k)
+  if(k===i||!tale.seen[j+1])list.push(k)
  }
  return list
 }
@@ -428,7 +429,7 @@ function tell(i,then,again=false){
  const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
  $('main').inert=true
  get('toast').classList.remove('show')
- story.start(i,{lumi,photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again},()=>{
+ story.start(i,{lumi,photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
   $('main').inert=false
   if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
   then()
@@ -747,7 +748,7 @@ async function act(cmd){
  case 'redo':undo(true);break
  case 'reset':popDialog('무엇을 할까요?','<p class="center">점수와 합격 기록, 코디북은 그대로 남아요.</p><div class="row foot">'+main('home','home','첫 페이지로',true)+main('clear','reset','옷만 벗기')+'</div>');break
  // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
- case 'home':save();if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
+ case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
  case 'clear':close();front();if(screen==='beauty')changeScreen('closet');edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':if(screen!=='beauty')randomize();break
  case 'beauty':changeScreen('beauty');break
@@ -906,7 +907,10 @@ async function init(){
  get('opening').textContent='오늘의 코디를 시작해 볼까요?'
  loading.classList.add('readyGame')
  loading.style.opacity=0;setTimeout(()=>loading.remove(),400)
- if(!tale.seen[0]&&!page.open)tell(-1,()=>{})
+ // Coming back from the first page starts with the first messages again.
+ let hello=false
+ try{hello=!!sessionStorage.getItem('lumi.closet.hello');sessionStorage.removeItem('lumi.closet.hello')}catch{}
+ if((hello||!tale.seen[0])&&!page.open)tell(-1,()=>{})
 }
 init().catch(err=>{
  console.error(err)

@@ -64,7 +64,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  assert.equal((await saved()).records[6],3)
  await act('retry','tab:0','pick:1','tab:1','pick:2','color:1')
  await judge(75,true);await snap('pass75')
- await click('next:1')
+ await click('tale:6');await page.click('#story .leave')
  assert.equal((await saved()).mission,1)
  await click('start:1')
  await click('missions');await snap('placesMobile')

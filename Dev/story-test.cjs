@@ -115,6 +115,9 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
  assert.deepEqual(await p.saved(),before)
+ // The first page button brings the first messages back and keeps the records.
+ await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
+ await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
  // The figure in the closet is still the current outfit after the replay, and the story survives a reload.
  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.equal(await p.isVisible('#story'),false)
  assert.deepEqual((await p.saved()).story,before.story);assert.deepEqual(p.errors,[]);await p.close();console.log('OK all eight chapters')

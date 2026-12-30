@@ -177,10 +177,10 @@ export function storyPage(root,{icon,play,love,picks,choose}){
  const api={
   get open(){return !root.hidden},
   // i < 0 is the opening. look is a finished drawing of the outfit from that date.
-  async start(i,{photo='',lumi=null,perfect=false,again=false}={},then){
+  async start(i,{photo='',lumi=null,perfect=false,again=false,seen=false,all=false}={},then){
    const c=i<0?intro:chapters[i],to=i<0?undefined:following(i)
    const friend=c.with||'d'
-   info={photo,lumi,friend,i,end:again?'목록으로':c.end||(to===undefined?'합격 앨범 보기':'코디하러 가기')}
+   info={photo,lumi,friend,i,end:again?'목록으로':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
    const talk=[...c.chat]
    if(perfect)talk.splice(c.praise,0,c.perfect)
    steps=talk.filter(l=>l[0]!=='photo'||photo).map(line=>({kind:'chat',line}))
@@ -190,7 +190,7 @@ export function storyPage(root,{icon,play,love,picks,choose}){
     if(c.then)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
    }
    done=then;at=-1;asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
-   if(perfect&&!again)note('코디 100점! 도윤의 호감도 +'+outfitLove)
+   if(perfect&&!again&&!seen)note('코디 100점! 도윤의 호감도 +'+outfitLove)
    face(friend)
    $('.caller strong').textContent=people[friend];$('.caller small').textContent=c.sub
    root.setAttribute('aria-label',c.title)

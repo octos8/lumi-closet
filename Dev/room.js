@@ -4,13 +4,27 @@ import {photoStudio,readFashion} from './editorial.js'
 const shots=[[0,.94],[2.0,1],[2.9,2.5,.885],[4.1,2.35,.835],[5.1,1.62,.33],[6.15,1.72,.265],[7.0,3,.115],[7.75,3.1,.112],[8.65,1],[9.6,1.03]]
 const ease=x=>x*x*(3-2*x)
 export async function fittingRoom(canvas,state){
- const studio=photoStudio(await readFashion()),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
+ const photos=await readFashion(),studio=photoStudio(photos),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
  const g=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)')
- let portrait,key='',size=[1,1,1],time=-1,zoom=1,goal=1,near=0,nearGoal=0,dirty=true
+ let portrait,key='',worn,baseKey='',fine,fineKey='',sharp,size=[1,1,1],time=-1,zoom=1,goal=1,near=0,nearGoal=0,dirty=true
  function wear(){
   const next=JSON.stringify([state.pick,state.colors,state.tone,state.more,state.expression,state.makeup])
-  if(next!==key){portrait=studio.compose(state);key=next}
+  if(next!==key){const [pick,colors,tone,more,expression,makeup]=JSON.parse(next);worn={pick,colors,tone,more,expression,makeup};key=next}
+  // At the dressing table the body is out of the picture and can wait.
+  if(near<1)whole()
   dirty=true
+ }
+ // The whole figure, drawn when it is about to be seen.
+ function whole(){
+  if(baseKey!==key){portrait=studio.compose(worn);baseKey=key}
+  return portrait
+ }
+ // Close up, the upper body is drawn again at the detail of the photographs: 3 pixels a unit, down to the hips.
+ const CUT=550,TALL=560
+ function detail(){
+  fine??=photoStudio(photos,3,TALL)
+  if(fineKey!==key){sharp=fine.compose(worn);fineKey=key}
+  return sharp
  }
  function refresh(w,h){
   if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;dirty=true}
@@ -47,8 +61,10 @@ export async function fittingRoom(canvas,state){
   if(close&&near>0&&time<0)({height,y}=mirror(height,y))
   const width=height*640/1260,x=(w-width)/2,base=y+height*1240/1260
   view.floor=view.base=base/h;view.scale=height/(5.016*h)
+  const k=height/1260,crisp=time<0&&height>h*1.3,feet=!crisp||y+CUT*k<h
+  if(feet)whole()
   g.save();g.translate(w*.5,base)
-  const spots=portrait.contacts.flatMap(([cx,cy,r])=>[[cx,cy-.002,r*1.63,.014,.22],[cx,cy-.0015,r,.0068,.51]])
+  const spots=!feet?[]:portrait.contacts.flatMap(([cx,cy,r])=>[[cx,cy-.002,r*1.63,.014,.22],[cx,cy-.0015,r,.0068,.51]])
   for(const [dx,dy,a,b,opacity] of [[0,-.002,.185,.03,.186],...spots]){
    g.save();g.translate(dx*height,dy*height);g.scale(a*height,b*height)
    const f=g.createRadialGradient(0,0,0,0,0,1)
@@ -56,7 +72,13 @@ export async function fittingRoom(canvas,state){
    g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()
   }
   g.restore()
-  g.drawImage(portrait,x,y,width,height)
+  if(crisp){
+   if(feet){
+    const cut=CUT*portrait.height/1260
+    g.drawImage(portrait,0,cut,portrait.width,portrait.height-cut,x,y+CUT*k,width,height-CUT*k)
+   }
+   g.drawImage(detail(),x,y,width,TALL*k)
+  }else g.drawImage(portrait,x,y,width,height)
   // The stage lights come up on a silhouette.
   const dark=time<0||still.matches?0:.86*(1-ease(Math.min(1,time/1.25)))
   if(dark>0){g.save();g.globalCompositeOperation='source-atop';g.fillStyle='rgba(24,11,17,'+dark+')';g.fillRect(0,0,w,h);g.restore()}
@@ -79,7 +101,7 @@ export async function fittingRoom(canvas,state){
  function figure(look){
   const from=studio.compose(look),c=document.createElement('canvas')
   c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0)
-  key='';wear();return c
+  baseKey='';wear();return c
  }
  return {wear,render,view,figure,
   resize(w,h,d){size=[w,h,d];correctDimensions();photo()},

@@ -97,7 +97,8 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   // Reload in the middle of the reveal replays it and does not spoil it.
   await act('beauty');await act('submit');await until('morph');await reload();assert.ok(['judge','morph'].includes(await step()))
   await page.keyboard.press('Escape');assert.equal(await step(),'final')
-  await act('next:1');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
+  // The messages come after every success, also when they were read before.
+  await act('tale:6');assert.equal(await page.getAttribute('#story','data-part'),'talk');await page.click('#story .leave');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
   const s1=await page.evaluate(()=>JSON.parse(localStorage.getItem('lumi.closet.start')))
   assert.equal(s1.mission,1);assert.deepEqual(s1.look.pick,dressed.pick)
   ok('mid-reveal reload, next mission stores its own starting outfit')
