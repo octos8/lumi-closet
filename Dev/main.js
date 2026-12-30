@@ -198,6 +198,7 @@ function sign(g,w,h){
  g.drawImage(logo,w*.412,h*.909,w*.176,w*.079);g.restore()
 }
 function resize(){
+ document.body.classList.toggle('fullSkirt',state.pick[1]===6)
  if(screen==='photo')crop()
  let r=doll.getBoundingClientRect()
  if(renderer)renderer.resize(r.width,r.height,Math.min(2.3,Math.max(1.75,devicePixelRatio),1710/r.height))
@@ -206,7 +207,7 @@ function resize(){
 const starRow=n=>'<div class="stars">'+[1,2,3].map(i=>'<span class="'+(i<=n?'lit':'')+'">'+icon('star',true)+'</span>').join('')+'</div>'
 function heads(){
  document.body.classList.toggle('challenge',mission>=0&&screen==='closet')
- $('nav').innerHTML=pill('missions','trophy','미션',mission>=0)+pill('book','album','코디북')+circle('sound',volumes.mute?'mute':'sound','사운드 설정')+circle('help','help','도움말')
+ $('nav').innerHTML=circle('home','home','첫 페이지')+pill('missions','trophy','미션',mission>=0)+pill('book','album','코디북')+circle('sound',volumes.mute?'mute':'sound','사운드 설정')+circle('help','help','도움말')
  html('tools',screen==='closet'?circle('random','dice','랜덤 코디')+circle('studio','face','표정 · 피부 톤')+circle('stage','bg',mission>=0?'다른 장소 미션':'배경 바꾸기')+circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기'):screen==='beauty'?'':circle('zoom',closeup?'minus':'zoom',closeup?'전체 보기':'확대하기')+circle('front','reset','정면 보기'))
  html('rotator',circle('left','left','이전 추천 코디')+circle('right','right','다음 추천 코디'))
  html('actions',pill('lookbook','album','서울 룩북')+(screen==='closet'?pill('photo','camera','촬영'):'')+pill('runway','spark','화보 쇼'))
@@ -329,10 +330,12 @@ function studio(){
 }
 function paint(){
  const keep=document.activeElement?.dataset?.act
+ document.body.classList.toggle('wardrobe',screen==='closet')
  document.body.classList.toggle('photoMode',screen==='photo')
  document.body.classList.toggle('inStudio',screen!=='closet'&&screen!=='beauty')
  document.body.classList.toggle('beauty',screen==='beauty')
  document.body.classList.toggle('accessories',cat===5&&screen==='closet')
+ if(renderer&&document.body.classList.contains('fullSkirt')!==(state.pick[1]===6))resize()
  heads();if(screen==='closet')wardrobe();else if(screen==='beauty')mirror();else studio()
  backdrop();viewfinder()
  if(keep&&!dialog.open&&document.body.matches(':focus-within')===false&&document.activeElement===document.body&&keyboard)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true})
@@ -742,7 +745,9 @@ async function act(cmd){
  case 'color':edit(()=>state.colors[cat===6?focused:cat]=i,'paint');break
  case 'undo':undo();break
  case 'redo':undo(true);break
- case 'reset':confirmAction('꾸미기 전 모습으로 돌아갈까요?','clear','처음으로');break
+ case 'reset':popDialog('무엇을 할까요?','<p class="center">점수와 합격 기록, 코디북은 그대로 남아요.</p><div class="row foot">'+main('home','home','첫 페이지로',true)+main('clear','reset','옷만 벗기')+'</div>');break
+ // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
+ case 'home':save();if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
  case 'clear':close();front();if(screen==='beauty')changeScreen('closet');edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':if(screen!=='beauty')randomize();break
  case 'beauty':changeScreen('beauty');break

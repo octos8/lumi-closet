@@ -39,6 +39,7 @@ const paths={
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
  trophy:'<path d="M6 3h12q0 12-6 12T6 3M6 6H2q0 6 6 6m10-6h4q0 6-6 6m-4 3v5m-5 1h10"/>',
  music:'<path d="M9 17V6l11-3v13M9 9l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+ home:'<path d="M3.5 11.5 12 4l8.500 7.500M6 9.800V20h12V9.800M10 20v-6h4v6"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9c0-5 8-4 6 0l-3 3v1m0 3v.3"/>',
  color:'<path d="M12 3c-12 0-13 18 0 18 6 0 0-6 5-6 8 0 5-12-5-12Z"/><path stroke-width="2.8" d="M7.5 12h.1M11 8h.1m4 1h.1"/>',
 }

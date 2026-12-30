@@ -67,7 +67,18 @@ async function mock(b,platform){
     if(q.top<t-.5||q.left<l-.5||q.bottom>innerHeight-b+.5||q.right>innerWidth-r+.5)wrong.push(btn.dataset.act+' clipped')
    }
    const doll=box(document.getElementById('doll')),rack=box(document.getElementById('closet'))
-   if(doll.width>0&&innerHeight>innerWidth&&doll.bottom>rack.top+2)wrong.push('stage cropped')
+   if(doll.width>0&&innerHeight>innerWidth){
+    if(rack.left<innerWidth*.3){if(doll.bottom>rack.top+2)wrong.push('stage cropped')}
+    else{
+     // The wardrobe stands beside her: measure the drawn figure itself.
+     const src=document.getElementById('doll'),c=document.createElement('canvas'),k=src.width/doll.width
+     c.width=src.width;c.height=src.height
+     const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0)
+     const d=g.getImageData(0,0,c.width,c.height).data;let lo=1e9,hi=-1,low=-1
+     for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>150){if(x<lo)lo=x;if(x>hi)hi=x;low=y}
+     if(hi<0||doll.left+lo/k<l-1||doll.left+hi/k>rack.left+1||doll.top+low/k>box(document.getElementById('tools')).top+1)wrong.push('stage cropped')
+    }
+   }
    return wrong
   },[t,r,b,l])
   if(issues.length||w===844)await p.screenshot({path:'../QA/safe-'+mode+w+'.png',scale:'css'})

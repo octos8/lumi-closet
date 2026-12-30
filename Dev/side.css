@@ -1,0 +1,51 @@
+
+/* Upright phones and tablets: a tall Lumi on the left, the wardrobe on the right.
+   Only while dressing; make-up, studio and photo mode keep their own places. */
+@media(max-aspect-ratio:4/5),(max-width:690px) and (orientation:portrait){
+ .wardrobe.wardrobe:not(.showtime){
+  --b:var(--tap,2.9rem);--half:50vw;--head:calc(max(5.3dvh,var(--b)) + 1.7dvh);
+  --dt:calc(var(--head) + 2.3rem);--mid:calc(var(--half)/2 - 1.1vw);--most:153vw;
+  --dh:min(var(--most),calc(100dvh - var(--gap-top,0px) - var(--gap-bottom,0px) - var(--dt) - 2*var(--b) + 12px))
+ }
+ /* The full skirt is wider than she is: step back until its hem fits. */
+ .wardrobe.wardrobe.fullSkirt:not(.showtime){--mid:calc(var(--half)/2);--most:121vw}
+ .wardrobe.wardrobe:not(.showtime) #stage{width:var(--half);height:100%}
+ .wardrobe.wardrobe:not(.showtime) #doll{top:auto;bottom:calc(2*var(--b) - 12px);height:var(--dh);width:max(var(--half),calc(.47*var(--dh)));left:calc(var(--mid) - max(var(--half),calc(.47*var(--dh)))/2)}
+ .wardrobe.wardrobe:not(.showtime) #closet{left:auto;right:1.5vw;width:calc(98.5vw - var(--half));top:var(--head);bottom:.71%;padding:.6rem .55rem .7rem;gap:.5rem}
+ .wardrobe.wardrobe:not(.showtime) #closet>.titlebar{position:static;gap:0}
+ .wardrobe.wardrobe:not(.showtime) #history{width:100%;justify-content:space-between}
+ .wardrobe.wardrobe:not(.showtime) #history button{flex:1;height:2.5rem;box-shadow:none;background:#f1eeea}
+ .wardrobe.wardrobe:not(.showtime) #tabs{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;margin:0}
+ .wardrobe.wardrobe:not(.showtime) #tabs .tab{grid-column:span 3;min-width:0;font-size:.8rem;padding:.2rem 0}
+ .wardrobe.wardrobe:not(.showtime) #tabs .tab:nth-child(n+5){grid-column:span 4}
+ .wardrobe.wardrobe:not(.showtime) #items{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(6.9rem,auto);gap:.34rem;align-content:start;overflow:hidden auto;min-height:0;flex:1 1 0}
+ .wardrobe.wardrobe:not(.showtime) #items .tile{height:6.9rem}
+ .wardrobe.wardrobe:not(.showtime) #items .bundle{grid-column:1/-1;margin:0;padding:.4rem;align-self:start}
+ .wardrobe.wardrobe:not(.showtime) #palette{flex:none}
+ .wardrobe.wardrobe:not(.showtime) #palette .swatches{display:grid;grid-template-columns:repeat(4,1fr);justify-items:center;gap:.5rem 0;width:100%}
+ .wardrobe.wardrobe:not(.showtime) #bottomActions{flex-direction:column;gap:.4rem}
+ .wardrobe.wardrobe:not(.showtime) #bottomActions button{width:100%;flex:none}
+ .wardrobe.wardrobe:not(.showtime) #missionChip{top:var(--head);left:2vw;right:auto;width:calc(var(--half) - 4vw)}
+ .wardrobe.wardrobe:not(.showtime) #missionChip button{width:100%}
+ .wardrobe.wardrobe:not(.showtime) :is(#tools,#actions){flex-direction:row;left:2vw;right:auto;top:auto;width:calc(var(--half) - 4vw);transform:none;gap:4px;justify-content:center;align-items:stretch}
+ .wardrobe.wardrobe:not(.showtime) #tools{bottom:calc(.71% + var(--b) + 6px)}
+ .wardrobe.wardrobe:not(.showtime) #actions{bottom:.71%}
+ .wardrobe.wardrobe:not(.showtime) #tools .bubble,.wardrobe.wardrobe:not(.showtime) #actions .pill{flex:1;width:auto;min-width:0;max-width:6rem;height:var(--b);min-height:0;border-radius:.8rem;gap:0}
+ .wardrobe.wardrobe:not(.showtime) #actions .pill svg{width:1.2rem;height:1.2rem}
+ .wardrobe.wardrobe:not(.showtime) #rotator{width:calc(var(--half) - 4vw);left:2vw;transform:none;bottom:calc(3*var(--b) + 6dvh)}
+}
+/* Short phones: thinner rows, so two rows of clothes stay in sight. */
+@media(max-height:620px) and (orientation:portrait){
+ .wardrobe.wardrobe:not(.showtime) #closet{gap:.3rem;padding:.45rem .45rem .5rem}
+ .wardrobe.wardrobe:not(.showtime) #history button{height:36px;min-height:36px}
+ .wardrobe.wardrobe:not(.showtime) #tabs .tab{min-height:34px}
+ .wardrobe.wardrobe:not(.showtime) #palette{padding:2px 0} .wardrobe.wardrobe:not(.showtime) #palette .swatches{gap:.25rem 0;padding:0} .wardrobe.wardrobe:not(.showtime) #palette .swatch{width:28px;height:28px}
+ .wardrobe.wardrobe:not(.showtime) #bottomActions{gap:4px;margin:0} .wardrobe.wardrobe:not(.showtime) #bottomActions button{min-height:40px;padding:.2rem}
+ .wardrobe.wardrobe:not(.showtime) #items, .wardrobe.wardrobe:not(.showtime) #items .tile{grid-auto-rows:5.9rem} .wardrobe.wardrobe:not(.showtime) #items .tile{height:5.9rem}
+}
+/* The narrowest phones: the top buttons keep their pictures only, so all five fit. */
+@media(max-width:359px) and (orientation:portrait){
+ header nav .pill{font-size:0;gap:0;padding:0;width:max(2.58rem,var(--tap,0px))}
+}
+@media(max-width:411px) and (orientation:portrait){header nav{gap:4px}header nav .pill{padding-inline:.42rem}}
+@media(max-width:359px) and (orientation:portrait){header nav .pill{padding-inline:0}}
