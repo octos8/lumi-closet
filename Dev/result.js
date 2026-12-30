@@ -18,8 +18,8 @@ export function resultPage(root,{icon,play,report,settled}){
   '<div class="score"><strong><b>0</b><small> / 100점</small></strong><div class="stars">'+('<span>'+icon('star',true)+'</span>').repeat(3)+'</div></div>'+
   '</div><div class="resultReport" hidden></div></div>'+
   '<div class="date meet" hidden><div class="set"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div></div>'+
-  '<div class="place"><small></small><strong></strong></div><b class="stamp" hidden></b>'+
-  '<div class="speech"><b>도윤</b><p aria-live="polite"></p><div class="score"><strong><b>0</b><small> / 100점</small></strong><div class="stars">'+('<span>'+icon('star',true)+'</span>').repeat(3)+'</div></div></div></div>'+
+  '<div class="place"><small></small><strong></strong></div>'+
+  '<div class="speech"><b class="stamp" hidden></b><b>도윤</b><p aria-live="polite"></p><div class="score"><strong><b>0</b><small> / 100점</small></strong><div class="stars">'+('<span>'+icon('star',true)+'</span>').repeat(3)+'</div></div></div></div>'+
   '<button type="button" class="skip" data-act="skip" hidden>건너뛰기</button><canvas class="dust" aria-hidden="true"></canvas>'
  const $=s=>root.querySelector(s)
  const look=$('.look'),before=$('.before'),after=$('.after'),beam=$('.beam'),flash=$('.flash')
@@ -61,8 +61,9 @@ export function resultPage(root,{icon,play,report,settled}){
  // Watching: his face fills the free space above the words. Otherwise the whole couple.
  function camera(){
   if(!watching){set.style.transform='';return}
-  const h=him.offsetHeight,x=him.offsetLeft,y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight
-  const top=speech.offsetTop,z=Math.max(1,Math.min(top*.44,W*.5)/(h*.0855)),fit=(v,size)=>Math.min(0,Math.max(size-z*size,v))
+  // A picture beside his head comes into view with him.
+  const h=him.offsetHeight,w=him.offsetWidth,sent=him.querySelector('.sent'),x=him.offsetLeft+(sent?w*.17:0),y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight
+  const top=speech.offsetTop,z=Math.max(1,Math.min(Math.min(top*.44,W*.5)/(h*.0855),sent?W/(w*.66):99)),fit=(v,size)=>Math.min(0,Math.max(size-z*size,v))
   set.style.transform='translate('+fit(W/2-z*x,W)+'px,'+fit(top*.58-z*y,H)+'px) scale('+z+')'
  }
  function fade(el,length=520){if(!still.matches)el.animate([{opacity:0},{opacity:1}],{duration:length,easing:'ease-out'})}
@@ -155,7 +156,7 @@ export function resultPage(root,{icon,play,report,settled}){
   }},
   away:{enter(){
    him.hidden=false;her.hidden=true;go(scene.apart.place,scene.apart.when,scene.apart.dark);fade(set);play('turn')
-   if(scene.apart.photo){const im=new Image();im.src=data.after;im.alt='';im.className='sent';him.append(im)}
+   if(scene.apart.photo){const box=document.createElement('div'),im=new Image();box.className='sent';im.src=data.after;im.alt='';box.append(im);him.append(box)}
   }},
   notice:{enter(){watching=true;camera()}},
   wow:{enter(){mood('wow');play('pop')}},

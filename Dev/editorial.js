@@ -100,7 +100,9 @@ export async function readFashion(){
  const raw=JSON.parse(el.textContent);el.remove()
  const p={}
  await Promise.all(Object.entries(raw).map(async([name,src])=>{
-  const im=new Image();im.src=src;await im.decode();p[name]=im
+  const im=new Image();im.src=src;p[name]=im
+  // The enlarged heads are opened only when they are drawn.
+  await (name.startsWith('head')?new Promise((ok,no)=>{im.onload=ok;im.onerror=no}):im.decode())
  }))
  return p
 }
@@ -624,19 +626,19 @@ const longHair={
 }
 // The fixed landmarks belong to the model, not the selected top. Crop
 // at the jaw and let the garment supply the neckline below it.
+// Close-ups take the head from its enlarged picture.
+const large=(p,i)=>S>1.44?p['head'+(i<0?'mess':i)]:null
 const identity=Object.freeze({headX:320,eyes:123,pd:22.95,chin:197})
 function originalHead(p,g,a){
  const scale=(a.chin-a.eyes)/(284-177)
  g.save()
  g.translate(a.headX,a.eyes);g.scale(scale,scale);g.translate(-447,-177)
- g.clip(new Path2D('M300 0H591V223H513 Q507 256 475 276 Q448 294 420 275 Q387 253 381 219 H300Z'))
- g.drawImage(p.look0,302,0,284,300,302,0,284,300)
+ g.beginPath();g.rect(300,0,292,292);g.clip()
+ g.drawImage(large(p,0)??p.look0,...large(p,0)?[]:[300,0,292,300],300,0,292,300)
+ // The neck of this photograph goes, softly, along the measured line of the jaw. Beside it the loose strands keep their tips.
+ g.globalCompositeOperation='destination-out';g.filter=blur(.72)
+ g.fill(new Path2D('M394 247.500L396 249.700L400 254.900L405 260.400L410 265.300L415 269.400L420 273.200L430 278.700L440 281.700L449 282.600L460 281.200L470 277.600L475 274.200L480 269.800L485 265.200L490 259.800L495 254.300L499 249.700L503 262V310H391V262Z'))
  g.restore()
- // Feather the loose strands beyond the ears without cutting the jaw.
- g.save();g.globalCompositeOperation='destination-out'
- const fade=g.createLinearGradient(0,140,0,154)
- fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000')
- g.fillStyle=fade;g.fillRect(196,140,74,24);g.fillRect(370,140,74,24);g.restore()
 }
 function hairPlate(p,g,a,i,dye,hat){
  const {headX:x,eyes:y,chin}=a
@@ -647,7 +649,7 @@ function hairPlate(p,g,a,i,dye,hat){
   const [sx,sy,w,h,ux,uy,b,sp]=longHair[i]
   const k=(chin-y)/(b-uy)
   pd=sp*k
-  g.drawImage(i<0?p.mess:[2,3,7].includes(i)?p.tails:p.strands,sx,sy,w,h,x-(ux-sx)*k,y-(uy-sy)*k,w*k,h*k)
+  g.drawImage(large(p,i)??(i<0?p.mess:[2,3,7].includes(i)?p.tails:p.strands),...large(p,i)?[]:[sx,sy,w,h],x-(ux-sx)*k,y-(uy-sy)*k,w*k,h*k)
  }
  g.restore()
  if(hat===3||hat===4){
@@ -679,14 +681,14 @@ const faceMask=(()=>{
 })()
 // For the pictures made from this very portrait, her own nose stays.
 const noseMask=faceMask.map((m,i)=>{const n=clip((Math.hypot((i%252+.5-126)/27,(Math.floor(i/252)-124)/46)-.72)/.42);return m*n*n*(3-2*n)})
-function blendFace(g,a,x,y,k,l,mask){
- const img=a.getImageData(0,0,252,244),d=img.data
- const below=cell(252,244),q=context(below,true)
- q.drawImage(g.canvas,(x-126*k)*S,(y-59*l)*S,252*k*S,244*l*S,0,0,252,244)
- const b=q.getImageData(0,0,252,244).data
+function blendFace(g,a,x,y,k,l,mask,R){
+ // Measured at the size of the sheet; R times as many pixels are corrected in close-ups.
+ const w=252*R,h=244*R,img=a.getImageData(0,0,w,h),d=img.data
+ const read=(from,...box)=>{const q=context(cell(252,244),true);q.drawImage(from,...box,0,0,252,244);return q.getImageData(0,0,252,244).data}
+ const b=read(g.canvas,(x-126*k)*S,(y-59*l)*S,252*k*S,244*l*S),e=R>1?read(a.canvas,0,0,w,h):d.slice()
  const mean=(e,u,v)=>{const m=[0,0,0];for(let j=v-6;j<v+6;j++)for(let i=u-6;i<u+6;i++)for(let c=0;c<3;c++)m[c]+=e[(j*252+i)*4+c]/144;return m}
  const gains=faceSpots.map(([u,v])=>{
-  const from=mean(d,u,v),to=mean(b,u,v)
+  const from=mean(e,u,v),to=mean(b,u,v)
   // A strand of hair or the edge of the face is no measure of skin.
   return to[1]<from[1]*.72||to[1]>from[1]*1.3?null:to.map((c,j)=>c/from[j])
  })
@@ -698,12 +700,17 @@ function blendFace(g,a,x,y,k,l,mask){
   const above=!v||!u||u===251?1:Math.max(hair[i-252],hair[i-253],hair[i-251])
   hair[i]=Math.min(dark,above)
  }
+ // The correction of every point of the sheet, read in between where there are more pixels.
+ const plan=new Float32Array(252*244*4)
  for(let v=0;v<244;v++)for(let u=0;u<252;u++){
   let n=0,r=0,s=0,t=0
   gains.forEach((q,i)=>{if(!q)return;const w=1/(900+(u-faceSpots[i][0])**2+(v-faceSpots[i][1])**2);n+=w;r+=q[0]*w;s+=q[1]*w;t+=q[2]*w})
-  const i=(v*252+u)*4
-  if(n){d[i]*=r/n;d[i+1]*=s/n;d[i+2]*=t/n}
-  d[i+3]*=mask[v*252+u]*(1-hair[v*252+u])
+  const i=v*252+u
+  plan.set(n?[r/n,s/n,t/n,mask[i]*(1-hair[i])]:[1,1,1,mask[i]*(1-hair[i])],i*4)
+ }
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const u=clip(((i+.5)/R-.5)/251)*251,v=clip(((j+.5)/R-.5)/243)*243,p=Math.min(250,u|0),q=Math.min(242,v|0),m=u-p,n=v-q,o=(q*252+p)*4,t=(j*w+i)*4
+  for(let c=0;c<4;c++)d[t+c]*=(plan[o+c]*(1-m)+plan[o+4+c]*m)*(1-n)+(plan[o+1008+c]*(1-m)+plan[o+1012+c]*m)*n
  }
  a.putImageData(img,0,0)
 }
@@ -715,9 +722,10 @@ function expression(p,g,{x,y},mood,hair){
  // The last two belong to the date: a shy smile and a hurt look, both with lowered eyes.
  const [dx,dy,sheet=p.moods]=[[0],[331,283],[959,285],[332,906],[126,59,p.feelings],[378,59,p.feelings]][mood]
  // The older sheet shows a slightly longer nose and a lower mouth than hers.
- const k=pd/63,l=identity.pd/63*(mood>3?1:.92),c=cell(252,244),a=context(c,true)
- a.drawImage(sheet,dx-126,dy-59,252,244,0,0,252,244)
- blendFace(g,a,x,y,k,l,mood>3?noseMask:faceMask)
+ const k=pd/63,l=identity.pd/63*(mood>3?1:.92),fine=S>1.44&&p['headmood'+mood],R=fine?2:1,c=cell(252*R,244*R),a=context(c,true)
+ if(fine)a.drawImage(fine,0,0,252*R,244*R)
+ else a.drawImage(sheet,dx-126,dy-59,252,244,0,0,252,244)
+ blendFace(g,a,x,y,k,l,mood>3?noseMask:faceMask,R)
  g.drawImage(c,x-126*k,y-59*l,252*k,244*l)
 }
 // Four earrings drawn at the lobes: pearls, hoops, hearts and fine chains.
@@ -764,12 +772,24 @@ function bodyTone(g,a,s){
 }
 function faceTone(g,a,s){
  if(!s.tone)return
- paintDye(g,[245,38,150,165],toneColors[s.tone],0,(x,y,r,v,b,l)=>{
-  const dx=Math.abs(x-a.x)
-  const eye=clip(1-((y-a.y)/4.4)**2-((dx-a.pd)/11)**2)
-  const margin=clip((71-dx)/9)*clip((y-38)/20)*clip((202-y)/6)
-  return margin*clip((l-48)/65)*(1-.78*eye*clip((22-r+b)/22))
- },true)
+ const eyeAt=(x,y)=>clip(1-((y-a.y)/4.4)**2-((Math.abs(x-a.x)-a.pd)/11)**2)
+ const margin=(x,y)=>clip((71-Math.abs(x-a.x))/9)*clip((y-38)/20)*clip((202-y)/6)
+ const l0=Math.round(245*S),t0=Math.round(38*S),w=Math.round(150*S),h=Math.round(165*S),bare=s.tone>1&&g.getImageData(l0,t0,w,h).data
+ paintDye(g,[245,38,150,165],toneColors[s.tone],0,(x,y,r,v,b,l)=>
+  margin(x,y)*clip((l-48)/65)*(1-.78*eyeAt(x,y)*clip((22-r+b)/22)),true)
+ if(!bare)return
+ // On deep skin the thin hair along the face lets less light through: only the skin's share of each pixel is darkened.
+ const done=g.getImageData(l0,t0,w,h),d=done.data,tone=rgb(toneColors[s.tone])
+ for(let k=0;k<d.length;k+=4){
+  const r=bare[k],v=bare[k+1],b=bare[k+2],l=r*.255+v*.624+b*.121
+  if(d[k+3]<5||l<36||l>170)continue
+  const x=(l0+(k>>2)%w)/S,y=(t0+Math.floor((k>>2)/w))/S
+  const m=margin(x,y)*clip((.27-(r-b)/l)/.14)*clip((170-l)/40)*(1-eyeAt(x,y))
+  if(m<=0)continue
+  const share=clip((l-36)/160)
+  for(let q=0;q<3;q++){const c=[231,197,179][q];d[k+q]+=(Math.max(0,bare[k+q]-share*(c-tone[q]))-d[k+q])*m}
+ }
+ g.putImageData(done,l0,t0)
 }
 // How each hat sits on the head: a little wider than the skull and hair, down to the forehead.
 const hairVolume=[0,.5,0,.34,.3,.6,.2,.19,1,.5]

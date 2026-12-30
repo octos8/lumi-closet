@@ -6,7 +6,7 @@ const ease=x=>x*x*(3-2*x)
 export async function fittingRoom(canvas,state){
  const photos=await readFashion(),studio=photoStudio(photos),view={adult:true,floor:.914,base:.914,scale:.175,x:0}
  const g=canvas.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)')
- let portrait,key='',worn,baseKey='',fine,fineKey='',sharp,size=[1,1,1],time=-1,zoom=1,goal=1,near=0,nearGoal=0,dirty=true
+ let portrait,key='',worn,baseKey='',fine,fineKey='',sharp,closest,bustKey='',face,size=[1,1,1],time=-1,zoom=1,goal=1,near=0,nearGoal=0,dirty=true
  function wear(){
   const next=JSON.stringify([state.pick,state.colors,state.tone,state.more,state.expression,state.makeup])
   if(next!==key){const [pick,colors,tone,more,expression,makeup]=JSON.parse(next);worn={pick,colors,tone,more,expression,makeup};key=next}
@@ -25,6 +25,13 @@ export async function fittingRoom(canvas,state){
   fine??=photoStudio(photos,3,TALL)
   if(fineKey!==key){sharp=fine.compose(worn);fineKey=key}
   return sharp
+ }
+ // At the dressing table only the head and shoulders show, at five pixels a unit.
+ const BUST=245
+ function bust(){
+  closest??=photoStudio(photos,5,BUST)
+  if(bustKey!==key){face=closest.compose(worn);bustKey=key}
+  return face
  }
  function refresh(w,h){
   if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;dirty=true}
@@ -77,7 +84,8 @@ export async function fittingRoom(canvas,state){
     const cut=CUT*portrait.height/1260
     g.drawImage(portrait,0,cut,portrait.width,portrait.height-cut,x,y+CUT*k,width,height-CUT*k)
    }
-   g.drawImage(detail(),x,y,width,TALL*k)
+   if(near===1&&k>3.3&&y+BUST*k>=h)g.drawImage(bust(),x,y,width,BUST*k)
+   else g.drawImage(detail(),x,y,width,TALL*k)
   }else g.drawImage(portrait,x,y,width,height)
   // The stage lights come up on a silhouette.
   const dark=time<0||still.matches?0:.86*(1-ease(Math.min(1,time/1.25)))
