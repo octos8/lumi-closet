@@ -661,17 +661,59 @@ function hairPlate(p,g,a,i,dye,hat){
  })
  return {x,y,pd,chin}
 }
-function expression(p,g,{x,y,pd},mood){
+// The skin around the new features takes the light of the portrait below, which differs a little with every hairstyle.
+// Outside a soft frame the portrait stays: straight above the eyes, so no old lash is left beside them, round along the jaw.
+const faceSpots=[[126,30],[34,166],[218,166],[58,202],[194,202]]
+const faceMask=(()=>{
+ const m=new Float32Array(252*244)
+ for(let v=0;v<244;v++)for(let u=0;u<252;u++){
+  const q=Math.abs(u+.5-126),w=v+.5-123,r=w<0?((q/125)**5+(w/-150)**5)**.2:Math.hypot(q/122,w/120)
+  const t=clip((1-r)/(w<0?.13:.18)),top=clip((v+.5)/13);m[v*252+u]=t*t*(3-2*t)*top*top*(3-2*top)
+ }
+ return m
+})()
+// For the pictures made from this very portrait, her own nose stays.
+const noseMask=faceMask.map((m,i)=>{const n=clip((Math.hypot((i%252+.5-126)/27,(Math.floor(i/252)-124)/46)-.72)/.42);return m*n*n*(3-2*n)})
+function blendFace(g,a,x,y,k,l,mask){
+ const img=a.getImageData(0,0,252,244),d=img.data
+ const below=cell(252,244),q=context(below,true)
+ q.drawImage(g.canvas,(x-126*k)*S,(y-59*l)*S,252*k*S,244*l*S,0,0,252,244)
+ const b=q.getImageData(0,0,252,244).data
+ const mean=(e,u,v)=>{const m=[0,0,0];for(let j=v-6;j<v+6;j++)for(let i=u-6;i<u+6;i++)for(let c=0;c<3;c++)m[c]+=e[(j*252+i)*4+c]/144;return m}
+ const gains=faceSpots.map(([u,v])=>{
+  const from=mean(d,u,v),to=mean(b,u,v)
+  // A strand of hair or the edge of the face is no measure of skin.
+  return to[1]<from[1]*.72||to[1]>from[1]*1.3?null:to.map((c,j)=>c/from[j])
+ })
+ // Hair that falls into the face from above or from the side stays in front of it. It is followed
+ // downwards from the edge and ends at the eyes, where the old lashes would join it.
+ const skin=Math.max(...faceSpots.map(([u,v])=>mean(b,u,v)[1])),hair=new Float32Array(252*244)
+ for(let v=0;v<244;v++)for(let u=0;u<252;u++){
+  const i=v*252+u,eye=Math.hypot((Math.abs(u-126)-62)/35,(v-57)/21),dark=clip((1-b[i*4+1]/skin-.2)/.22)*clip((eye-.88)/.2)
+  const above=!v||!u||u===251?1:Math.max(hair[i-252],hair[i-253],hair[i-251])
+  hair[i]=Math.min(dark,above)
+ }
+ for(let v=0;v<244;v++)for(let u=0;u<252;u++){
+  let n=0,r=0,s=0,t=0
+  gains.forEach((q,i)=>{if(!q)return;const w=1/(900+(u-faceSpots[i][0])**2+(v-faceSpots[i][1])**2);n+=w;r+=q[0]*w;s+=q[1]*w;t+=q[2]*w})
+  const i=(v*252+u)*4
+  if(n){d[i]*=r/n;d[i+1]*=s/n;d[i+2]*=t/n}
+  d[i+3]*=mask[v*252+u]*(1-hair[v*252+u])
+ }
+ a.putImageData(img,0,0)
+}
+// Where the eyes really are in each portrait: half their distance, and the shift of the middle. Measured against hairstyle 0.
+const eyesAt={[-1]:[22.3,-1,.5],0:[22.95,0,0],1:[22.3,-.4,.6],2:[22.6,-.6,.5],3:[22.6,-1.3,.8],4:[22.2,-.4,.7],5:[22.3,-.4,.7],6:[22.3,-.6,.4],7:[22.3,-.9,.6],8:[22.3,-.6,.6],9:[22.2,-.6,.6]}
+function expression(p,g,{x,y},mood,hair){
  if(!mood)return
- const [dx,dy]=[[0],[331,283],[959,285],[332,906]][mood]
- const k=pd/63,c=cell(252,228),a=context(c)
- a.drawImage(p.moods,dx-126,dy-43,252,228,0,0,252,228)
- a.globalCompositeOperation='destination-in'
- a.translate(126,107);a.scale(121,120)
- const mask=a.createRadialGradient(0,0,.62,0,0,1)
- mask.addColorStop(0,'#fff');mask.addColorStop(.54,'#ffffffec');mask.addColorStop(1,'#fff0')
- a.fillStyle=mask;a.fillRect(-2,-2,4,4)
- g.drawImage(c,x-126*k,y-43*k,252*k,228*k)
+ const [pd,mx,my]=eyesAt[hair];x+=mx;y+=my
+ // The last two belong to the date: a shy smile and a hurt look, both with lowered eyes.
+ const [dx,dy,sheet=p.moods]=[[0],[331,283],[959,285],[332,906],[126,59,p.feelings],[378,59,p.feelings]][mood]
+ // The older sheet shows a slightly longer nose and a lower mouth than hers.
+ const k=pd/63,l=identity.pd/63*(mood>3?1:.92),c=cell(252,244),a=context(c,true)
+ a.drawImage(sheet,dx-126,dy-59,252,244,0,0,252,244)
+ blendFace(g,a,x,y,k,l,mood>3?noseMask:faceMask)
+ g.drawImage(c,x-126*k,y-59*l,252*k,244*l)
 }
 // Four earrings drawn at the lobes: pearls, hoops, hearts and fine chains.
 const gold='#c79a4b',silver='#b9b8b6'
@@ -923,7 +965,7 @@ export function photoStudio(p){
   if(lastPortrait!==key){
    head.clearRect(0,0,W+1,321)
    landmarks=hairPlate(p,head,identity,h,dye,hat)
-   expression(p,head,landmarks,s.expression)
+   expression(p,head,landmarks,s.expression,h)
    const lips=lipMask(head,landmarks,s.makeup)
    faceTone(head,landmarks,s)
    makeUp(head,landmarks,s,lips)

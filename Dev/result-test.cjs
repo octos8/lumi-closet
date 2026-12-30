@@ -53,7 +53,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
    // His face comes first, then the verdict, then the points.
    if(['wait','judge','morph','meet','notice','feel','stamp'].includes(f.step))assert.equal(f.score,'hidden')
    if(['meet','notice'].includes(f.step)){assert.equal(f.line,'');assert.equal(f.mood,'calm')}
-   if(f.step==='feel'){assert.ok(f.line);assert.equal(f.mood,'glad')}
+   if(f.step==='feel'){assert.ok(f.line);assert.equal(f.mood,'warm')}
    if(['wait','judge','morph','meet','notice','feel'].includes(f.step)){assert.equal(f.stamp,'');assert.equal(f.report,'');assert.equal(f.cls.trim(),'')}
   }
   const span=s=>{const a=trace.filter(f=>f.step===s);return Math.round(a.at(-1).t-a[0].t)}

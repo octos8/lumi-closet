@@ -42,7 +42,7 @@ const url=pathToFileURL(process.argv.includes('draft')?'QA/Walk/candidate.html':
      await q.waitForSelector('#result[data-step="'+s+'"]')
      const v=await q.evaluate(()=>{const v=e=>e.checkVisibility({visibilityProperty:true});return {line:document.querySelector('.date p').textContent,mood:document.querySelector('.him .on')?.dataset.mood,stamp:v(document.querySelector('.date .stamp')),score:[...document.querySelectorAll('#result .score')].some(v),fits:(()=>{const s=document.querySelector('.date .speech').getBoundingClientRect();return s.top>0&&s.bottom<=innerHeight+1&&s.left>=0&&s.right<=innerWidth+1})()}})
      if(s==='meet')assert.deepEqual([v.line,v.mood,v.stamp,v.score],['','calm',false,false])
-     if(s==='feel')assert.deepEqual([!!v.line,v.mood,v.stamp,v.score,v.fits],[true,'awkward',false,false,true])
+     if(s==='feel')assert.deepEqual([!!v.line,v.mood,v.stamp,v.score,v.fits],[true,'flustered',false,false,true])
      if(s==='stamp')assert.deepEqual([v.stamp,v.score],[true,false])
      if(s==='meet'||s==='stamp'){await q.waitForTimeout(300);await q.mouse.click(180,300)}
     }

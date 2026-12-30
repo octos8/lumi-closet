@@ -44,6 +44,6 @@ export function dateScene({mission:i,points,pass,hits}){
  const s=scenes[i],before=chapters[order[order.indexOf(i)-1]]?.then
  const tier=points===100?'perfect':pass?'pass':hits[0]?'almost':'must'
  return {place:missions[i].stage,when:s.when??before.when,man:s.man??before.man,apart:s.apart,line:s[tier],
-  moods:tier==='perfect'?['wow','glad']:pass?['glad']:['awkward']}
+  moods:{perfect:['wow','joy'],pass:['warm'],almost:['puzzled'],must:['flustered']}[tier]}
 }
 export const dateMissions=Object.keys(scenes).map(Number)

@@ -40,6 +40,8 @@ export function makeUp(g,face,s,lips){
  const pick=s.makeup
  if(!pick||!pick.some(Boolean))return
  const {x,y}=face,shut=k=>s.expression===2||s.expression===1&&k>0
+ // On the date she lowers her eyes: how far the lash line has come down.
+ const low=[,,,,1.3,.2][s.expression]
  const colour=c=>rgb(makeup[c].colors[pick[c]])
  const a=area(g,x-62,y-26,124,100),{l,t,W,H}=a,d=a.img.data
  const at=(u,v)=>{const k=(Math.round((y+v)*S-t)*W+Math.round((x+u)*S-l))*4;return luma(d[k],d[k+1],d[k+2])}
@@ -59,7 +61,7 @@ export function makeUp(g,face,s,lips){
   }
   if(lid&&v<9&&v>-17){
    const p=w-24.5,closed=shut(side)
-   const top=-12.5+p*p*.018-Math.max(0,p)*.12,edge=closed?4.6-p*p*.012:-3.6+p*p*.021
+   const top=-12.5+(low??0)+p*p*.018-Math.max(0,p)*.12,edge=closed?4.6-p*p*.012:low?low-1+p*p*.008:-3.6+p*p*.021
    const over=soft(v,top,top+7.5)*(1-soft(v,edge,edge+1.6))*(1-soft(Math.abs(p+.5),9.5,16))
    const under=closed?0:.42*Math.exp(-(((v-5.8+p*.05)/1.7)**2)-((p/9.5)**2))
    const m=Math.max(over,under)
@@ -76,6 +78,10 @@ export function makeUp(g,face,s,lips){
     // A closed lid carries the line along the lashes.
     const w=kind===1?.5:1
     g.fill(new Path2D(`M13 3.300Q23 7.200 33 3.200L${kind===2?'38 .2':'34.500 2.400'}Q31 ${4.4+w} 23 ${5.4+w}Q17 ${5+w} 13 3.300Z`))
+   }else if(low){
+    const w=kind===1?.3:kind===2?.6:.9
+    g.translate(0,low)
+    g.fill(new Path2D(`M12 2.300Q16 .1 22 -.5Q28 -.6 33 .5L${kind===2?'38 -2.600':'35 0'}Q31 ${-1.400-w} 23 ${-1.300-w}Q16 ${-.8-w*.6} 12 2.300Z`))
    }else{
     const w=kind===1?.5:kind===2?.75:1.05,wing=kind===2?'37.800 -5.600':kind===3?'35 -2.800':'34 -2'
     g.fill(new Path2D(`M13.500 1.300Q16.500 -3.700 22 -4.700Q28.500 -5 33 -1.200L${wing}Q31.500 ${-3.500-w*.7} 25 ${-4.900-w}Q17.500 ${-4.900-w*.6} 13.500 1.300Z`))

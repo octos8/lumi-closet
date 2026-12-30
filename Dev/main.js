@@ -517,7 +517,7 @@ function closeResult(){
 function showResult(r,done){
  let scene=null
  // Without the meeting the page still shows the change of clothes and the score.
- if(!done)try{scene={...dateScene(r),her:renderer.figure({...copy(r.look),expression:0}),joy:r.pass?renderer.figure({...copy(r.look),expression:2}):null}}catch(e){console.error(e)}
+ if(!done)try{scene={...dateScene(r),her:renderer.figure({...copy(r.look),expression:0}),face:renderer.figure({...copy(r.look),expression:r.pass?4:5})}}catch(e){console.error(e)}
  return page.show(r,done,scene).catch(()=>{leaveResult();toast('결과 사진을 불러오지 못했어요. 다시 제출해 주세요.')})
 }
 async function submit(){

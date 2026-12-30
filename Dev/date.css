@@ -33,12 +33,13 @@
 .date .him>.sent{position:absolute;left:73%;top:15%;width:30%;height:auto;border:.12rem solid #fff;border-radius:.3rem;box-shadow:0 .1rem .5rem #0006;filter:none}
 .signs{position:absolute;left:0;top:0;width:100%;height:100%}
 .signs>*{position:absolute}
-.signs.wow b{left:63.5%;top:1.6%;font-size:calc(var(--fig)*.058);line-height:1;font-weight:900;color:#d5475f;-webkit-text-stroke:.05em #fff;paint-order:stroke fill;transform:rotate(9deg);animation:signIn .4s cubic-bezier(.3,.7,.3,1.5)}
-.signs.glad svg{width:7%;height:auto;color:#de5e76;stroke:#fff;stroke-width:1.300;animation:heartUp 1.9s ease-out infinite backwards}
-.signs.glad svg:nth-child(1){left:62.5%;top:4.900%}
-.signs.glad svg:nth-child(2){left:31%;top:5.600%;width:5.500%;animation-delay:.4s}
-.signs.glad svg:nth-child(3){left:63.500%;top:1.400%;width:5%;animation-delay:.8s}
-.signs.awkward svg{left:62%;top:4.300%;width:5%;fill:#9fd0ea;stroke:#fff;stroke-width:1.400;animation:sweat 1.6s ease-in infinite}
+.signs b{left:63.5%;top:1.6%;font-size:calc(var(--fig)*.058);line-height:1;font-weight:900;color:#d5475f;-webkit-text-stroke:.05em #fff;paint-order:stroke fill;transform:rotate(9deg);animation:signIn .4s cubic-bezier(.3,.7,.3,1.5)}
+.signs:is(.joy,.warm) svg{width:7%;height:auto;color:#de5e76;stroke:#fff;stroke-width:1.300;animation:heartUp 1.9s ease-out infinite backwards}
+.signs:is(.joy,.warm) svg:nth-child(1){left:62.5%;top:4.900%}
+.signs.joy svg:nth-child(2){left:31%;top:5.600%;width:5.500%;animation-delay:.4s}
+.signs.joy svg:nth-child(3){left:63.500%;top:1.400%;width:5%;animation-delay:.8s}
+.signs.flustered svg{left:62%;top:4.300%;width:5%;fill:#9fd0ea;stroke:#fff;stroke-width:1.400;animation:sweat 1.6s ease-in infinite}
+.signs.puzzled b{left:62%;font-size:calc(var(--fig)*.05);color:#7d6a8f;transform:rotate(12deg)}
 @keyframes signIn{from{opacity:0;transform:scale(.3) rotate(-14deg)}}
 @keyframes heartUp{from{opacity:0;transform:translateY(40%) scale(.5)}25%{opacity:1;transform:none}70%{opacity:1}to{opacity:0;transform:translateY(-60%)}}
 @keyframes sweat{from{opacity:0;transform:translateY(-15%)}25%{opacity:1}75%{opacity:1}to{opacity:0;transform:translateY(55%)}}

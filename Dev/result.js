@@ -71,7 +71,7 @@ export function resultPage(root,{icon,play,report,settled}){
   him.querySelector('.signs')?.remove()
   if(name==='calm')return
   const s=document.createElement('div');s.className='signs '+name;s.setAttribute('aria-hidden','true')
-  s.innerHTML=name==='wow'?'<b>!</b>':name==='glad'?icon('heart',true).repeat(3):drop
+  s.innerHTML={wow:'<b>!</b>',puzzled:'<b>?</b>',joy:icon('heart',true).repeat(3),warm:icon('heart',true),flustered:drop}[name]
   him.append(s)
  }
  async function setDate(s){
@@ -176,7 +176,7 @@ export function resultPage(root,{icon,play,report,settled}){
    verdict();play(data.pass?'goal':'score');celebrate()
    if(scene){
     watching=false;camera()
-    if(scene.joy)her.replaceChildren(scene.joy)
+    if(scene.face)her.replaceChildren(scene.face)
     return
    }
    if(!still.matches)look.animate([{transform:'none'},{transform:'none',offset:.42},{transform:'translate(-.7%,.5%) rotate(-.5deg)',offset:.52},{transform:'translate(.5%,-.3%) rotate(.3deg)',offset:.72},{transform:'none'}],{duration:620})
