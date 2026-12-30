@@ -162,9 +162,17 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   ok('14 screen sizes, reward')
   await page.close()
   ;({page,act,step,saved,until,snap}=await open({reducedMotion:'reduce'}))
-  await act('tab:0');await act('pick:1');await act('beauty');await act('submit');await until('morph');await page.waitForTimeout(300)
-  const calm=await page.evaluate(()=>[document.querySelector('.after').style.clipPath,Number(document.querySelector('.after').style.opacity)])
-  assert.equal(calm[0],'none');assert.ok(calm[1]>0&&calm[1]<1);await until('final')
+  await act('tab:0');await act('pick:1');await act('beauty')
+  // The fade lasts .7 s: the page itself records every frame, so a busy computer cannot miss it.
+  await page.evaluate(()=>{
+   window.fade=[]
+   const f=()=>{const a=document.querySelector('.after');if(document.querySelector('#result').dataset.step==='morph')window.fade.push([a.style.clipPath,Number(a.style.opacity)]);requestAnimationFrame(f)}
+   f()
+  })
+  await act('submit');await until('final')
+  const fade=await page.evaluate(()=>window.fade),between=fade.filter(f=>f[1]>0&&f[1]<1)
+  assert.ok(between.length>=3,'only '+between.length+' of '+fade.length+' frames in between')
+  assert.ok(between.every(f=>f[0]==='none'));assert.ok(fade.every((f,i)=>!i||f[1]>=fade[i-1][1]))
   ok('reduced motion fades')
   assert.deepEqual(errors,[]);console.log('PASS',channel,'result page')
  }finally{await b.close()}

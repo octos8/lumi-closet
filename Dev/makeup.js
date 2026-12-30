@@ -40,8 +40,8 @@ export function makeUp(g,face,s,lips){
  const pick=s.makeup
  if(!pick||!pick.some(Boolean))return
  const {x,y}=face,shut=k=>s.expression===2||s.expression===1&&k>0
- // On the date she lowers her eyes: how far the lash line has come down.
- const low=[,,,,1.3,.2][s.expression]
+ // When she is hurt she lowers her eyes: how far the lash line has come down.
+ const low=s.expression===5?.2:0
  const colour=c=>rgb(makeup[c].colors[pick[c]])
  const a=area(g,x-62,y-26,124,100),{l,t,W,H}=a,d=a.img.data
  const at=(u,v)=>{const k=(Math.round((y+v)*S-t)*W+Math.round((x+u)*S-l))*4;return luma(d[k],d[k+1],d[k+2])}
@@ -61,7 +61,7 @@ export function makeUp(g,face,s,lips){
   }
   if(lid&&v<9&&v>-17){
    const p=w-24.5,closed=shut(side)
-   const top=-12.5+(low??0)+p*p*.018-Math.max(0,p)*.12,edge=closed?4.6-p*p*.012:low?low-1+p*p*.008:-3.6+p*p*.021
+   const top=-12.5+low+p*p*.018-Math.max(0,p)*.12,edge=closed?4.6-p*p*.012:low?low-1+p*p*.008:-3.6+p*p*.021
    const over=soft(v,top,top+7.5)*(1-soft(v,edge,edge+1.6))*(1-soft(Math.abs(p+.5),9.5,16))
    const under=closed?0:.42*Math.exp(-(((v-5.8+p*.05)/1.7)**2)-((p/9.5)**2))
    const m=Math.max(over,under)

@@ -285,7 +285,8 @@ function mirror(){
  const tile=(cmd,label,on,art)=>'<button aria-pressed="'+on+'" aria-label="'+beautyTabs[brush][0]+' '+label+'" data-act="'+cmd+'" class="tile shade'+(on?' active':'')+'">'+art+'<b>'+label+'</b>'+(on?'<div class="tick">'+icon('check')+'</div>':'')+'</button>'
  html('items',brush<4?makeup[brush].names.map((n,i)=>tile('shade:'+i,n,state.makeup[brush]===i,i?brush===3?lash(i):'<i class="k'+brush+'" style="--dye:#'+makeup[brush].colors[i]+'"></i>':icon('no'))).join(''):
   [0,...earrings].map(i=>tile('earring:'+i,i?names[5][i]:'없음',wornEarring()===i,i?'<img alt="" draggable="false" src="'+thumbnail(5,i)+'">':icon('no'))).join(''))
- html('palette','')
+ // The heading is hidden on phones, so the note also stands under the shades.
+ html('palette','<p class="note">화장은 점수에 들어가지 않아요</p>')
  html('bottomActions',main('closet','left','옷 다시 고르기',true)+(mission<0?main('photo','camera','촬영하러 가기'):main('submit','heart','데이트하러 가기')))
 }
 function wearEarring(i){
