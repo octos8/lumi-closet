@@ -3,7 +3,7 @@ process.chdir(__dirname)
 // The story between the missions: opening, unlocking, all eight chapters, replays and older records.
 const m={exports:{}}
 new Function('module','exports',es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export * from './tale.js';export {readProfile} from './profile.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text)(m,m.exports)
-const {missions,order,score,chapters,intro,following,readProfile,affection,asked,closeness,freshStory}=m.exports
+const {missions,order,score,offered,chapters,intro,following,readProfile,affection,asked,closeness,freshStory}=m.exports
 const key='lumi.closet.v1'
 // Text: every chapter leads to the next place, and only known speakers talk.
 for(const i of order){
@@ -30,7 +30,7 @@ assert.deepEqual(readProfile({story:{open:4,seen:Array(9).fill(true)}}).story,{o
 assert.equal(readProfile({story:{open:4,seen:Array(9).fill(true),picks:Array(16).fill(7)}}).story.open,0)
 assert.ok(closeness(0)&&closeness(100)&&chapters[0].finale.at(-1)[0]===0)
 assert.equal(readProfile({story:{open:99,seen:'x'}}).story.open,0)
-const good=i=>{const pick=[0,0,0,0,0,0];for(const r of missions[i].rules)pick[r.cat]=r.ids.find(v=>v!==9);return pick}
+const good=i=>{const pick=[0,0,0,0,0,0];for(const r of missions[i].rules)pick[r.cat]=r.ids.find(v=>v!==9&&offered(i,r.cat,v));return pick}
 const url=pathToFileURL('../Lumi Closet.html').href
 async function open(b,o={}){
  const p=await b.newPage({viewport:{width:1280,height:800},...o}),errors=[]
@@ -132,7 +132,7 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
  await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
  // Starting over opens the first messages at the first place, undressed, with every record kept. Undo brings the outfit back.
- await wear(p,1);const worn=(await p.saved()).state;await p.act('reset');assert.equal(await p.getAttribute('#story','data-part'),'talk');assert.equal(await p.locator('dialog[open]').count(),0)
+ await wear(p,(await p.saved()).mission);const worn=(await p.saved()).state;await p.act('reset');assert.equal(await p.getAttribute('#story','data-part'),'talk');assert.equal(await p.locator('dialog[open]').count(),0)
  {const s=await p.saved();assert.deepEqual([s.mission,s.state.pick.slice(0,4),s.best,s.story],[order[0],[-1,-1,-1,-1],before.best,before.story])}
  await p.click('#story .leave');await p.act('undo');assert.deepEqual((await p.saved()).state.pick,worn.pick);before.state=(await p.saved()).state
  // The figure in the closet is still the current outfit after the replay, and the story survives a reload.

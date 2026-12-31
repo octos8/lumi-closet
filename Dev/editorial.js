@@ -34,9 +34,20 @@ const shots=[[0,443,29,1757,447,177,33,284,740,290,939],
  [7,888,16,1238,889,113.5,21,184,511,196,626],
  [8,383,17,1239,385,112,21,181.5,550,217,617],
  [8,869,17,1239,873.5,113,21,181.5,524,205,618],
+ // Clothes for the dates, prepared by Artwork/date_tops.py: no trousers are left under these tops.
+ [10,364,14,1238,365,112,22,182,519,200,611],
+ [10,888,14,1238,889,112,22,182,518,200,611],
+ [11,353,13,1240,354,112,22,182,515,200,614],
+ [11,902,13,1240,903,112,22,182,514,200,616],
+ [12,365,15,1239,366,112,22,182,520,200,608],
+ [12,887,15,1239,888,112,22,182,524,200,613],
+ [13,355,14,1241,356,112,22,182,523,200,612],
+ [13,894,14,1241,895,112,22,182,526,200,613],
+ [14,363,11,1240,364,112,22,182,542,200,612],
+ [14,888,11,1239,889,112,22,182,535,200,615],
  // The look before any styling, cut into plates by Artwork/base_plates.py.
  [9,361,17,1239,362.5,113.5,22,184,506,193,604]]
-const plain=16
+const plain=26
 const cut=["M0 0H887V1010H653L632 1028Q609 1045 611 1030L626 1012Q638 996 635 967L631 963L628 999Q618 1013 614 996L611 945L616 892L608 838L601 785L580 727Q456 746 296 744L304 711L284 737L268 805L259 866L265 905L274 951L275 993Q273 1006 266 1003Q261 1002 260 981L255 963Q251 961 252 985Q252 1009 271 1026L276 1033Q277 1040 262 1031L240 1021L210 1033H0Z",
  "M85 0H616V698H514L488 711L481 712L495 699L503 685L506 661L502 653L499 685Q494 694 488 690L486 638L487 598L482 560L469 502L461 503Q371 509 267 504L260 522L252 552L244 597L246 657L245 684Q242 697 236 690L231 661L229 666L231 690L247 705Q251 717 241 712L207 692L199 726H85Z",
  "M644 0H1197V696H1046L1023 711L1014 712L1030 689L1033 661L1029 657L1026 685Q1021 696 1016 689L1014 647L1011 591L998 540L992 515Q890 512 787 516L776 542L765 582L761 608L762 648L763 689Q756 694 752 685L750 664L746 662L746 685L761 704Q771 716 756 710L716 696L690 718H644Z",
@@ -52,7 +63,7 @@ const cut=["M0 0H887V1010H653L632 1028Q609 1045 611 1030L626 1012Q638 996 635 96
  "M58 0H620V716H492V709L486 712L481.5 705L483 698L490 692L495 688L490 686L486.5 680L486 660L486.3 640L488 622L487.5 600L485.5 580L482.5 560L477 540L470 518L469 510Q366 517 265 511L262 522L260 537L254 560L250 580L248 600V620L250 636L249.5 665L247 684L243 687.5L245 692.5L252 697L254 703L250 712.5L243 709.5V716H58Z",
  "M640 0H1222V716H1010V709L1005 711L1001.5 705L1002.5 698L1009 691.5L1013 688L1009 685L1006.5 670V645L1009 622L1011 605L1009.5 582L1005.5 562L1001 540L996.5 520L990 506Q890 526 787 505L781 520L774.5 540L770 560L766 582L767 600L768.5 620L770.5 640L770 668L767.5 684L764 688.5L766 692.5L772.5 697.5L774 704L769.5 712L763 709V716H640Z",
  "M58 0H620V712H497L498 695L501 680L502.2 660L503.3 640L504.3 620L504.8 600L503 580L500 560L498.5 547H497Q385 562 270 546L266.5 560L262.5 580L261.5 600L262.2 618L261.8 640L262 660L262.5 680L267 695L266 702L264 712H58Z",
- "M640 0H1222V712H985V697L989 680L990 660L990.7 640L990.8 620L992 600L991 580L987 560L982.5 540L977 521L975 520Q869 537 764 520L763 521L755.5 540L750 560L747 580V600L748 620V640L749 660L749.5 680L753.5 697L752 712H640Z"].map(n=>new Path2D(n))
+ "M640 0H1222V712H985V697L989 680L990 660L990.7 640L990.8 620L992 600L991 580L987 560L982.5 540L977 521L975 520Q869 537 764 520L763 521L755.5 540L750 560L747 580V600L748 620V640L749 660L749.5 680L753.5 697L752 712H640Z",...Array.from({length:10},(_,n)=>n%2?"M627 0H1254V725H627Z":"M0 0H627V725H0Z")].map(n=>new Path2D(n))
 const trousers=[[49,85,358,247,201,747],
  [515,9,228,401,104,1156],
  [878,25,314,366,176,877],
@@ -68,8 +79,21 @@ const trousers=[[49,85,358,247,201,747],
  [884,11,271,610,168,1184],
  [84,642,294,601,179,1130],
  [499,635,256,608,166,1184],
- [836,712,368,427,224,860]]
-const lowerSheet=(p,i)=>i>9?p.lower2:p.lower
+ [836,712,368,427,224,860],
+ // Skirts and trousers for the dates. A seventh number sets the width of a gathered skirt.
+ [22,28,409,574,122,1174,512],
+ [427,28,396,572,127,1174,496],
+ [826,29,404,575,122,1174,508],
+ [57,759,328,282,171,818],
+ [407,730,430,391,143,960,560],
+ [923,637,207,591,143,1184],
+ [42,83,383,427,156,1000],
+ [464,31,326,529,151,1090],
+ [914,16,221,587,160,1184],
+ [57,792,357,281,221,760],
+ [510,637,233,604,160,1184],
+ [910,636,232,605,171,1184]]
+const lowerSheet=(p,i)=>i>21?p.lower4:i>15?p.lower3:i>9?p.lower2:p.lower
 const shoes=[[30,8,358,378,166,115],
  [431,25,385,362,167,94],
  [866,4,365,388,174,147],
@@ -117,11 +141,11 @@ function stageBuffer(){
  g.scale(S,S)
  return g
 }
-const avgTop=[195,147,37,197,169,83,216,44,72,126,178,137,39,52,212,131]
-const avgBottom=[56,213,95,41,98,73,184,68,224,86,157,41,82,95,71,59]
+const avgTop=[195,147,37,197,169,83,216,44,72,126,178,137,39,52,212,131,166,182,150,147,209,152,125,57,141,203]
+const avgBottom=[56,213,95,41,98,73,184,68,224,86,157,41,82,95,71,59,181,39,190,142,157,133,128,199,191,52,40,71]
 // Washed denim and ribbed cloth keep their detail in pale colours.
-const lowerSoft={12:.75,13:.5,14:.62}
-const avgShoe=[182,45,102,36,198,89,38,197,39,144]
+const lowerSoft={12:.75,13:.5,14:.62,19:.8,22:.8,27:.7}
+const avgShoe=[182,45,102,36,198,89,38,197,39,144,215,160,28,170,45,165,190,105,48,215,140,135]
 const avgTool=[141,188,191,61,55,185,160,155,94,98,171,73,41,44,148,36]
 function paintDye(g,box,hex,base,region,skin=false,material=false,soft=1){
  let [x,y,w,h]=box.map(q=>Math.round(q*S))
@@ -183,7 +207,17 @@ const collars=[
  [[334,165],[335,197],[342,210],[351,222],[360,232],[366,236],[374,236],[381,230],[391,218],[398.5,205],[402,195],[403,165]],
  [[842,165],[843,212],[847.5,219],[856,226],[867.5,232],[880,235.5],[890,236],[902.5,234.5],[915,230],[927.5,222],[935.5,211],[936,165]],
  [[343,165],[344.5,210],[346,222],[352,234],[360,248],[370,263],[380,276],[386,282],[396,271],[406,257],[414,243],[419,234],[423,225],[425,210],[426,165]],
- [[825,165],[826,212],[829.5,220],[837,229],[847,235],[859.5,240],[874.5,242],[887,240.5],[899.5,236],[911,227],[918,215],[919,165]]
+ [[825,165],[826,212],[829.5,220],[837,229],[847,235],[859.5,240],[874.5,242],[887,240.5],[899.5,236],[911,227],[918,215],[919,165]],
+ [[333,165],[333.5,199],[346,217],[361,239.5],[367,247],[373,240],[388,218],[398.5,199],[399,165]],
+ [[857,165],[857.5,199],[870,217],[883,239.5],[889.5,247],[896,240],[911,218],[921.5,199],[922,165]],
+ [[306,165],[306.5,212],[311,219],[318,227],[327,233.5],[343,236.5],[363,236.5],[377,232.5],[388,225],[396,216],[400,210],[400.5,165]],
+ [[864,165],[864.5,199],[869,209],[879,216.5],[895,221],[910,221],[925,216],[935,206],[939,198],[939.5,165]],
+ [[329.5,165],[330,199],[332,208],[345,222],[358,231],[367,235],[375,231],[390,218],[400,205],[401.7,198],[402,165]],
+ [[855,165],[855.5,198],[863.7,214],[877,225],[885.3,228.5],[892,228],[902,221],[915.3,209],[923,198],[923.5,165]],
+ [[324.5,165],[325,195],[328.5,201],[350,204],[353,207],[363,207],[368,204],[391.7,198],[393,180],[393.5,165]],
+ [[851,165],[851.7,214],[857,222],[870.7,231],[887,236],[905.7,236],[924,231],[937,221],[942,213],[942.5,165]],
+ [[327.5,165],[328,198],[331.3,205],[343,213],[353,222],[357,235],[359,249],[372,249],[373.5,238],[377,222],[389.7,212],[398,202],[399,165]],
+ [[846.5,165],[847,210],[849.7,218],[861.3,226],[878,231],[898,231],[914.7,225],[926.3,215],[928.7,208],[929,165]]
 ]
 function skinAt(a,x,y){
  const u=(x-a.left)/a.scale,v=(y-a.top)/a.scale,pts=collars[a.i]
@@ -205,7 +239,17 @@ const sleeveEnds={
  12:[[[199,628],[209.5,628],[210,623],[230,622],[245,623.5],[249,628]],[[486,628],[489,624],[495,622],[523,622],[524,627],[535,627]]],
  13:[[[727,630],[735,627],[748,624.5],[763,623.5],[767,625],[769,628]],[[1007,628],[1010,625],[1014,624],[1030,626],[1047,630]]],
  14:[[[217,622],[222,620],[235,616],[250,615],[259,616.5],[262,620]],[[504,617],[510,614],[522,614],[535,616],[545,621],[548,622]]],
- 15:[[[704,623],[708,620],[720,616.5],[735,615],[743,615],[747,618]],[[991,619],[995,617],[1010,616],[1023,618],[1032,623]]]
+ 15:[[[704,623],[708,620],[720,616.5],[735,615],[743,615],[747,618]],[[991,619],[995,617],[1010,616],[1023,618],[1032,623]]],
+ 16:[[[190.5,608],[204.5,612],[210.5,612],[216.5,610],[232.5,611],[234.5,612],[237.5,616],[239.5,616]],[[490.5,615],[493.5,615],[495.5,612],[505.5,610],[510.5,610],[516.5,612],[527.5,612],[534.5,609],[537.5,609]]],
+ 17:[[[715.5,609],[727.5,612],[728.5,614],[732.5,614],[738.5,611],[757.5,611],[761.5,616],[763.5,616]],[[1013.5,614],[1015.5,611],[1030.5,611],[1031.5,610],[1032.5,611],[1038.5,611],[1042.5,613],[1048.5,613],[1051.5,611],[1060.5,609]]],
+ 18:[[[186.5,613],[190.5,614],[191.5,616],[224.5,615],[226.5,618]],[[479.5,619],[484.5,617],[487.5,614],[512.5,615],[519.5,613]]],
+ 19:[[[721.5,610],[723.5,610],[731.5,616],[738.5,617],[739.5,619],[751.5,618],[752.5,617],[772.5,619],[773.5,615],[781.5,612]],[[1021.5,612],[1029.5,615],[1030.5,619],[1044.5,618],[1047.5,616],[1054.5,616],[1058.5,618],[1064.5,618],[1065.5,616],[1070.5,615],[1080.5,608],[1082.5,608]]],
+ 20:[[[195.5,607],[204.5,609],[223.5,609],[231.5,612],[234.5,615],[238.5,615]],[[491.5,612],[506.5,608],[524.5,608],[534.5,606]]],
+ 21:[[[722.5,611],[724.5,611],[726.5,614],[731.5,614],[735.5,612],[754.5,613],[756.5,614],[757.5,616],[761.5,617]],[[1014.5,617],[1016.5,617],[1020.5,613],[1036.5,612],[1037.5,613],[1047.5,614],[1049.5,611],[1052.5,611]]],
+ 22:[[[185.5,609],[194.5,612],[204.5,610],[212.5,610],[220.5,612],[222.5,613],[225.5,617],[227.5,617]],[[482.5,610],[483.5,610],[484.5,613],[495.5,611],[507.5,611],[512.5,613],[517.5,613],[522.5,610],[524.5,610]]],
+ 23:[[[727.5,613],[735.5,614],[740.5,612],[754.5,612],[758.5,613],[762.5,617],[764.5,617]],[[1023.5,616],[1025.5,616],[1029.5,613],[1035.5,612],[1048.5,612],[1053.5,614],[1060.5,613]]],
+ 24:[[[185.5,609],[188.5,609],[191.5,611],[199.5,613],[203.5,613],[204.5,615],[208.5,615],[213.5,612],[223.5,612],[233.5,615],[239.5,615],[240.5,613],[243.5,613]],[[483.5,612],[488.5,613],[511.5,612],[517.5,614],[523.5,614],[527.5,612],[534.5,611],[537.5,609],[540.5,609]]],
+ 25:[[[722.5,614],[725.5,614],[727.5,617],[733.5,617],[742.5,614],[761.5,615],[762.5,613],[764.5,613]],[[1011.5,618],[1017.5,615],[1025.5,614],[1033.5,614],[1041.5,616],[1047.5,616],[1048.5,614],[1052.5,614]]]
 }
 function sleeveAt(a,x,y){
  const u=(x-a.left)/a.scale,pts=sleeveEnds[a.i][x<C?0:1]
@@ -235,7 +279,7 @@ function plateMask(g,a,small){
   const n=j*w+i,k=n*4,x=(x0+i)/S,y=(y0+j)/S
   if(px[k+3]<5)continue
   if(y<307){
-   if(a.i===10||a.i===14){neck[n]=skinAt(a,x,y-1);continue}
+   if(a.i===10||a.i===14||a.i>15){neck[n]=skinAt(a,x,y-1);continue}
    const wide=skinAt(a,x,y-3.4)
    if(wide)neck[n]=Math.max(skinAt(a,x,y+4)*(a.i===11?skinTest[11](px[k],px[k+1]):1),wide*skinTest[a.i](px[k],px[k+1],px[k+2],lum(k)))
   }
@@ -271,6 +315,16 @@ const wrist=[
  [505,630,4,217,630,-5],
  [507,612,0,222,613,0],[1030,613,0,746,613,0],[507,622,0,227,623,0],
  [1027,626,2,749,626,-2],[525,616,2,241,617,-2],[1010,617,1,727,617,-2],
+ [501.5,611,0,226,611,0],
+ [1025.5,611,0,749.5,611,0],
+ [491,614,0,213.5,615,0],
+ [1040.5,616,0,761.5,617,0],
+ [502.5,608,0,226,609,0],
+ [1024.5,613,0,748.5,613,0],
+ [493,612,0,215.5,611,0],
+ [1033,613,0,753.5,613,0],
+ [501,612,0,225,613,0],
+ [1025.5,615,0,749,615,0],
  [503,603,0,216,603,0]
 ]
 function cuff(a,left){
@@ -295,6 +349,7 @@ const shoulderSeams=[
  [235,234,110,155],[236,235,95,162],[235,231,97,152],
  [237,233,88,152],[230,230,100,157],[232,231,107,163],[237,236,99,154],
  [238,235,99,155],[226,224,99,155],[231,229,99,155],[233,231,99,155],[230,228,102,158],[234,231,98,154],
+ [234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],[234,232,99,155],
  [236,236,88,128]
 ]
 function backpack(p,g,a,dye){
@@ -379,6 +434,32 @@ function carriedBag(p,g,a,i,dye,tone){
  shade.addColorStop(0,'#301b186e');shade.addColorStop(1,'#301b1800')
  g.fillStyle=shade;g.fillRect(x-23,y-5,46,20);g.restore()
 }
+// The lower edge of each top for the dates, on its own sheet.
+const hems=[
+ [[265,504.5],[298,510.2],[331,513.7],[364,514.9],[397,513.8],[430,510.5],[464,505]],
+ [[789,502.6],[822,508.7],[855,512.4],[888,513.8],[921,512.9],[954,509.6],[987,504.1]],
+ [[257,499.5],[288,504.8],[320,507.9],[352,508.8],[383,507.5],[415,504.1],[447,498.4]],
+ [[804,502.6],[836,505.1],[868,506.6],[900,507],[932,506.3],[964,504.6],[997,501.8]],
+ [[266,509.6],[298,513.6],[331,515.9],[364,516.4],[397,515.1],[430,512.2],[463,507.5]],
+ [[788,511.2],[821,517.2],[854,520.7],[887,521.8],[920,520.5],[953,516.8],[987,510.7]],
+ [[255,512.5],[288,515.8],[322,517.9],[355,518.7],[389,518.2],[422,516.6],[456,513.6]],
+ [[793,513.4],[826,518.4],[860,521.4],[894,522.6],[927,521.7],[961,519],[995,514.3]],
+ [[257,531.8],[292,534.8],[327,536.5],[363,537.1],[398,536.6],[433,534.9],[469,532]],
+ [[784,524.6],[818,528.4],[853,530.6],[887,531.3],[922,530.6],[956,528.3],[991,524.5]]]
+// Ribbons, collars, stripes and buttons keep their own colour when the cloth is dyed.
+const mintCollar=[[[353,191],[367.5,202.5],[362.5,218],[347.5,240.5],[325.5,268.5],[297,301],[288,294]],[[286,193],[321.5,248.5],[311,262.5],[299.5,249],[288,231],[281,218],[277.5,205.5]]]
+// 1 inside a convex shape whose corners run clockwise, 0 outside, soft at the edge.
+const within=(q,x,y)=>clip(.5+Math.min(...q.map(([a,b],i)=>{const [c,d]=q[(i+1)%q.length],m=Math.hypot(c-a,d-b);return ((c-a)*(y-b)-(d-b)*(x-a))/m})))
+const topDye={
+ 16:(r,g,b,l,y)=>l<92&&b>r-8?0:y<300?1-clip((g/r-.86)/.05):1,
+ // The white collar is found by its place, because this mint is nearly as pale as the collar.
+ 17:(r,g,b,l,y,dx,x)=>clip((26-r+g)/12)*(y<305?1-Math.max(...mintCollar.map(q=>within(q,x,y))):1),
+ 20:(r,g,b,l)=>1,
+ 22:(r,g,b)=>clip((b-r-30)/30),
+ 23:(r,g,b)=>clip((b-r-20)/30),
+ 24:(r,g,b,l,y,dx)=>dx>43?1:clip((l-66)/20),
+ 25:(r,g,b,l,y,dx)=>y>372||dx>78&&dx<104&&y>326?1:clip((l-120)/40)
+}
 function dress(p,g,i,dye,small=false,held=null){
  const a=anchors(i)
  const {id,cx,scale,left,top,headX,eyes,pd,chin,waist,cuff}=a
@@ -418,6 +499,7 @@ function dress(p,g,i,dye,small=false,held=null){
      if(y>284&&dx<(y<307?4.4:2.6))return 0
     }
     if(i===13)f*=1-.27*mask.mesh(x,y)
+    if(i>15)f*=topDye[i]?.(r,g,b,v,y,dx,x)??1
     return f
    }
    if(y<306&&skinAt(a,x,y)>.46)return 0
@@ -458,6 +540,45 @@ const sockLine=[
  'M210 976H266L270 993Q305 1001 337 983L345 970H373L381 983Q402 999 446 994L451 970H505'
 ]
 const shoeMasks=new Map()
+// Shoes for the dates come without legs (Artwork/date_shoes.py). For each foot: left, right,
+// centre of the ankle, top and sole on its sheet. They stand under the ankles of the model.
+const newShoes=[
+ ["feet2",[19,152,96.5,25,323],[153,287,207.5,25,323]],
+ ["feet2",[313,446,390.5,33,323],[447,581,500.5,33,323]],
+ ["feet2",[607,739,683.5,26,323],[740,875,794.5,26,323]],
+ ["feet2",[900,1034,976,9,329],[1035,1169,1091,9,329]],
+ ["feet2",[1195,1328,1271.5,52,324],[1329,1464,1383.5,52,324]],
+ ["feet2",[1490,1623,1566.5,19,324],[1624,1759,1680,19,324]],
+ ["feet3",[19,152,97,46,290],[153,287,206.5,46,290]],
+ ["feet3",[313,446,391,46,289],[447,581,500,46,289]],
+ ["feet3",[607,740,684,45,289],[741,875,794,46,289]],
+ ["feet3",[888,1032,960,44,290],[1038,1184,1111,44,290]],
+ ["feet3",[1195,1329,1273.5,42,291],[1330,1464,1386,41,291]],
+ ["feet3",[1490,1624,1571,92,292],[1625,1759,1674.5,92,292]]]
+const newScale=.742
+// The part of each shoe that takes colour. Wheels, laces, socks and soles keep theirs.
+const shoeDye=[
+ (r,g,b,l)=>clip((l-90)/40)*clip((26-r+g)/12),(r,g,b)=>clip((r-g-24)/16)*clip((b-g+14)/8),(r,g,b,l)=>clip((34-Math.max(r,g,b)+Math.min(r,g,b))/14)*clip((230-l)/20),
+ (r,g,b)=>clip((b-g-8)/14),(r,g,b,l)=>clip((b-r+2)/12)*clip((120-l)/30),()=>1,
+ (r,g,b,l,y)=>clip((y-1122)/6)*clip((r-g-13)/8),(r,g,b,l,y)=>clip((y-1122)/6)*clip((178-l)/30),(r,g,b,l,y)=>clip((y-1122)/6)*clip((b-r+4)/10)*clip((130-l)/30),
+ ()=>1,(r,g,b)=>clip((r-b-52)/22),(r,g,b)=>clip((r-b-68)/22)
+]
+function newPair(p,g,i,dye,tone){
+ const [file,...feet]=newShoes[i-10],k=newScale
+ feet.forEach(([l,r,cx,top,sole],n)=>{
+  const y=foot-(sole-top)*k,[,a,b]=legAt(Math.min(1180,thigh+(y+4-thigh)*(ankleBare-thigh)/(ankleShod-thigh)))
+  g.drawImage(p[file],l,top-6,r-l,sole-top+9,C+(n?b:a)-(cx-l)*k,y-6*k,(r-l)*k,(sole-top+9)*k)
+ })
+ const box=[170,930,300,330]
+ let leather=(x,y,r,v,b,l)=>shoeDye[i-10](r,v,b,l,y)
+ if(i===21&&(tone||dye!==defaults[2][i])){
+  // Straps and skin are told apart once, before either takes a new colour.
+  const [x0,y0,w,h]=box.map(q=>Math.round(q*S)),px=g.getImageData(x0,y0,w,h).data
+  leather=(x,y)=>{const n=4*((Math.round(y*S)-y0)*w+Math.round(x*S)-x0);return shoeDye[11](px[n],0,px[n+2])}
+  if(tone)paintDye(g,box,toneColors[tone],0,(x,y)=>1-leather(x,y),true)
+ }
+ if(dye!==defaults[2][i])paintDye(g,box,dyes[dye],avgShoe[i],leather,false,i!==10&&i!==19)
+}
 function shoePixels(p,g,i,dye,long,tone){
  const [file,cx,start,end,sw,span,y,base,path]=wornShoes[i],h=foot-y
  const w=long?span*[1.025,.96,.986,.96,.95,.96,.97,.85,.893,.925][i]:span
@@ -571,6 +692,16 @@ function ownLegs(p,tone,shod){
  return g.canvas
 }
 function footwear(p,g,i,dye,long,tone,temp){
+ if(i>9){
+  g.save()
+  if(long){g.beginPath();g.rect(0,1107,W,153);g.clip()}
+  temp.clearRect(0,0,W,H);newPair(p,temp,i,dye,tone)
+  const top=foot-Math.max(...newShoes[i-10].slice(1).map(f=>f[4]-f[3]))*newScale
+  // The leg ends inside the shoe.
+  g.save();g.beginPath();g.rect(0,0,W,Math.max(top+16,0));g.clip();stampBuffer(g,ownLegs(p,tone,true));g.restore()
+  stampBuffer(g,temp.canvas);g.restore()
+  return
+ }
  const [file,cx,start,end,sw,span,y]=wornShoes[i]
  const [left,right,step,edge,lt,rt,lb,rb]=ankles[i],sx=span/sw,sy=(foot-y)/(end-start)
  const opening=sockLine[i]||'M0 609H1800'
@@ -628,6 +759,7 @@ function hem(p,g,i,dye,{waist,band}){
  const src=trousers[i],h=src[5]-y
  let w=src[2]*(i>9?Math.min(band,202):band)/src[4]
  if(i===6)w=470
+ if(src[6])w=src[6]
  if(i===8)w=Math.min(491,Math.max(442,w*.909))
  g.drawImage(lowerSheet(p,i),...src.slice(0,4),C-w/2,y,w,h)
  if(dye!==defaults[1][i])paintDye(g,[0,y-1,W,h+4],dyes[dye],avgBottom[i],null,false,false,lowerSoft[i])
@@ -1020,7 +1152,7 @@ export function photoStudio(p,scale=1.44,tall=1260){
   const was=[S,H];S=scale;H=tall;makeupScale(S)
   try{return fn(...a)}finally{[S,H]=was;makeupScale(S)}
  }
- return sized(()=>{const studio=drawing(p);return {compose:sized(studio.compose)}})()
+ return sized(()=>{const studio=drawing(p);let back;return {compose:sized(studio.compose),fromBehind:sized(s=>(back??=backDrawing(p))(s))}})()
 }
 function drawing(p){
  const output=stageBuffer(),layer=stageBuffer(),footLayer=stageBuffer()
@@ -1067,7 +1199,7 @@ function drawing(p){
   if(bag===8)paint(g=>object(p,g,15,C,a.eyes+236,195,206,0,accessories[8],6))
   // One set of continuous clothing layers for every look, regardless of
   // accessories. A grip may only replace the hand below the sleeve.
-  const long=[1,4,6,7,10,12,13,14].includes(j)
+  const long=[1,4,6,7,10,12,13,14,16,17,18,21,24,26,27].includes(j)
   paint(g=>{
    if(k<0)stampBuffer(g,ownLegs(p,s.tone,false))
    else footwear(p,g,k,d[2],long,s.tone,footLayer)
@@ -1088,7 +1220,14 @@ function drawing(p){
   paint(g=>{
    if(j<0)return basePlate(p,g,'shorts')
    // One waist for every top, so changing it never moves or resizes the rest. The short 저고리 needs a high one.
+   if(i>15){
+    // Under these tops the waistband starts exactly at the edge of the cloth.
+    const line=hems[i-16].map(([u,v])=>[a.left+u*a.scale,a.top+v*a.scale])
+    g.save();g.beginPath();g.moveTo(0,H);g.lineTo(0,line[0][1]);for(const q of line)g.lineTo(...q)
+    g.lineTo(W,line.at(-1)[1]);g.lineTo(W,H);g.clip()
+   }
    hem(p,g,j,d[1],{waist:i===6?a.waist:505,band:j===9&&i<0?181:200})
+   if(i>15)g.restore()
    // This skirt has an unfinished top edge, so the undershirt hangs over it.
    if(j===9&&i<0){g.clearRect(0,0,W,496);basePlate(p,g,'torso',0,440)}
    // The hem throws a soft shadow on the legs and shoes below it.
@@ -1168,10 +1307,144 @@ function drawing(p){
 }
 
 
+// Lumi from behind, for the walk to a date. The sheets come from Artwork/date_back.py: every top
+// at 1.4 units a pixel, every hairstyle twice (the second time without skin), every shoe as
+// [left,top,width,height,ankle]. Skirts and trousers are the front ones, mirrored.
+const backHair=[[0,268],[268,331],[599,278],[877,319],[1196,301],[1497,264],[1761,218],[1979,219],[2198,286],[2484,220],[2704,296]],backHairRow=474
+// Size, middle of the head on the picture and height of its top, for each hairstyle. The last is bed hair.
+const backHead=[[.52,134,21],[.52,166,21],[.5,139,-2],[.52,160,21],[.52,150,21],[.63,132,20],[.63,125,20],[.63,110,14],[.63,143,20],[.63,110,14],[.6,148,14]]
+const backShoes=[
+ [[0,0,174,226,98.5],[174,0,168,227,246]],
+ [[342,0,170,216,438],[512,0,169,217,583]],
+ [[681,0,172,271,779],[853,0,169,270,929]],
+ [[1022,0,168,493,1110],[1190,0,177,493,1272]],
+ [[1367,0,184,322,1465],[1551,0,180,322,1630.5]],
+ [[1731,0,188,211,1855],[1919,0,176,211,1986.5]],
+ [[2095,0,178,398,2191],[2273,0,177,397,2355]],
+ [[2450,0,174,207,2557.5],[2624,0,172,207,2691]],
+ [[2796,0,168,236,2898],[2964,0,172,235,3030.5]],
+ [[3136,0,181,398,3231.5],[3317,0,187,396,3402.5]],
+ [[3504,0,191,368,3624],[3695,0,177,368,3761]],
+ [[0,493,183,361,110],[183,493,176,361,249]],
+ [[359,493,180,366,467.5],[539,493,178,366,607]],
+ [[717,493,182,395,823],[899,493,178,396,969]],
+ [[1077,493,181,333,1185],[1258,493,179,333,1324]],
+ [[1437,493,180,375,1546.5],[1617,493,187,376,1685.5]],
+ [[1804,493,186,290,1922],[1990,493,180,288,2058]],
+ [[2170,493,179,289,2282.5],[2349,493,179,288,2415.5]],
+ [[2528,493,181,289,2640],[2709,493,180,287,2776.5]],
+ [[2889,493,180,293,2994],[3069,493,183,293,3138.5]],
+ [[3252,493,184,296,3365],[3436,493,179,295,3506]],
+ [[3615,493,181,237,3730],[3796,493,180,238,3860.5]]]
+// Where each top ends at the back. Nothing of a waistband shows above it.
+const backHem=[582,569,584,586,583,558,486,672,570,558,540,545,533,537,572,536,537,536,534,533,539,540,539,539,554,551]
+// The upper edge of the off-shoulder fold.
+const shoulderLine=x=>{
+ const q=[[200,320],[252,312.5],[285,306],[317,298],[349,286.5],[381,271],[420,246],[460,216]],n=Math.max(1,q.findIndex(v=>v[0]>x)),[[a,b],[c,d]]=[q[n-1],q[n]]
+ return b+(d-b)*(x-a)/(c-a)
+}
+function backDrawing(p){
+ const out=stageBuffer(),layer=stageBuffer(),flip=stageBuffer(),face=identity
+ const put=(canvas=layer.canvas)=>stampBuffer(out,canvas)
+ const paint=fn=>{layer.clearRect(0,0,W,H);fn(layer);put()}
+ const mirrored=fn=>{
+  layer.clearRect(0,0,W,H);fn(layer);flip.clearRect(0,0,W,H)
+  flip.save();flip.resetTransform();flip.translate(flip.canvas.width,0);flip.scale(-1,1);flip.drawImage(layer.canvas,0,0);flip.restore();put(flip.canvas)
+ }
+ const shadow=(canvas,dy,soft,dark)=>{
+  out.save();out.globalCompositeOperation='source-atop';out.filter=blur(soft)+' brightness(0)';out.globalAlpha=dark
+  out.drawImage(canvas,0,dy,W,H);out.restore()
+ }
+ const skin=(r,v,b,l)=>clip((l-70)/50)*clip((r-b-24)/14)*clip((r-v-10)/8)
+ return s=>{
+  out.clearRect(0,0,W,H)
+  const [i,j,k,h,hat,acc]=s.pick,d=s.colors,a=anchors(i),tone=s.tone?toneColors[s.tone]:null
+  const worn={...s.more,...acc?{[acc]:d[5]}:{}}
+  // Legs and shoes. Trousers hide everything above their hem.
+  const pair=backShoes[k],size=k<5?.834:k<10?.74:.676,top=foot-Math.max(...pair.map(q=>q[3]))*size
+  layer.clearRect(0,0,W,H);layer.save();layer.beginPath();layer.rect(0,0,W,top+16);layer.clip();stampBuffer(layer,ownLegs(p,s.tone,true));layer.restore();put()
+  paint(g=>{
+   pair.forEach(([x,y,w,t,ankle],n)=>{
+    const u=foot-t*size,[,l,r]=legAt(Math.min(1180,thigh+(u+4-thigh)*(ankleBare-thigh)/(ankleShod-thigh)))
+    g.drawImage(p.backshoes,x,y,w,t,C+(n?r:l)-(ankle-x)*size,u,w*size,t*size)
+   })
+   const low=[0,1,5,7,8,21].includes(k),box=[170,850,300,410],rim=top+([5,7,8].includes(k)?67:16),neutral=clip
+   if(tone&&low)paintDye(g,box,tone,0,(x,y,r,v,b,l)=>k===7&&y>rim+8||k===21&&r-b>76?0:skin(r,v,b,l),true)
+   if(d[2]!==defaults[2][k])paintDye(g,box,dyes[d[2]],avgShoe[k],(x,y,r,v,b,l)=>{
+    if(k>9)return k===21?shoeDye[11](r,v,b,l):k>15&&k<19?clip((y-1185)/8):shoeDye[k-10](r,v,b,l,2000)
+    if(k===1)return neutral((150-l)/30)*(1-skin(r,v,b,l))
+    if(k===2)return neutral((168-l)/25)
+    if(k===4)return neutral((l-105)/30)*neutral((40-r+v)/12)
+    return low?clip((y-rim-3)/8)*(k===8||k===5?1-skin(r,v,b,l):1):1
+   },false,k===3||k===6||k===9||k===12)
+  })
+  // Skirt or trousers.
+  mirrored(g=>{
+   hem(p,g,j,d[1],{waist:i===6?a.waist:505,band:200});g.clearRect(0,0,W,backHem[i]-14)
+   // No drawstring at the back.
+   if(j===7){const q=v=>Math.round(v*S);g.save();g.resetTransform();g.drawImage(g.canvas,q(C+30),q(505),q(54),q(190),q(C-27),q(505),q(54),q(190));g.restore()}
+  })
+  if(![1,4,6,7,10,12,13,14,16,17,18,21,24,26,27].includes(j)){
+   out.save();out.beginPath();out.rect(0,700,W,H);out.clip();shadow(flip.canvas,8,5,.34);out.restore();put(flip.canvas)
+  }
+  const n=h<0?10:h,[sx,sw]=backHair[n],[hs,mid,up]=backHead[n],hidden=hat===3||hat===4
+  const head=(g,row)=>{
+   g.drawImage(p.backhair,sx,row*backHairRow,sw,backHairRow,C-mid*hs,up,sw*hs,backHairRow*hs)
+   if(hidden){
+    // The crown is inside the hat, and a tail or a bun with it.
+    const {half,edge}=hatFit(hat,h)
+    g.save();g.globalCompositeOperation='destination-out';g.filter=blur(2);g.fillRect(-9,-60,W+18,edge+46-(hat===4?26:12));g.restore()
+    g.save();g.beginPath();g.rect(C-half+6,0,half*2-12,edge+60);g.clip()
+    g.drawImage(p.backhair,sx,row*backHairRow,sw,backHairRow,C-mid*hs,up,sw*hs,backHairRow*hs);g.restore()
+    g.clearRect(0,-60,W,edge+20-60)
+   }
+   if(h>=0&&d[3]!==defaults[3][h])paintDye(g,[150,0,340,340],hairDyes[d[3]],[42,55,53,38,44,47,43,39,55,40][h],(x,y,r,v,b,l)=>1-skin(r,v,b,l))
+   if(tone&&!row)paintDye(g,[210,60,220,200],tone,0,(x,y,r,v,b,l)=>skin(r,v,b,l),true)
+  }
+  // With her hair in a bun, loose specks below the neck go.
+  const tidyNeck=g=>{if(h===0||h===2)g.clearRect(0,210,W,H)}
+  paint(g=>{head(g,0);tidyNeck(g);g.clearRect(0,[3,22].includes(i)?192:204,W,H)})
+  const collar=[5,16,21,24].includes(i)?220:246
+  // Bare skin above the neckline. The dusty pink of cardigan 4 is close to skin, so its neckline is followed.
+  const bare=(x,y)=>i===0?y<shoulderLine(x):i===4?y<246.5-((x-C)/62)**2*13&&Math.abs(x-C)<74:y<collar&&Math.abs(x-C)<60
+  paint(g=>{
+   g.drawImage(p.backs,i%13*300,Math.floor(i/13)*410,300,410,C-210,180,420,574)
+   // The white collar band is only as wide as the neck.
+   if(i===16||i===17){g.clearRect(0,0,W,201);for(let y=201;y<221;y++){const e=36.5+(y-201)*.44;g.clearRect(0,y,C-e,1);g.clearRect(C+e,y,W,1)}
+    g.save();g.globalCompositeOperation='destination-over';g.fillStyle='#e9e4e6';g.fill(new Path2D('M285 203H355L362 220H278Z'));g.restore()}
+   if(d[0]!==defaults[0][i])paintDye(g,[C-210,180,420,574],dyes[d[0]],avgTop[i],(x,y,r,v,b,l)=>{
+    if(y>650||bare(x,y))if(skin(r,v,b,l)>.5)return 0
+    if((i===16||i===17)&&y<220&&r-v<20)return 0
+    if(i===1)return y>232&&Math.abs(x-C)<104?clip((188-l)/18):0
+    return i>15?topDye[i]?.(r,v,b,l,i===16?400:y,i===24?99:i===25&&y>372?90:0,0)??1:1
+   },false,[7,8,12].includes(i),i===13?.6:1)
+   if(tone)paintDye(g,[C-210,180,420,574],tone,0,(x,y,r,v,b,l)=>y>655||bare(x,y)?skin(r,v,b,l):0,true)
+  })
+  // Hair falls over the back of the top.
+  layer.clearRect(0,0,W,H);head(layer,1);tidyNeck(layer);shadow(layer.canvas,4,4,.3);put()
+  if(hidden)paint(g=>{
+   const {half,edge}=hatFit(hat,h),cap=hat===4,w=(half+7)*2,t=Math.min(w*(cap?293/350:295/354),edge+(cap?26:20)-3)
+   g.drawImage(p.backhats,cap?441:7,cap?9:5,cap?350:354,cap?293:295,C-w/2,edge+(cap?26:20)-t,w,t)
+   if(d[4]!==defaults[4][hat])paintDye(g,[C-110,0,220,190],dyes[d[4]],cap?52:158,null,false,true)
+  })
+  else if(hat===5||hat===8)paint(g=>object(p,g,hat===5?4:7,C,hat===5?96:100,hat===5?74:90,hat===5?62:66,0,d[4],defaults[4][hat]))
+  else if(hat)mirrored(g=>headwear(p,g,hat,d[4],{x:C,y:face.eyes,pd:face.pd},Math.max(0,h)))
+  // Of a scarf only the wrap is at the back. Its ends hang in front.
+  for(const n of [9,2])if(n in worn)mirrored(g=>{
+   styling(p,g,n,worn[n],{x:C,y:face.eyes,pd:face.pd,chin:face.chin,hair:0})
+   g.save();g.globalCompositeOperation='destination-out';g.filter=blur(1.2);g.fill(new Path2D('M0 700V240H236Q320 292 404 240H640V700Z'));g.restore()
+  })
+  if(8 in worn){paint(g=>object(p,g,15,C,a.eyes+236,195,206,0,worn[8],6));shadow(layer.canvas,5,5,.3);put()}
+  const bag=[4,5].find(v=>v in worn)
+  if(bag)mirrored(g=>carriedBag(p,g,a,bag,worn[bag],s.tone))
+  return out.canvas
+ }
+}
+
 // Generate the catalogue from the actual in-game layers, including each swatch.
 export async function makeCatalog(p,save){
  const studio=photoStudio(p)
- const shot=(c,box,w,h,q=.901)=>{
+ const shot=(c,box,w,h,q=.84)=>{
   const t=cell(w,h),g=context(t)
   const [x,y,b,d]=box
   const len=Math.min(w/b,h/d),W=b*len,H=d*len
@@ -1195,7 +1468,7 @@ export async function makeCatalog(p,save){
   const key=cats[c]+i,preview=[]
   for(let d=0;d<8;d++){
    work.clearRect(0,0,W,H)
-   const natural=defaults[c][i],q=d===natural?.911:.832
+   const natural=defaults[c][i],q=d===natural?.9:.74
    let crop,board=work.canvas
    if(c===0&&i<9){
     const src=[[49,10,356,398],[460,2,335,406],[862,10,360,398],[17,410,398,419],[450,422,354,408],[849,410,375,414],[15,841,404,400],[444,832,365,415],[845,835,385,409]][i]
@@ -1229,6 +1502,11 @@ export async function makeCatalog(p,save){
     const a=[0,4,0,i,0,0],colors=a.map((v,j)=>defaults[j][v]);colors[3]=d
     board=renderPick(a,{colors})
     crop=[201,0,238,236]
+   }else if(c===2&&i>9){
+    const [file,a,b]=newShoes[i-10],top=Math.min(a[3],b[3])-3,w=b[1]-a[0],h=Math.max(a[4],b[4])+3-top,fit=371/Math.max(w,h)
+    work.drawImage(p[file],a[0],top,w,h,320-w*fit/2,319-h*fit/2,w*fit,h*fit)
+    if(d!==natural)paintDye(work,[100,100,440,440],dyes[d],avgShoe[i],(x,y,r,v,b,l)=>shoeDye[i-10](r,v,b,l,i>15&&i<19&&y<319+h*fit*-.02?0:2000),false,i!==10&&i!==19)
+    crop=[104,103,432,432]
    }else if(c===2){
     work.drawImage(p.look5,243,974,239,270,193,206,239,270)
     if(d!==natural)paintDye(work,[160,160,350,343],dyes[d],148)

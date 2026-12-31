@@ -2,14 +2,14 @@ const fs=require('fs')
 const {finish}=require('./result-check.cjs')
 // Each line includes an outfit id tuple followed by the six swatches.
 const looks=[
- [8,8,6,8,1,3,0,5,6,1,2,2],
- [1,0,1,1,0,4,2,6,6,1,0,0],
- [5,3,4,0,0,0,7,6,7,0,0,0],
- [6,6,7,2,8,3,1,4,5,0,5,2],
- [2,7,2,3,2,0,6,6,0,7,2,0],
- [0,4,0,4,4,5,1,3,2,7,6,6],
+ [18,20,15,8,1,3,0,5,6,1,2,2],
+ [20,22,21,1,0,4,2,6,6,1,0,0],
+ [22,25,10,0,0,0,7,6,7,0,0,0],
+ [17,17,16,2,8,3,1,4,5,0,5,2],
+ [2,10,2,3,2,0,6,6,0,7,2,0],
+ [23,4,0,4,4,5,1,3,2,7,6,6],
  [4,1,5,8,0,7,4,1,7,1,0,2],
- [3,7,2,0,3,2,1,6,0,0,6,2]
+ [25,27,20,0,3,2,1,6,0,0,6,2]
 ]
 const venues=[6,2,4,5,1,3,0,7], order=[6,1,5,2,3,4,7,0]
 module.exports=async({page,click,snap,size,saved,assert})=>{
@@ -42,7 +42,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  await judge(0,false);await snap('roseFail')
  await size(390,844);await snap('mobileFail')
  await click('suggest:0')
- assert.equal(await page.locator('#items .suggested').count(),8)
+ assert.equal(await page.locator('#items .suggested').count(),6)
  await snap('mobileSuggestions')
  await size(1440,900)
  await snap('roseSuggestions')
@@ -62,7 +62,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  await judge(65,false)
  assert.equal((await saved()).best[6],100);assert.equal((await saved()).travel[6].points,100)
  assert.equal((await saved()).records[6],3)
- await act('retry','tab:0','pick:1','tab:1','pick:2','color:1')
+ await act('retry','tab:0','pick:1','tab:1','pick:12','color:1')
  await judge(75,true);await snap('pass75')
  await click('tale:6');await page.click('#story .leave')
  assert.equal((await saved()).mission,1)

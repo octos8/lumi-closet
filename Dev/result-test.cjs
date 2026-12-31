@@ -34,30 +34,33 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   ok('0 points, fail, same outfit sparkles')
   const first=await saved()
   await act('suggest:0');assert.equal(await step(),'closed')
-  assert.equal(await page.locator('#items .suggested').count(),8)
+  assert.equal(await page.locator('#items .suggested').count(),6)
   await page.waitForFunction(()=>location.hash==='')
-  ok('recommendation opens the wardrobe with 8 suggestions')
+  ok('recommendation opens the wardrobe with 6 suggestions')
   await act('pick:1');await act('tab:1');await act('pick:4');await act('tab:2');await act('pick:1')
   const dressed=(await saved()).state
   // Full reveal, watching that nothing leaks before its step.
-  await page.evaluate(()=>{window.trace=[];const r=document.querySelector('#result');const f=()=>{if(!r.hidden)trace.push({t:performance.now(),step:r.dataset.step,score:r.querySelector('.date').hidden?getComputedStyle(r.querySelector('.score')).visibility:getComputedStyle(r.querySelector('.date .score')).display==='none'?'hidden':'visible',n:r.querySelector('.score b').textContent,stamp:r.querySelector('.stamp').textContent,line:r.querySelector('.date p').textContent,mood:r.querySelector('.him .on')?.dataset.mood||'',report:r.querySelector('.resultReport').textContent,cls:r.className});requestAnimationFrame(f)};f()})
+  await page.evaluate(()=>{window.trace=[];const r=document.querySelector('#result');const f=()=>{if(!r.hidden)trace.push({t:performance.now(),step:r.dataset.step,score:r.querySelector('.date').hidden?getComputedStyle(r.querySelector('.score')).visibility:getComputedStyle(r.querySelector('.date .score')).display==='none'?'hidden':'visible',n:r.querySelector('.score b').textContent,stamp:r.querySelector('.stamp').textContent,line:r.querySelector('.date p').textContent,who:[r.querySelector('.date .him')?.hidden,r.querySelector('.date .her')?.hidden,r.querySelectorAll('.date .her>canvas:not([hidden])').length].join(),mood:r.querySelector('.him .on')?.dataset.mood||'',report:r.querySelector('.resultReport').textContent,cls:r.className});requestAnimationFrame(f)};f()})
   await act('beauty');await page.evaluate(()=>{const s=document.querySelector('[data-act="submit"]');s.click();s.click();s.click()})
   await until('morph');await page.waitForTimeout(350);await snap('04-glow')
   await page.waitForTimeout(700);await snap('05-morph');await page.waitForTimeout(600);await snap('06-morph')
-  await until('meet');await page.waitForTimeout(900);await snap('07-meet');await until('feel');await page.waitForTimeout(900);await snap('07-feel')
+  await until('walk');await page.waitForTimeout(1200);await snap('06-walk');await until('meet');await page.waitForTimeout(900);await snap('07-meet');await until('feel');await page.waitForTimeout(900);await snap('07-feel')
   await until('stamp');await page.waitForTimeout(500);await snap('08-stamp');await until('score');await page.waitForTimeout(600);await snap('08-score')
   await until('final');await page.waitForTimeout(1200);await snap('09-success')
   assert.equal(await page.locator('#result h2').innerText(),'미션 성공!')
   const trace=await page.evaluate(()=>trace)
   for(const f of trace){
    // His face comes first, then the verdict, then the points.
-   if(['wait','judge','morph','meet','notice','feel','stamp'].includes(f.step))assert.equal(f.score,'hidden')
+   if(['wait','judge','morph','walk','meet','notice','feel','stamp'].includes(f.step))assert.equal(f.score,'hidden')
    if(['meet','notice'].includes(f.step)){assert.equal(f.line,'');assert.equal(f.mood,'calm')}
+   // She walks there alone, seen from behind. He appears only when they meet.
+   if(f.step==='walk')assert.equal(f.who,'true,false,1')
+   if(f.step==='meet')assert.equal(f.who.split(',')[0],'false')
    if(f.step==='feel'){assert.ok(f.line);assert.equal(f.mood,'warm')}
-   if(['wait','judge','morph','meet','notice','feel'].includes(f.step)){assert.equal(f.stamp,'');assert.equal(f.report,'');assert.equal(f.cls.trim(),'')}
+   if(['wait','judge','morph','walk','meet','notice','feel'].includes(f.step)){assert.equal(f.stamp,'');assert.equal(f.report,'');assert.equal(f.cls.trim(),'')}
   }
   const span=s=>{const a=trace.filter(f=>f.step===s);return Math.round(a.at(-1).t-a[0].t)}
-  console.log('ms',Object.fromEntries(['wait','judge','morph','meet','notice','feel','stamp','score','pause'].map(s=>[s,span(s)])))
+  console.log('ms',Object.fromEntries(['wait','judge','morph','walk','meet','notice','feel','stamp','score','pause'].map(s=>[s,span(s)])))
   assert.equal(await stamp(page),'성공');assert.equal(await points(page),80);assert.equal(await page.locator('#result .resultShow .stars .lit').count(),2)
   assert.equal(await page.evaluate(()=>history.length),3,'one result entry for a triple click')
   ok('80 points, success, no early score or verdict, triple click submits once')
@@ -82,7 +85,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   assert.equal(await page.locator('[data-act="undo"]').isEnabled(),false,'no extra history after reload')
   ok('retry returns in the submitted outfit')
   // Forward after changing clothes: retry wears the submission again.
-  await act('tab:0');await act('pick:3');await page.goForward();await page.waitForTimeout(500)
+  await act('tab:0');await act('pick:7');await page.goForward();await page.waitForTimeout(500)
   assert.equal(await step(),'final');await act('retry')
   assert.deepEqual((await saved()).state,dressed)
   ok('retry restores the submission after later changes')
@@ -101,6 +104,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await act('tale:6');assert.equal(await page.getAttribute('#story','data-part'),'talk');await page.click('#story .leave');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
   const s1=await page.evaluate(()=>JSON.parse(localStorage.getItem('lumi.closet.start')))
   assert.equal(s1.mission,1);assert.deepEqual(s1.look.pick,dressed.pick)
+  assert.deepEqual((await saved()).state.pick,[-1,-1,...dressed.pick.slice(2)],'the picnic keeps the loafers and hangs up the rest')
   ok('mid-reveal reload, next mission stores its own starting outfit')
   // A failed photo shoot is not a failed mission.
   const best=(await saved()).best

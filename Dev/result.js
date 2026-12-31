@@ -1,10 +1,10 @@
 import {star,scenePlace} from './sky.js'
 import {stages} from './data.js'
 import {portrait,feeling} from './story.js'
-import {actor} from './walk.js'
+import {actor,stroller} from './walk.js'
 // Full-page mission result. Scoring and records stay in main.js. This file only
 // plays the reveal, so nothing about the outcome is on the page before its turn.
-const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:2700,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
+const time={judge:1050,morph:3000,glitter:1700,walk:3700,score:1500,pause:320,stamp:760,meet:2700,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
 const drop='<svg viewBox="0 0 24 24"><path d="M12 2.500C15.500 8 18 11.500 18 15a6 6 0 0 1-12 0c0-3.500 2.500-7 6-12.500Z"/></svg>'
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=v=>Math.min(1,Math.max(0,v))
@@ -27,7 +27,7 @@ export function resultPage(root,{icon,play,report,settled}){
  const stamp=$('.stamp'),tag=$('.tag'),title=$('h2'),numbers=root.querySelectorAll('.score strong b'),rows=[...root.querySelectorAll('.stars')].map(r=>[...r.children])
  const panel=$('.resultReport'),canvas=$('.dust'),g=canvas.getContext('2d'),skipper=$('.skip')
  const date=$('.date'),set=$('.set'),bg=$('.set canvas'),cast=$('.cast'),him=$('.him'),her=$('.her'),speech=$('.speech'),line=$('.speech p'),verdictStamp=$('.date .stamp')
- let scene=null,room=0,watching=false,he=null,she=null
+ let scene=null,room=0,watching=false,he=null,she=null,stroll=null
  let data=null,plan=[],index=0,from=0,frame=0,last=0,dust=[],turn=0,replaying=false,lit=0
  const count=v=>numbers.forEach(n=>n.textContent=v),light=(i,on)=>rows.forEach(r=>r[i].classList.toggle('lit',on))
 
@@ -48,7 +48,7 @@ export function resultPage(root,{icon,play,report,settled}){
  }
  // The date. The place and both people are the ones from the story.
  function closeDate(){
-  date.hidden=true;scene=null;watching=false;he?.free();she?.free();he=she=null;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
+  date.hidden=true;scene=null;watching=false;stroll?.free();stroll=null;he?.free();she?.free();he=she=null;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
   set.style.transform='';date.getAnimations({subtree:true}).forEach(a=>a.cancel())
  }
  function paintRoom(){
@@ -147,14 +147,34 @@ export function resultPage(root,{icon,play,report,settled}){
    },
    leave(){cover(1);flash.style.opacity=beam.style.opacity=0;before.style.transform=after.style.transform='';if(!data.same)tag.textContent='애프터'}
   },
+  // First she is alone, on her way there. Only then the two of them meet.
+  walk:{
+   enter(){
+    title.textContent='도윤을 만나러 가는 길'
+    date.hidden=false;cast.classList.add('single');him.hidden=true;her.hidden=false
+    go(scene.place,scene.when);play('turn')
+    for(const el of her.children)el.hidden=true
+    if(still.matches){her.append(scene.walk);return}
+    stroll=stroller(her,scene.walk,time.walk,scene.skates);stroll.tick(performance.now())
+    date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
+    bg.animate([{transform:'none'},{transform:'scale(1.09)'}],{duration:time.walk+400,easing:'linear'})
+   },
+   leave(){
+    stroll?.free();stroll=null;scene.walk.remove()
+    for(const el of her.children)el.hidden=false
+   }
+  },
   meet:{enter(){
    title.textContent='도윤을 만나러 왔어요'
+   const came=!date.hidden
    date.hidden=false;cast.classList.toggle('single',!!scene.apart);him.hidden=!!scene.apart;her.hidden=false
    go(scene.place,scene.when);play('turn')
    if(still.matches)return
-   date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
+   bg.getAnimations().forEach(a=>a.cancel())
+   if(came)fade(cast,520)
+   else date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
    // She is already there when the place comes into view, and comes a little closer to him.
-   bg.animate([{transform:'scale(1.12) translate(-3%,1%)'},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.3,.1,.3,1)'})
+   bg.animate([{transform:came?'scale(1.09)':'scale(1.12) translate(-3%,1%)'},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.3,.1,.3,1)'})
    her.animate([{opacity:0},{opacity:1}],{duration:420,delay:120,fill:'backwards'})
    if(scene.apart){she.place({y:-.012,s:.95});she.approach({},2000,100);return}
    she.place({x:.075,y:-.006,s:.98});she.approach({},1500,250)
@@ -231,7 +251,7 @@ export function resultPage(root,{icon,play,report,settled}){
    steps[name].leave?.()
    from+=length;index++;enter()
   }
-  if(!date.hidden){he?.tick(now);if(!her.hidden)she?.tick(now)}
+  if(!date.hidden){he?.tick(now);stroll?stroll.tick(now):her.hidden||she?.tick(now)}
   drawDust(dt)
   frame=root.dataset.step!=='final'||dust.length?requestAnimationFrame(loop):0
  }
@@ -267,7 +287,7 @@ export function resultPage(root,{icon,play,report,settled}){
    }
    if(scene){
     const s=scene
-    run([['judge',time.judge],morphing(),['meet',s.apart?1900:time.meet],...s.apart?[['away',time.away]]:[],['notice',time.notice],...s.moods.length>1?[['wow',time.wow]]:[],['feel',time.feel],['stamp',time.verdict],['score',still.matches?400:time.score],['pause',time.hold],['final',0]])
+    run([['judge',time.judge],morphing(),...s.walk?[['walk',still.matches?1100:time.walk]]:[],['meet',s.apart?1900:time.meet],...s.apart?[['away',time.away]]:[],['notice',time.notice],...s.moods.length>1?[['wow',time.wow]]:[],['feel',time.feel],['stamp',time.verdict],['score',still.matches?400:time.score],['pause',time.hold],['final',0]])
     return
    }
    run([['judge',time.judge],morphing(),['score',still.matches?400:time.score],['pause',time.pause],['stamp',time.stamp],['final',0]])

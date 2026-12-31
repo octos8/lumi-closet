@@ -30,7 +30,7 @@ async function main(){
     const dict={}
     await page.exposeFunction('saveEntry',(name,values)=>{dict[name]=values})
     const labels=await page.evaluate(()=>window.buildCatalog())
-    if(Object.keys(dict).length!==74||Object.values(dict).some(a=>a.length!==8)||Object.keys(labels).length!==13)throw Error('invalid catalogue')
+    if(Object.keys(dict).length!==108||Object.values(dict).some(a=>a.length!==8)||Object.keys(labels).length!==13)throw Error('invalid catalogue')
     fs.writeFileSync("styleThumbs.json",JSON.stringify(dict))
     fs.writeFileSync("fashionStickers.json",JSON.stringify(labels))
     console.log('Catalogue ready')

@@ -1,6 +1,6 @@
 // Moves a standing cutout: she and 도윤 only exist as front-view pictures, so the picture itself is bent.
 // The hips sway and the chest breathes; a leg or the arms move only for a gesture. The head is never bent.
-// They never walk: legs that step on a front view look like scurrying, so they come closer in one soft movement.
+// Facing us they never walk: legs that step on a front view look like scurrying, so they come closer in one soft movement.
 const clamp=v=>Math.min(1,Math.max(0,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v))
 const canvasOf=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
 export function puppet(source){
@@ -32,6 +32,21 @@ export function puppet(source){
  }
  draw({})
  return {canvas:out,draw}
+}
+// Lumi walks away from us, seen from behind: one foot after the other, at an easy pace. On skates she glides.
+export function stroller(figure,source,length,skates){
+ const doll=puppet(source),start=performance.now(),rate=skates?.8:1.72
+ figure.append(doll.canvas)
+ return {
+  canvas:doll.canvas,
+  tick(now){
+   const t=(now-start)*.001,k=clamp((now-start)/length),e=k*(1.25-.25*k),p=t*Math.PI*rate,w=Math.sin(p),up=v=>Math.max(0,v)**1.4
+   doll.draw(skates?{l:-.007*up(w),r:-.007*up(-w),sway:.012*w,arm:.006*w}:{l:-.017*up(w),r:-.017*up(-w),sway:.0055*w,arm:.0075*w})
+   const x=skates?.022*w:.004*w,y=-.055*e-(skates?0:.0045*Math.abs(w)),s=1.02-.2*e
+   figure.style.transform='translate(calc(-50% + var(--fig)*'+x.toFixed(4)+'),calc(var(--fig)*'+y.toFixed(4)+')) rotate('+((skates?1.3:.35)*w).toFixed(3)+'deg) scale('+s.toFixed(4)+')'
+  },
+  free(){doll.canvas.remove();figure.style.transform=''}
+ }
 }
 // t seconds after it began. dir is the direction of the other person. Distances are parts of the figure's height.
 const moods={

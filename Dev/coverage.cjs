@@ -1,12 +1,13 @@
 module.exports=async({page,click,snap,size,saved,assert})=>{
  await size(1280,800)
+ await click('missions');await click('free')
  await click('tab:6');await snap('locked')
  await click('gear:4');await click('close')
  let full=0
  for(let c=0;c<6;c++){
   await click('tab:'+c)
   const len=await page.locator('#items button').count()
-  assert.equal(len,c<2?15:c===5?13:9)
+  assert.equal(len,[25,27,21,9,9,13][c])
   // Number 9 is the locked reward and has no tile.
   for(let i of [...Array(len+1).keys()].filter(i=>i!==9||len===9&&i<9).slice(0,len)){
    const item=page.locator('[data-act="pick:'+i+'"]')

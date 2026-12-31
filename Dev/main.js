@@ -8,7 +8,7 @@ import {prepareArt,background,logo,drawTheatre as catwalk} from './sky.js'
 import {drawSky} from './sky.js'
 import {scenery,atmosphere} from './effects.js'
 import {decorate,charm} from './frames.js'
-import {missions,score,judge,order,weights,suggestion,nextMission,passLine} from './missions.js'
+import {missions,score,judge,order,weights,suggestion,nextMission,passLine,offered,tidy} from './missions.js'
 import {resultPage} from './result.js'
 import {storyPage} from './story.js'
 import {dateScene} from './date.js'
@@ -228,6 +228,8 @@ function thumbnail(c,i){
  const chosen=state.pick[c]===i?state.colors[c]:(c===5?state.more[i]:undefined)??defaults[c][i]
  return Array.isArray(handle)?handle[chosen]:handle
 }
+// Ready-made outfits that suit the date. Without a mission all of them.
+const suited=look=>[0,1,2].every(c=>offered(mission,c,look[2][c]))
 function openEditorial(){
  const [title,description,picks]=capLook
  const on=picks.every((n,c)=>n===state.pick[c]&&state.colors[c]===defaults[c][n])&&!Object.keys(state.more||{}).length
@@ -236,19 +238,19 @@ function openEditorial(){
   return '<img alt="" src="'+(Array.isArray(images)?images[defaults[c][n]]:images)+'">'
  }).join('')
  const feature='<button type="button" class="capLook" data-act="capLook" aria-pressed="'+on+'"><span class="capItems">'+items+'</span><span class="capName"><b>'+title+'</b><small>'+description+'</small></span><span class="capAction">'+(on?'착용 중'+icon('check'):'입어 보기'+icon('right'))+'</span></button>'
- popDialog('서울 룩북',feature+'<div class="fashionGrid">'+looks.map(([name,note],ix)=>
+ popDialog('서울 룩북',(suited(capLook)?feature:'')+'<div class="fashionGrid">'+looks.map(([name,note],ix)=>!suited(looks[ix])?'':
   '<button class="preset '+(state.pick.slice(0,3).every((q,j)=>q===looks[ix][2][j])?'worn':'')+'" data-act="look:'+ix+'"><img src="'+stickers['look'+ix]+'" alt="'+note+'"><b>'+name+'</b><small>'+note+'</small></button>').join('')+'</div>',true)
  dialog.classList.add('presetDialog')
 }
 function chooseLook(look){
  close();front()
- edit(()=>wearLook(state,look,defaults),'wear',true)
+ edit(()=>{wearLook(state,look,defaults);tidy(state,mission)},'wear',true)
  toast(look===capLook?'볼캡 코디를 입었어요. 화보 쇼에서 가까이 볼 수 있어요.':look[0]+' · '+look[1])
 }
 function wardrobe(){
  const count=records.slice(0,6).filter(x=>x===3).length
  const bonusActive=cat<6&&state.pick[cat]===bonus(cat)
- header(cat===6?'오비트 컬렉션 <small>'+count+' / 6</small>':cat===5?'소품 <small>한 번 더 눌러 빼기</small>':bonusActive?'나의 옷장 <small>★ '+names[cat][bonus(cat)]+' 착용 중</small>':'나의 옷장',cat===6?'spark':'hanger')
+ header(cat===6?'오비트 컬렉션 <small>'+count+' / 6</small>':cat===5?'소품 <small>한 번 더 눌러 빼기</small>':bonusActive?'나의 옷장 <small>★ '+names[cat][bonus(cat)]+' 착용 중</small>':mission>=0?'나의 옷장 <small>'+stages[missions[mission].stage]+'에 어울리는 옷</small>':'나의 옷장',cat===6?'spark':'hanger')
  html('tabs',[...categories,'treasure'].map((c,i)=>button('tab:'+i,c,titles[i]||'보상','tab'+(cat===i?' active':''),'','aria-pressed="'+(i===cat)+'"')).join(''))
  if(cat===6){
   const tiles=categories.map((k,c)=>{
@@ -262,7 +264,7 @@ function wardrobe(){
   get('items').children[focused].classList.toggle('focusDye',on)
  }else{
  html('items',names[cat].map((name,i)=>{
-  if(i===reward)return ''
+  if(i===reward||!offered(mission,cat,i))return ''
   let img=thumbnail(cat,i),focus=state.pick[cat]===i,sel=focus||cat===5&&i in state.more
   if(cat===5&&!i)name='모두 벗기'
   const pick=advice>=0&&mission>=0?missions[mission].rules[advice]:null
@@ -352,7 +354,7 @@ function randomize(){
  edit(()=>{
   let a=r(8),b=[5,6,1,4,0][r(5)]
   if(a===b)b=(a+4)%8
-  state.more={};state.pick=names.map((x,c)=>{const open=x.map((_,i)=>i).filter(i=>i!==reward||earned(c));return open[r(open.length)]})
+  state.more={};state.pick=names.map((x,c)=>{const open=x.map((_,i)=>i).filter(i=>(i!==reward||earned(c))&&offered(mission,c,i));return open[r(open.length)]})
   state.colors=[a,b,[b,5,a][r(3)],r(8),a,[a,b][r(2)]]
  },'roll',true)
 }
@@ -393,7 +395,7 @@ function downloadImage(data,prefix){
 }
 function ruleList(i,hits,active,look=state){
  return '<div class="criteria">'+missions[i].rules.map((r,j)=>{
-  const fit=hits?.[j],options=suggestion(r,earned(r.cat))
+  const fit=hits?.[j],options=suggestion(r,earned(r.cat),i)
   let label=r.why
   if(fit){
    const matched=r.ids.find(k=>look.pick[r.cat]===k||r.cat===5&&k in look.more)
@@ -466,10 +468,14 @@ function begin(i,hint=-1){
  if(moved){history=[];future=[];front()}
  mission=lastMission=i;advice=hint
  if(moved)rememberStart()
+ // Every date has its own wardrobe. What does not suit the new place goes back on the hanger.
+ const off=moved?tidy(state,i):0
+ if(off)renderer.wear()
  if(hint>=0)cat=missions[i].rules[hint].cat
  else if(cat===6)cat=0
  state.stage=missions[i].stage
  close();changeScreen('closet');save()
+ if(off)toast(stages[missions[i].stage]+'에 어울리는 옷으로 옷장을 바꿨어요.')
 }
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name
@@ -524,7 +530,9 @@ function closeResult(){
 function showResult(r,done){
  let scene=null
  // Without the meeting the page still shows the change of clothes and the score.
- if(!done)try{scene={...dateScene(r),her:renderer.figure({...copy(r.look),expression:0}),face:renderer.figure({...copy(r.look),expression:r.pass?4:5})}}catch(e){console.error(e)}
+ if(!done)try{scene={...dateScene(r),her:renderer.figure({...copy(r.look),expression:0}),face:renderer.figure({...copy(r.look),expression:r.pass?4:5}),
+  // In undershirt or bare feet she skips the walk.
+  walk:r.look.pick.slice(0,3).every(k=>k>=0)?renderer.figure(copy(r.look),true):null,skates:[4,10,11,12,13,14].includes(r.look.pick[2])}}catch(e){console.error(e)}
  return page.show(r,done,scene).catch(()=>{leaveResult();toast('결과 사진을 불러오지 못했어요. 다시 제출해 주세요.')})
 }
 async function submit(){
@@ -788,7 +796,7 @@ async function act(cmd){
  }
  case 'left':case 'right':
   if(screen==='beauty')break
-  chooseLook(stepLook(state,a==='left'?-1:1))
+  chooseLook(stepLook(state,a==='left'?-1:1,looks.filter(suited)))
   break
  case 'front':front();break
  case 'zoom':magnify(renderer.zoom()>1);play('tab');break
@@ -821,7 +829,7 @@ async function act(cmd){
  case 'replace':confirmAction('이 코디를 덮어쓸까요?','overwrite:'+i,'덮어쓰기');break
  case 'overwrite':close();addLook(i);break
  case 'view':viewLook(i);break
- case 'load':close();front();edit(()=>Object.assign(state,{more:{}},copy(book[i].state)),'wear',true);break
+ case 'load':close();front();{let off=0;edit(()=>{Object.assign(state,{more:{}},copy(book[i].state));off=tidy(state,mission)},'wear',true);if(off)toast('이 데이트에 어울리는 옷만 입었어요.')}break
  case 'remove':confirmAction('이 코디를 삭제할까요?','delete:'+i,'삭제');break
  case 'delete':book.splice(i,1);save();showBook();break
  case 'close':close();break

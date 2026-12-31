@@ -21,7 +21,7 @@ async function go(){
    }
    localStorage.setItem('lumi.closet.v1',JSON.stringify({records:Array(8).fill(3)}))
   })
-  await require('./story-open.cjs')(page)
+  await require('./story-open.cjs')(page,true)
   const touch=(...a)=>page.evaluate(list=>{for(const k of list)document.querySelector('[data-act="'+k+'"]').click()},a)
   const snap=async name=>{await page.waitForTimeout(490);await page.screenshot({path:name+'.png'})}
   const begin=Date.now()

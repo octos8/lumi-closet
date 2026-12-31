@@ -16,10 +16,10 @@ export function wearLook(s,[,,pick],defaults){
  Object.assign(s,{pick:[...pick],more:{},colors:pick.map((n,j)=>defaults[j][n]),expression:0,pose:0})
 }
 // Before any styling the arrows start at either end of the lookbook.
-export const stepLook=(s,d)=>looks[s.pick.slice(0,3).every(k=>k<0)?(d>0?0:looks.length-1):(nearestLook(s)+d+looks.length)%looks.length]
-export function nearestLook(s){
+export const stepLook=(s,d,list=looks)=>list[s.pick.slice(0,3).every(k=>k<0)?(d>0?0:list.length-1):(nearestLook(s,list)+d+list.length)%list.length]
+export function nearestLook(s,list=looks){
  let ix=0,best=-1
- for(let [i,[,,look]] of looks.entries()){
+ for(let [i,[,,look]] of list.entries()){
   const score=look.reduce((a,n,j)=>a+(s.pick[j]===n?[8,4,2,1,0,0][j]:0),0)
   if(score>best){best=score;ix=i}
  }

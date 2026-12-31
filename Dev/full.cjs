@@ -15,7 +15,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  await click('help');await click('credits');await click('close')
  await click('reset');await page.click('#story .leave')
  await click('missions');await snap('missions');await click('mission:0');await snap('brief');await click('start:0')
- await click('lookbook');await click('look:0')
+ await click('lookbook');await click('look:7')
  await click('beauty');await click('submit');await finish(page);await snap('partial');await click('retry')
  await click('tab:1');await click('pick:3');await click('color:4');await click('tab:4');await click('pick:7')
  await click('tab:5');await click('pick:3');await click('color:4')

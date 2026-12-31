@@ -1,14 +1,27 @@
 const es=require('esbuild'),assert=require('node:assert/strict'),fs=require('fs')
 process.chdir(__dirname)
-const bundle=es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export {names} from './data.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false})
+const bundle=es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export {names,reward} from './data.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false})
 const ns={}
 Function('module',bundle.outputFiles[0].text)(ns)
-const {missions,judge,suggestion,weights,passLine,order,nextMission,names}=ns.exports
+const {missions,judge,suggestion,weights,passLine,order,nextMission,names,reward,offered,tidy}=ns.exports
 assert.deepEqual(weights,[35,25,20,20])
 assert.equal(passLine,75)
 assert.equal(new Set(missions.map(a=>a.stage)).size,8)
 assert.equal(new Set(order).size,8)
 const results=[]
+// Each date has a wardrobe of its own. It always holds enough to meet every wish.
+const racks=missions.map((m,i)=>names.map((list,c)=>list.map((_,k)=>k).filter(k=>k!==reward&&offered(i,c,k))))
+for(const [i,m] of missions.entries()){
+ for(const r of m.rules)assert(suggestion(r,false,i).length>=(r.cat>3?1:3),m.name+' '+r.title)
+ for(const c of [0,1,2])assert(racks[i][c].length>=3&&racks[i][c].length<=8)
+ for(const [j,other] of racks.entries())if(j!==i)for(const c of [0,1,2])assert.notDeepEqual(racks[i][c],other[c])
+ const skates=[4,10,11,12,13,14],hanbok=[6,16,17]
+ assert(i===2?racks[i][2].every(k=>skates.includes(k)):!racks[i][2].some(k=>skates.includes(k)))
+ assert(i===3?racks[i][0].every(k=>hanbok.includes(k)):!racks[i][0].some(k=>hanbok.includes(k)))
+ const s={pick:[4,6,1,2,0,5],colors:[1,1,1,1,0,1],more:{2:3,3:2}};tidy(s,i)
+ s.pick.forEach((k,c)=>assert(offered(i,c,k)));Object.keys(s.more).forEach(k=>assert(offered(i,5,+k)))
+}
+for(const c of [0,1,2])assert.equal(new Set(racks.flatMap(r=>r[c])).size,names[c].length-1,'every garment hangs somewhere')
 for(const [i,m] of missions.entries()){
  const last={pick:[0,0,0,0,0,0],colors:[1,3,4,0,6,7],avatar:1,tone:0,more:{}}
  const categories=m.rules.map(r=>r.cat)
