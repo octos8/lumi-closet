@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),{pathToFileURL}=require('node:url')
 const {chromium}=require('playwright-core')
 process.chdir(__dirname)
-const {finish}=require('./result-check.cjs')
+const {finish,startOver}=require('./result-check.cjs')
 const file='../Lumi Closet.html',digest=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 const source=JSON.parse(fs.readFileSync('QA/portable-test.json')).profile
 const cases=[]
@@ -65,7 +65,7 @@ async function verify(channel){
   await page.reload();await launch()
   await click('missions');await click('travel')
   assert.equal(await page.locator('.tourItem .shotMini').count(),8)
-  await act('close','reset');await page.click('#story .leave');await act('tab:5','pick:0','tab:6','set','runway')
+  await act('close');await startOver(page,true);await act('tab:5','pick:0','tab:6','set','runway')
   await page.waitForSelector('body.showtime',{timeout:45000})
   await page.waitForTimeout(950)
   await page.keyboard.press('Space')

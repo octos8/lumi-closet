@@ -22,7 +22,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
   await snap('cat'+c)
  }
  console.log(full,'wearables OK')
- await click('reset');await page.click('#story .leave')
+ await require('./result-check.cjs').startOver(page,true)
  await click('missions');await click('free')
   for(const [w,h] of [[360,640],[412,915],[768,1024],[820,1000],[1024,768],[1920,1080],[2560,1080]]){
    await size(w,h);await page.waitForTimeout(200)

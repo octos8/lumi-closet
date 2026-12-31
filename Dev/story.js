@@ -225,6 +225,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  function show(){
   const s=steps[at],last=at===steps.length-1
   root.dataset.part=s.kind==='chat'?'talk':'meet'
+  $('.leave').textContent=dateAhead()>0?'채팅 건너뛰기':s.kind==='chat'?'건너뛰기':'나가기'
   if(s.line[0]==='ask'){typing(false);ask(s);return}
   if(s.kind==='chat'){
    typing(false);bubble(s.line)
@@ -259,6 +260,14 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   const b=root.dataset.part==='talk'?chatButton:sceneButton
   if(root.contains(document.activeElement)&&document.activeElement!==b&&document.activeElement!==log&&!document.activeElement.matches('.leave'))b.focus({preventScroll:true})
  }
+ // Skips the messages only. The date and the picture together still follow, and a second press leaves.
+ const dateAhead=()=>steps[at]?.kind==='chat'?steps.findIndex((s,k)=>k>at&&s.kind!=='chat'):-1
+ function skip(){
+  const to=dateAhead()
+  if(to<0){finish();return}
+  clearTimeout(timer);typing(false);asking=null;delete root.dataset.asking
+  at=to-1;advance()
+ }
  function finish(){
   const f=done;api.hide();f?.()
  }
@@ -270,7 +279,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   const pick=e.target.closest('[data-pick]')
   if(pick){answer(+pick.dataset.pick);return}
   const b=e.target.closest('[data-story]')
-  if(b?.dataset.story==='skip'){play('tap');finish()}
+  if(b?.dataset.story==='skip'){play('tap');skip()}
   else if(b||root.dataset.part==='meet')advance()
   else if(e.target.closest('.log')&&steps[at+1]?.kind==='chat')advance()
  })
@@ -301,7 +310,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    for(const s of steps)if(s.man>=0)portrait(s.man).decode().catch(()=>{})
    advance();chatButton.focus({preventScroll:true,focusVisible:false})
   },
-  next:advance,skip:finish,answer,
+  next:advance,skip,leave:finish,answer,
   hide(){clearTimeout(timer);shot=null;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
  }
  return api

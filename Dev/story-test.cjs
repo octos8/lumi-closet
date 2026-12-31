@@ -123,7 +123,19 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  // Skipping while an answer is open leaves the earlier answer as it was, and the next story still works.
  await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
  await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])
- await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.act('close')
+ // Only the messages are skipped: the date and the picture still follow. The second press leaves.
+ assert.equal(await p.getAttribute('#story','data-part'),'meet');assert.equal(await p.asking(),'');assert.equal(await p.innerText('#story .leave'),'나가기')
+ const rest=await p.walk(0);assert.ok(rest.includes(chapters[6].scene.photo[1]));assert.equal(await p.locator('.chapters').isVisible(),true)
+ assert.equal(await p.evaluate(()=>new Promise(r=>setTimeout(()=>r(location.hash),400))),'')
+ // The browser's back button closes the story and stays in the game, in the messages and on the date.
+ for(const part of ['talk','meet']){
+  await p.act('retell:6');await p.waitForFunction(()=>location.hash==='#story');if(part==='meet')await p.click('#story .leave')
+  assert.equal(await p.getAttribute('#story','data-part'),part);await p.goBack();await p.waitForFunction(()=>document.querySelector('#story').hidden)
+  assert.equal(await p.locator('.chapters').isVisible(),true);assert.ok(p.url().endsWith('.html'))
+  await p.goForward();await p.waitForFunction(()=>location.hash==='');assert.equal(await p.isVisible('#story'),false)
+ }
+ before.story=(await p.saved()).story
+ await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.click('#story .leave');await p.act('close');before.story=(await p.saved()).story
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),0)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
@@ -131,10 +143,13 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  // The first page button brings the first messages back and keeps the records.
  await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
  await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
- // Starting over opens the first messages at the first place, undressed, with every record kept. Undo brings the outfit back.
- await wear(p,(await p.saved()).mission);const worn=(await p.saved()).state;await p.act('reset');assert.equal(await p.getAttribute('#story','data-part'),'talk');assert.equal(await p.locator('dialog[open]').count(),0)
- {const s=await p.saved();assert.deepEqual([s.mission,s.state.pick.slice(0,4),s.best,s.story],[order[0],[-1,-1,-1,-1],before.best,before.story])}
- await p.click('#story .leave');await p.act('undo');assert.deepEqual((await p.saved()).state.pick,worn.pick);before.state=(await p.saved()).state
+ // Starting over asks, clears everything but the lookbook, and opens the first messages.
+ await wear(p,(await p.saved()).mission);await p.act('save');assert.equal((await p.saved()).book.length,1);const worn=await p.saved()
+ await p.act('reset');await p.act('close');assert.deepEqual(await p.saved(),worn)
+ await require('./result-check.cjs').startOver(p)
+ assert.deepEqual((await p.saved()).story,{...freshStory(),seen:[true,...Array(8).fill(false)]})
+ assert.equal(await p.locator('[data-act="undo"]').isDisabled(),true)
+ await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),7);await p.act('close');before.story=(await p.saved()).story
  // The figure in the closet is still the current outfit after the replay, and the story survives a reload.
  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.equal(await p.isVisible('#story'),false)
  assert.deepEqual((await p.saved()).story,before.story);assert.deepEqual(p.errors,[]);await p.close();console.log('OK all eight chapters')

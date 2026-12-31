@@ -12,7 +12,7 @@ import {missions,score,judge,order,weights,suggestion,nextMission,passLine,offer
 import {resultPage} from './result.js'
 import {storyPage} from './story.js'
 import {dateScene} from './date.js'
-import {intro,chapters,chapterOf,following,affection,closeness} from './tale.js'
+import {intro,chapters,chapterOf,following,affection,closeness,freshStory} from './tale.js'
 import {unlock,play,volume,volumes} from './audio.js'
 const $=s=>document.querySelector(s),get=id=>document.getElementById(id),html=(id,v)=>get(id).innerHTML=v
 const stickers=JSON.parse(get('stickers').textContent)
@@ -389,6 +389,18 @@ function revisit(i){
 function exportError(){
  popDialog('파일을 저장할 수 없어요',text('기기에 남은 공간을 확인하고 다시 시도해 주세요. 기존 기록은 유지됩니다.')+main('close','check','닫기',true))
 }
+// On a phone app the share sheet says it already. In a browser the file goes to the downloads without a word.
+function savedNote(){
+ if(window.LumiNative||!dialog.open)return
+ const b=dialog.querySelector('[data-act="download"],[data-act="tourPrint"]'),row=b?.closest('.foot')
+ if(!row)return
+ b.innerHTML=icon('check')+'<span>저장했어요</span>'
+ if(!dialog.querySelector('.savedNote')){
+  const p=document.createElement('p');p.className='savedNote';p.setAttribute('role','status');row.before(p)
+  p.textContent='사진을 저장했어요. 내려받은 파일에서 볼 수 있어요.'
+ }
+ play('save')
+}
 function downloadImage(data,prefix){
  if(window.LumiNative)return window.LumiNative.deliver(prefix,data).catch(exportError)
  const link=document.createElement('a');link.href=data;link.download=prefix+'-'+Date.now()+'.png';link.click()
@@ -433,10 +445,22 @@ function tell(i,then,again=false){
  $('main').inert=true
  get('toast').classList.remove('show')
  story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
-  $('main').inert=false
+  $('main').inert=false;stepBack('story')
   if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
   then()
  })
+ markStory()
+}
+// The browser's back button closes the story and stays in the game. Browsers skip a step made before the player has
+// touched the page, so the very first messages get theirs with the first tap.
+async function markStory(){
+ await leaving
+ if(!story.open||location.hash==='#story')return
+ if(navigator.userActivation&&!navigator.userActivation.hasBeenActive){
+  for(const type of ['click','keydown'])window.addEventListener(type,markStory,{once:true})
+  return
+ }
+ try{window.history.pushState({lumi:'story'},'','#story')}catch{}
 }
 function tellDue(i){
  const list=due(i)
@@ -547,17 +571,21 @@ async function submit(){
  try{window.history.pushState({lumi:'result'},'','#result')}catch{}
  await showResult(r,false)
 }
-// Leaving with a button also takes the result out of the way of the browser's back button.
 function leaveResult(){
- closeResult()
- if(location.hash!=='#result')return
- if(window.history.state?.lumi==='result'){
+ closeResult();stepBack('result')
+}
+// Leaving with a button also takes the page out of the way of the browser's back button.
+function stepBack(name){
+ if(location.hash!=='#'+name)return
+ if(window.history.state?.lumi===name){
   leaving=new Promise(done=>{released=()=>{released=null;done()};setTimeout(()=>released?.(),700)})
   window.history.back()
  }else window.history.replaceState(null,'',location.href.split('#')[0])
 }
 window.addEventListener('popstate',()=>{
  if(released){released();return}
+ if(story.open){if(location.hash!=='#story')story.leave();return}
+ if(location.hash==='#story')window.history.replaceState(null,'',location.href.split('#')[0])
  if(location.hash==='#result'&&lastResult&&renderer){
   if(!page.open){openResult(lastResult.mission);showResult(lastResult,lastResult.seen)}
  }else if(page.open)closeResult()
@@ -695,6 +723,19 @@ async function applyProfile(){
  close();front();renderer.wear();changeScreen('closet');resize();refitSavedPhotos();save()
  toast('기록을 불러왔어요. 코디북에서 되돌릴 수 있어요.')
 }
+function askRestart(){
+ popDialog('처음부터 다시 할까요?',text('점수와 별, 합격 앨범, 도윤과의 이야기와 호감도가 모두 지워지고 첫 채팅부터 시작해요. 지운 기록은 되돌릴 수 없어요.')+text('코디북에 저장한 코디는 그대로 남아요.')+'<div class="row foot">'+main('close','','취소',true)+main('restart','reset','처음부터')+'</div>')
+}
+function restart(){
+ Object.assign(state,fresh(),{frame:0,stage:missions[order[0]].stage})
+ records.fill(0);best.fill(0);travel.fill(null);Object.assign(tale,freshStory())
+ mission=lastMission=order[0]
+ rememberStart();lastResult=null
+ try{sessionStorage.removeItem(resultKey)}catch{}
+ history=[];future=[];advice=-1;focused=0;cat=0
+ close();front();renderer.wear();changeScreen('closet');save()
+ tell(-1,()=>{})
+}
 function viewLook(i){
  const b=book[i]
  popDialog('저장한 코디','<img class="shot sm" src="'+b.thumb+'" alt="저장한 코디">'+text(b.state.pick.map((k,c)=>itemName(c,k)).concat(Object.keys(b.state.more||{}).map(j=>names[5][j])).filter(t=>t!=='벗기').join(' · '))+'<div class="row foot">'+main('book','left','목록',true)+main('remove:'+i,'trash','삭제',true)+main('load:'+i,'hanger','입기')+'</div>')
@@ -754,8 +795,9 @@ async function act(cmd){
  case 'color':edit(()=>state.colors[cat===6?focused:cat]=i,'paint');break
  case 'undo':undo();break
  case 'redo':undo(true);break
- // Back to the very beginning: undressed, the first date, the first messages. Scores and albums stay, and undo brings the outfit back.
- case 'reset':cat=0;begin(order[0]);front();edit(()=>Object.assign(state,fresh(),{frame:0,stage:missions[order[0]].stage}),'pop',true);tell(-1,()=>{});break
+ // Back to the very beginning: undressed, the first date, the first messages, no scores. Only the lookbook and the sound stay.
+ case 'reset':askRestart();break
+ case 'restart':restart();break
  // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
  case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
  case 'random':if(screen!=='beauty')randomize();break
@@ -775,7 +817,7 @@ async function act(cmd){
   if(i&&records[i-1]<3){toast('「'+missions[i-1].name+'」 미션에서 별 3개를 모아 보세요.');break}
   edit(()=>state.frame=i,'paint');toast(i?missions[i-1].frame+' 프레임 적용':'기본 프레임 적용');break
  case 'capture':photo();break
- case 'download':downloadImage(photoData,'Lumi');break
+ case 'download':downloadImage(photoData,'Lumi');savedNote();break
  case 'travel':travelBook();break
  case 'revisit':revisit(i);break
  case 'wearBest':{
@@ -787,7 +829,7 @@ async function act(cmd){
   const target=dialog.querySelector('[data-act="tourPrint"]')
   if(!target||target.disabled)break
   target.disabled=true
-  try{const sheet=await printTravelAlbum(travel,charms);downloadImage(sheet,'Lumi-Album');play('save')}
+  try{const sheet=await printTravelAlbum(travel,charms);downloadImage(sheet,'Lumi-Album');if(window.LumiNative)play('save');else savedNote()}
   catch{popDialog('앨범 저장',text('사진을 불러오지 못했어요. 앨범을 다시 열어 주세요.')+main('travel','left','앨범으로'))}
   finally{target.disabled=false}
   break
@@ -846,7 +888,7 @@ async function init(){
  if(location.hash==='#result'){
   if(lastResult){openResult(lastResult.mission);await showResult(lastResult,lastResult.seen)}
   else window.history.replaceState(null,'',location.href.split('#')[0])
- }
+ }else if(location.hash==='#story')window.history.replaceState(null,'',location.href.split('#')[0])
  let last=clock()
  function loop(now){
   if(!document.hidden&&now-last>14){
@@ -860,7 +902,7 @@ async function init(){
  requestAnimationFrame(loop)
  window.addEventListener('resize',resize)
  window.addEventListener('lumi:nativeback',event=>{
-  if(story.open)story.skip()
+  if(story.open)story.leave()
   else if(dialog.open)close()
   else if(page.open){if(page.settled)act('retry');else page.skip()}
   else if(runway>=0)showtime(-1)
@@ -879,7 +921,7 @@ async function init(){
   keyboard=true
   unlock()
   if(story.open){
-   if(e.key==='Escape'){e.preventDefault();story.skip()}
+   if(e.key==='Escape'){e.preventDefault();story.leave()}
    else if(/^[1-3]$/.test(e.key))story.answer(e.key-1)
    else if([' ','Enter','ArrowRight'].includes(e.key)&&!e.target.closest('button')){e.preventDefault();story.next()}
    return

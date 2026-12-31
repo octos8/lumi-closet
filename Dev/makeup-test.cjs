@@ -37,7 +37,7 @@ const url=pathToFileURL(process.argv.includes('draft')?'QA/Walk/candidate.html':
   await p.act('beauty','submit');await finish(p);const made=await points(p);await p.act('retry')
   await p.act('beauty','brush:0','shade:0','brush:1','shade:0','brush:2','shade:0','brush:3','shade:0','brush:4','shade:0','submit');await finish(p)
   assert.equal(await points(p),made);assert.equal(made,100);ok('make-up does not change the score, new earrings meet the condition')
-  await p.act('retry','reset');await p.click('#story .leave');assert.deepEqual((await state()).makeup,[0,0,0,0,0]);ok('start over clears it');await p.close()
+  await p.act('retry');await require('./result-check.cjs').startOver(p);assert.deepEqual((await state()).makeup,[0,0,0,0,0]);ok('start over clears it');await p.close()
   // Every place: the reaction comes before the verdict and the score, and one tap moves one beat.
   await Promise.all([[6,1,5,2],[3,4,7,0]].map(async(list,n)=>{
    const q=await open(n?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{})

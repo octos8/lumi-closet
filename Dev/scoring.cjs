@@ -19,6 +19,12 @@ for(const [i,m] of missions.entries()){
  assert(i===2?racks[i][2].every(k=>skates.includes(k)):!racks[i][2].some(k=>skates.includes(k)))
  assert(i===3?racks[i][0].every(k=>hanbok.includes(k)):!racks[i][0].some(k=>hanbok.includes(k)))
  const s={pick:[4,6,1,2,0,5],colors:[1,1,1,1,0,1],more:{2:3,3:2}};tidy(s,i)
+ // Shoes are changed, never lost. Bare feet stay bare.
+ for(let k=0;k<names[2].length;k++){
+  const w={pick:[0,0,k,0,0,0],colors:[1,1,1,1,1,1],more:{}};tidy(w,i);assert(w.pick[2]>=0&&offered(i,2,w.pick[2]))
+  if(offered(i,2,k))assert.equal(w.pick[2],k);else if(![2,3].includes(i))assert(!m.rules.some(r=>r.cat===2&&r.ids.includes(w.pick[2])))
+ }
+ const barefoot={pick:[-1,-1,-1,-1,0,0],colors:[0,0,0,0,0,0],more:{}};tidy(barefoot,i);assert.equal(barefoot.pick[2],-1)
  s.pick.forEach((k,c)=>assert(offered(i,c,k)));Object.keys(s.more).forEach(k=>assert(offered(i,5,+k)))
 }
 for(const c of [0,1,2])assert.equal(new Set(racks.flatMap(r=>r[c])).size,names[c].length-1,'every garment hangs somewhere')

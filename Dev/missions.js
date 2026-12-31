@@ -65,10 +65,14 @@ const wardrobes=[
 ]
 // The rewards may be worn anywhere once they are won.
 export const offered=(i,cat,k)=>i<0||cat===3||k<0||k===reward||cat>3&&!k||wardrobes[i][cat<3?cat:cat-1].includes(k)
+// Nobody goes barefoot on a date because of the change of place: she gets a pair from the new wardrobe. Where the
+// date asks for certain shoes it is another pair, so the condition stays hers to find. The rink and the hanok only have
+// pairs that suit.
+const spare=i=>{const asked=missions[i].rules.find(r=>r.cat===2)?.ids||[];return wardrobes[i][2].find(k=>!asked.includes(k))??wardrobes[i][2][0]}
 // Takes off what does not belong to this date. Returns how many pieces went back on the hanger.
 export function tidy(s,i){
  let n=0
- for(const c of [0,1,2,4])if(!offered(i,c,s.pick[c])){s.pick[c]=c===4?0:bare;s.colors[c]=0;n++}
+ for(const c of [0,1,2,4])if(!offered(i,c,s.pick[c])){s.pick[c]=c===4?0:c===2?spare(i):bare;s.colors[c]=0;n++}
  for(const j of Object.keys(s.more||{}))if(!offered(i,5,+j)){delete s.more[j];n++}
  if(!offered(i,5,s.pick[5])){
   n++;const next=Object.keys(s.more||{}).at(-1)

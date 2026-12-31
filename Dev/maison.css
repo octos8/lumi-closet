@@ -217,6 +217,7 @@ h1 small{color:#976279}
 dialog h2{color:#70243f}
 dialog::backdrop{background:#310d2c78;backdrop-filter:blur(.43rem)}
 dialog p,summary{color:#775966}
+dialog .savedNote{margin:.6rem 0 0;text-align:center;font-weight:700;color:#8a3f63}
 dialog .missionList{gap:.48rem}
 .mission{padding:.523rem .642rem;border-radius:1.06rem;border:.069rem solid #f4d1d6;box-shadow:inset 0 0 0 .134rem #fffc,0 .075rem .14rem #81182b15}
 .mission:not(.active){background:linear-gradient(95deg,#fff1ee,#fff5fa)}
