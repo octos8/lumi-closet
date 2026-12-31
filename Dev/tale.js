@@ -19,7 +19,7 @@ export const intro={
  end:'얼른 꾸미러 가기'
 }
 // Outfits of 도윤: 0 knit, 1 shirt, 2 hanbok, 3 winter coat, 4 suit with flowers, 5 suit.
-// praise is where the extra line for 100 points goes. scene.man is the outfit of 도윤. then is the next place, where he is already waiting.
+// praise is where the extra line for 100 points goes. scene.man is the outfit of 도윤. then is the next place, where he is already waiting. scene.photo asks for a picture of the two together.
 export const chapters={
  6:{title:'말주변 없는 사람',sub:'헤어지고 10분 뒤',
   chat:[
@@ -34,7 +34,7 @@ export const chapters={
     [4,'그 말, 직접 듣고 싶은데요',['d','…그럼 이번엔 안 놓칠게요.']]]],
    ['d','잠깐만 거기 있어 줄래요?']],
   perfect:['d','사실 처음 봤을 때 할 말을 다 잊었어요.'],praise:5,
-  scene:{when:'잠시 뒤, 다시 쇼룸 앞',man:0,lines:[
+  scene:{when:'잠시 뒤, 다시 쇼룸 앞',man:0,photo:['d','가기 전에… 우리 사진 한 장 찍을까요?'],lines:[
    ['d','아직 있어서 다행이에요.'],
    ['l','설마 다시 돌아온 거예요?'],
    ['d','네. 이건 문자로 하면 또 고쳐 쓸 것 같아서.'],
@@ -55,7 +55,7 @@ export const chapters={
    ['l','이거 언제 찍었어요?'],
    ['d','딸기 고를 때요. 엄청 진지하셔서.']],
   perfect:['d','햇살보다 루미 씨가 더 눈에 띄던데요.'],praise:6,
-  scene:{when:'잠시 뒤, 온실 안',man:1,lines:[
+  scene:{when:'잠시 뒤, 온실 안',man:1,photo:['l','좋아요. 그 전에, 온실에서 같이 한 장 찍어요.'],lines:[
    ['l','레모네이드 고마워요. 저도 답례로 쿠키를 구워 왔는데…'],
    ['d','(상자를 열고) 별 모양이네요.'],
    ['l','원래는 하트였어요. 구우니까 저렇게 됐어요.'],
@@ -78,7 +78,7 @@ export const chapters={
     [4,'다음엔 제 손 잡고 타요',['d','…그럼 한 번 더 탈 수 있을 것 같아요.']],
     [3,'아 진짜 ㅋㅋㅋㅋ',['d','웃지 마요. 저 진짜 무서웠어요.']]]]],
   perfect:['d','노을 색이랑 옷이 꼭 맞춘 것 같았어요.'],praise:6,
-  scene:{when:'해가 다 지기 전',man:0,lines:[
+  scene:{when:'해가 다 지기 전',man:0,photo:['l','가기 전에 노을 앞에서 같이 찍어요. 이번엔 눈 꼭 뜨고요!'],lines:[
    ['l','자, 이번엔 눈 뜨고 봐요. 여긴 땅이니까.'],
    ['d','…예쁘네요.'],
    ['l','노을은 저쪽인데요?'],
@@ -101,7 +101,7 @@ export const chapters={
     [4,'우리 손 잡았을 때 나온 노래요?',['d','네. 그 노래요. 또 듣고 싶어서요.']],
     [2,'이따 직원분께 물어볼게요',['d','꼭 알려 주세요. 오늘을 기억하고 싶어서요.']]]]],
   perfect:['d','달릴 때 제일 반짝이는 사람이 루미 씨였어요.'],praise:4,
-  scene:{when:'쉬는 시간이 끝나고',man:1,lines:[
+  scene:{when:'쉬는 시간이 끝나고',man:1,photo:['l','좋아요. 그럼 오늘은 연습 삼아 한 장!'],lines:[
    ['l','어? 이제 안 넘어지네요?'],
    ['d','쉬는 시간 내내 연습했어요.'],
    ['l','문자하면서요?'],
@@ -124,7 +124,7 @@ export const chapters={
     [2,'집이 심심하지 않겠네요',['d','자주 와 주면요.']],
     [3,'답은 나왔어요?',['d','네. 오늘요.']]]]],
   perfect:['d','마당에 들어올 때, 꽃이 한 번 더 피는 줄 알았어요.'],praise:3,
-  scene:{when:'사진을 다 찍고, 한옥 마당',man:2,lines:[
+  scene:{when:'사진을 다 찍고, 한옥 마당',man:2,photo:['l','그럼 약속하는 사진, 한 장만 더 찍어요.'],lines:[
    ['d','루미 씨, 저 내일부터 지방 현장이에요. 여름이 지나야 돌아와요.'],
    ['l','…꽤 기네요.'],
    ['d','미안해요. 오늘이 너무 좋아서, 말할 때를 자꾸 미뤘어요.'],
@@ -146,7 +146,7 @@ export const chapters={
     [3,'마지막 곡 하나 남았어요',['d','그 곡, 롤러장에서 나온 노래죠? 밖에서 들려요.']],
     [4,'도윤 씨 올 때까지 안 끝낼게요',['d','롤러장에서 나온 그 노래네요. 밖에서 들려요.']]]]],
   perfect:['d','멀리서도 루미 씨인 걸 바로 알았어요.'],praise:6,
-  scene:{when:'마지막 곡이 흐르는 테라스',man:0,lines:[
+  scene:{when:'마지막 곡이 흐르는 테라스',man:0,photo:['l','약속했어요. 오늘 온 증거로 한 장 찍어요.'],lines:[
    ['l','늦었어요. 답장도, 오늘도.'],
    ['d','알아요. (숨을 고르며) 바쁘다는 말 뒤에 숨었어요. 미안해요.'],
    ['l','왜 숨었는데요?'],
@@ -168,7 +168,7 @@ export const chapters={
     [2,'어묵 맛있었어요',['d','저도요. 그런데 하려던 말은 그게 아니었어요.']]]],
    ['d','거기 있어요. 지금 갈게요.']],
   perfect:['d','눈 속에서도 제일 따뜻해 보여요.'],praise:3,
-  scene:{when:'가로등 아래, 마을 입구',man:3,lines:[
+  scene:{when:'가로등 아래, 마을 입구',man:3,photo:['d','오늘은 꼭 남겨 두고 싶어요. 같이 찍어 줄래요?'],lines:[
    ['l','또 뛰어왔어요?'],
    ['d','이건 문자로 하면 안 될 것 같아서요.'],
    ['d','말주변이 없어서 오래 연습했는데… 다 잊어버렸네요.'],
@@ -187,7 +187,7 @@ export const chapters={
    ['s','근데 앞자리에 꽃다발 들고 서 있던 사람 누구야? 손뼉을 제일 오래 치던데'],
    ['l','ㅎㅎ 지금 만나러 가']],
   with:'s',perfect:['s','오늘 네가 제일 빛났어. 진짜로.'],praise:3,
-  scene:{when:'조명이 꺼진 무대',man:4,lines:[
+  scene:{when:'조명이 꺼진 무대',man:4,photo:['l','제일 앞자리 손님, 저랑 사진 한 장 찍을래요?'],lines:[
    ['d','소개팅 날보다 더 떨렸어요. 저는 앉아만 있었는데.'],
    ['l','그 소개팅 날, 저 한 시간 전까지 자고 있었던 거 알아요?'],
    ['d','몰랐어요. 어땠는데요?'],

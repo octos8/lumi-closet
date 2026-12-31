@@ -3,6 +3,7 @@ import {missions} from './missions.js'
 import {stages} from './data.js'
 import {scenePlace} from './sky.js'
 import {actor} from './walk.js'
+import {poses,printPhoto} from './snap.js'
 // Plays one chapter: messages first, then the couple in person. It never touches scores. Answers are handed to main.js.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const art=new Map()
@@ -23,17 +24,17 @@ export const feeling=(k,mood)=>{
  return img
 }
 const signals='<svg viewBox="0 0 66 14" fill="currentColor"><rect x="0" y="8.500" width="3" height="4.500" rx=".9"/><rect x="4.700" y="6" width="3" height="7" rx=".9"/><rect x="9.400" y="3.500" width="3" height="9.500" rx=".9"/><rect x="14.100" y="1" width="3" height="12" rx=".9"/><path d="M29.500 2.200c2.900 0 5.600 1.100 7.600 3l-1.500 1.600a8.800 8.800 0 0 0-12.200 0l-1.500-1.600c2-1.900 4.700-3 7.600-3Zm0 4c1.800 0 3.500.7 4.700 1.900l-1.600 1.600a4.500 4.500 0 0 0-6.200 0l-1.600-1.600a6.700 6.700 0 0 1 4.700-1.900Zm0 3.900c.8 0 1.500.3 2 .8l-2 2.100-2-2.100c.5-.5 1.200-.8 2-.8Z"/><rect x="42.600" y="1.600" width="19.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="44.200" y="3.200" width="15" height="7.600" rx="1.900"/><path d="M63.700 5.200v3.600c.8-.3 1.300-1 1.300-1.800s-.5-1.500-1.300-1.800Z" opacity=".45"/></svg>'
-export function storyPage(root,{icon,play,love,picks,choose}){
+export function storyPage(root,{icon,play,love,picks,choose,keep}){
  const heart='<span class="love" role="img">'+icon('heart')+'<b></b><em aria-hidden="true"></em></span>'
  root.innerHTML='<div class="talk"><div class="phone"><i class="key a"></i><i class="key b"></i><i class="key c"></i><i class="key d"></i><div class="screen"><div class="status" aria-hidden="true"><b></b><i class="island"></i><span>'+signals+'</span></div><div class="caller"><i class="back" aria-hidden="true">'+icon('left')+'</i><span class="face"></span><div><strong></strong><small></small></div>'+heart+'</div>'+
   '<div class="log" role="log" aria-live="polite" tabindex="0"></div><div class="reply"><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="답장 고르기"></div></div><i class="homeBar" aria-hidden="true"></i></div></div></div>'+
-  '<div class="meet"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div><div class="place"><small></small><strong></strong>'+heart+'</div>'+
-  '<div class="speech"><b></b><p aria-live="polite" tabindex="-1"></p><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="대답 고르기"></div></div></div>'+
+  '<div class="meet"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div><div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><div class="flashlight" aria-hidden="true"></div><div class="print"></div><div class="place"><small></small><strong></strong>'+heart+'</div>'+
+  '<div class="speech"><b></b><p aria-live="polite" tabindex="-1"></p><div class="snapTools"><button type="button" data-snap="again">'+icon('camera')+'다시 찍기</button><button type="button" data-snap="keep">'+icon('download')+'사진 저장</button></div><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="대답 고르기"></div></div></div>'+
   '<button type="button" class="leave" data-story="skip">건너뛰기</button>'
  const $=s=>root.querySelector(s)
  const log=$('.log'),speech=$('.speech'),line=$('.speech p'),him=$('.him'),her=$('.her'),bg=$('canvas')
- const chatButton=$('.reply button'),sceneButton=$('.speech button')
- let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,actors=[],frame=0
+ const chatButton=$('.reply button'),sceneButton=$('.speech>button')
+ let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,actors=[],frame=0,shot=null
  function move(now){
   if(root.hidden||!actors.length){frame=0;return}
   for(const a of actors)a?.tick(now)
@@ -62,13 +63,13 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   const n=document.createElement('div');n.className='chatNote';n.textContent=words;log.append(n)
  }
  function ask(s){
-  const part=s.kind,slot=askSlot(info.i,part),box=root.querySelector(part==='chat'?'.reply .options':'.speech .options')
-  asking={part,slot,options:s.line[1],from:love()}
+  const part=s.kind,slot=s.snap?-1:askSlot(info.i,part),box=root.querySelector(part==='chat'?'.reply .options':'.speech .options')
+  asking={part,slot,snap:s.snap,options:s.line[1],from:love()}
   root.dataset.asking=part
   box.replaceChildren(...asking.options.map(([,say],k)=>{
    const b=document.createElement('button');b.type='button';b.dataset.pick=k
    const t=document.createElement('span');t.textContent=say;b.append(t)
-   if(picks()[slot]===k){const m=document.createElement('small');m.textContent='지난번 답';b.append(m)}
+   if(slot>=0&&picks()[slot]===k){const m=document.createElement('small');m.textContent='지난번 답';b.append(m)}
    return b
   }))
   log.scrollTop=log.scrollHeight
@@ -78,12 +79,72 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   const a=asking,o=a?.options[k]
   if(!o)return
   asking=null;delete root.dataset.asking
+  if(a.snap){play('tap');take(poses[k]);return}
   choose(a.slot,k)
   // In person she has just said it by choosing, so he reacts at once.
   steps.splice(at+1,0,...(a.part==='chat'?[['l',o[1]],o[2]]:[o[2]]).map(line=>({kind:a.part,line})))
   play('tap');advance()
   const b=a.part==='chat'?chatButton:sceneButton;b.focus({preventScroll:true,focusVisible:false})
   hearts(love()-a.from)
+ }
+ // The picture together: choose a pose, count down, flash, and the print slides in.
+ function expressHim(name){
+  const man=him.querySelector('img')
+  if(!man)return
+  if(!him.querySelector('[data-mood]'))him.append(...[...new Set(poses.map(p=>p.his))].map(m=>feeling(info.man,m)))
+  him.querySelectorAll('[data-mood]').forEach(im=>im.classList.toggle('on',im.dataset.mood===name))
+ }
+ function snapStage(on){
+  if(on)root.dataset.snap=on;else delete root.dataset.snap
+  if(on!=='done')$('.print').replaceChildren()
+ }
+ function ready(){
+  snapStage('ready');shot=null
+  root.dataset.speaker='';$('.speech b').textContent='찰칵!';line.textContent='어떤 포즈로 찍을까요?';speech.classList.remove('closing')
+  if(actors.length){actors[0]?.walk({x:.05},620,2);actors[1]?.walk({x:-.05},620,2);actors[0]?.react('calm');actors[1]?.react('calm')}
+  ask({kind:'scene',snap:true,line:['ask',poses.map(p=>[0,p.name])]})
+ }
+ const pause=ms=>new Promise(r=>setTimeout(r,ms))
+ async function take(pose){
+  const now=shot={pose},gone=()=>shot!==now||root.hidden,count=$('.finder b')
+  snapStage('count');line.textContent='여기 보세요!'
+  if(document.activeElement===document.body||root.contains(document.activeElement))line.focus({preventScroll:true})
+  // The first number is on screen before the new expression is drawn.
+  for(const n of [3,2,1]){
+   count.textContent=n;play('tab')
+   if(!still.matches)count.animate([{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'none',offset:.3},{opacity:1,transform:'none',offset:.75},{opacity:0,transform:'scale(.85)'}],{duration:760,fill:'forwards'})
+   if(n===3){
+    await pause(60);if(gone())return
+    try{now.lumi=info.pose(pose.her)}catch(e){console.error(e);now.lumi=info.lumi}
+   }
+   if(n===2){
+    expressHim(pose.his)
+    // The stage keeps a copy; the original is needed for the print.
+    if(actors[1]){actors[1].dress(now.lumi);actors[0].react(pose.his);actors[1].react(pose.her===2?'joy':'warm')}
+    else her.replaceChildren(now.lumi)
+   }
+   await pause(still.matches?420:760)
+   if(gone())return
+  }
+  count.textContent='';play('shutter')
+  if(!still.matches)$('.flashlight').animate([{opacity:0},{opacity:1,offset:.12},{opacity:0}],{duration:900,easing:'ease-out'})
+  const man=him.querySelector('img'),face=him.querySelector('[data-mood].on')
+  await Promise.all([face?.decode().catch(()=>{}),document.fonts.load('700 46px P','루미')])
+  if(gone())return
+  const c=now.print=printPhoto({place,man,face,lumi:now.lumi,pose,title:stages[place]})
+  c.setAttribute('role','img');c.setAttribute('aria-label',stages[place]+'에서 루미와 도윤이 함께 찍은 사진')
+  snapStage('done');$('.print').replaceChildren(c);root.dataset.speaker='d'
+  $('.speech b').textContent=people.d;line.textContent=pose.say;label(sceneButton,at===steps.length-1?info.end:'다음');sceneButton.classList.add('quiet');fitPrint()
+  if(!still.matches)c.animate([{opacity:0,transform:'translateY(18%) rotate(5deg) scale(.86)',filter:'brightness(1.9) saturate(.15)'},{opacity:1,transform:'rotate(-2deg)',filter:'brightness(1.5) saturate(.35)',offset:.35},{opacity:1,transform:'rotate(-2deg)',filter:'none'}],{duration:1500,easing:'ease-out'})
+  sceneButton.focus({preventScroll:true,focusVisible:false})
+ }
+ // The print takes the free space above the words.
+ function fitPrint(){
+  const box=$('.print'),c=box.firstChild
+  if(!c)return
+  const top=innerWidth>innerHeight*1.1?18:$('.place').getBoundingClientRect().bottom+16,room=speech.getBoundingClientRect().top-top-22
+  const h=Math.min(room,(innerWidth-56)/.8065,820)
+  box.style.top=top+(room-h)/2+'px';c.style.height=h+'px'
  }
  function bubble([who,words,sender]){
   const b=document.createElement('div')
@@ -157,7 +218,9 @@ export function storyPage(root,{icon,play,love,picks,choose}){
    label(chatButton,more?'다음':last?info.end:'만나러 가기')
    pace();return
   }
-  if(s.place!==undefined){go(s.place,s.when);cast(s.man,s.lumi)}
+  snapStage('')
+  if(s.snap){ready();return}
+  if(s.place!==undefined){info.man=s.man;go(s.place,s.when);cast(s.man,s.lumi)}
   const who=s.line[0]
   root.dataset.speaker=who
   $('.speech b').textContent=people[who]||''
@@ -171,7 +234,7 @@ export function storyPage(root,{icon,play,love,picks,choose}){
  }
  function advance(){
   clearTimeout(timer)
-  if(root.hidden||asking)return
+  if(root.hidden||asking||root.dataset.snap==='count')return
   if(steps[at+1]?.kind==='ending'){
    const [,lines,words]=steps[at+1].endings.find(e=>love()>=e[0])
    steps.splice(at+1,1,...lines.map(line=>({kind:'scene',line})),{kind:'scene',line:['',words]})
@@ -186,6 +249,8 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   const f=done;api.hide();f?.()
  }
  root.addEventListener('click',e=>{
+  const tool=e.target.closest('[data-snap]:not(#story)')?.dataset.snap
+  if(tool){play('tap');if(tool==='again')ready();else if(shot?.print)keep(shot.print.toDataURL('image/png'));return}
   const pick=e.target.closest('[data-pick]')
   if(pick){answer(+pick.dataset.pick);return}
   const b=e.target.closest('[data-story]')
@@ -193,23 +258,24 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   else if(b||root.dataset.part==='meet')advance()
   else if(e.target.closest('.log')&&steps[at+1]?.kind==='chat')advance()
  })
- window.addEventListener('resize',()=>{if(!root.hidden)paintPlace()})
+ window.addEventListener('resize',()=>{if(!root.hidden){paintPlace();fitPrint()}})
  const api={
   get open(){return !root.hidden},
   // i < 0 is the opening. look is a finished drawing of the outfit from that date.
-  async start(i,{photo='',lumi=null,perfect=false,again=false,seen=false,all=false}={},then){
+  async start(i,{photo='',lumi=null,pose=null,perfect=false,again=false,seen=false,all=false}={},then){
    const c=i<0?intro:chapters[i],to=i<0?undefined:following(i)
    const friend=c.with||'d'
-   info={photo,lumi,friend,i,end:again?'목록으로':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
+   info={photo,lumi,pose,friend,i,end:again?'목록으로':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
    const talk=[...c.chat]
    if(perfect)talk.splice(c.praise,0,c.perfect)
    steps=talk.filter(l=>l[0]!=='photo'||photo).map(line=>({kind:'chat',line}))
    if(c.scene){
     steps.push(...c.scene.lines.map((line,k)=>k?{kind:'scene',line}:{kind:'scene',line,place:missions[i].stage,when:c.scene.when,man:c.scene.man,lumi:true}))
+    if(lumi&&pose&&c.scene.photo)steps.push({kind:'scene',line:c.scene.photo},{kind:'scene',snap:true,line:['']})
     if(c.finale)steps.push({kind:'ending',endings:c.finale,line:['']})
     if(c.then)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
    }
-   done=then;at=-1;asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
+   done=then;at=-1;shot=null;snapStage('');asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
    if(perfect&&!again&&!seen)note('코디 100점! 도윤의 호감도 +'+outfitLove)
    face(friend)
    $('.caller strong').textContent=people[friend];$('.caller small').textContent=c.sub
@@ -220,7 +286,7 @@ export function storyPage(root,{icon,play,love,picks,choose}){
    advance();chatButton.focus({preventScroll:true,focusVisible:false})
   },
   next:advance,skip:finish,answer,
-  hide(){clearTimeout(timer);asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
+  hide(){clearTimeout(timer);shot=null;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
  }
  return api
 }

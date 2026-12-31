@@ -138,3 +138,34 @@
 .chapters button span{flex:1}
 .chapters button small{display:block;color:var(--muted);font-weight:560}
 @media(prefers-reduced-motion:reduce){#story *,#story{animation:none!important}}
+/* The picture together on a date */
+.finder{position:absolute;z-index:1;left:50%;bottom:calc(var(--ground) - 1.2rem);width:min(calc(var(--fig)*.86),calc(100% - 1.6rem));height:calc(var(--fig)*1.06 + 1.2rem);transform:translateX(-50%);display:none;pointer-events:none}
+#story:is([data-snap=ready],[data-snap=count]) .finder{display:block}
+.finder i{position:absolute;width:2.1rem;height:2.1rem;border:.2rem solid #fffdf9;filter:drop-shadow(0 .06rem .2rem #0007)}
+.finder i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.finder i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.finder i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.finder i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.finder b{position:absolute;inset:0;display:grid;place-items:center;font-size:min(9rem,calc(var(--fig)*.3));font-weight:850;color:#fffdf9;text-shadow:0 .2rem 1.4rem #2b1c16c9,0 0 .2rem #2b1c1680}
+.flashlight{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+.print{position:absolute;z-index:2;left:0;right:0;display:none;justify-content:center;pointer-events:none}
+#story[data-snap=done] .print{display:flex}
+.print canvas{width:auto;transform:rotate(-2deg);border-radius:.3rem;box-shadow:0 1.2rem 3.4rem #1f120d70,0 .2rem .7rem #1f120d40}
+#story[data-snap=done] .cast{opacity:0}
+#story[data-snap=done] .meet>canvas{filter:brightness(.66)}
+.cast{transition:opacity .3s}.meet>canvas{transition:filter .4s}
+.snapTools{display:none;gap:.5rem}
+#story[data-snap=done] .snapTools{display:flex;grid-column:1;align-self:end}
+#story[data-snap=done] .speech p{grid-column:1/-1}
+#story[data-snap=done] .speech>button{grid-column:2}
+#story[data-snap=count] .speech>button{display:none}
+.snapTools button{display:flex;align-items:center;gap:.4rem;border-radius:1rem;border:1px solid #d9bcc0;background:#fbf1ef;color:#702338;font-weight:680;font-size:.95rem}
+.snapTools svg{width:1.15rem;height:1.15rem;flex:none}
+#story:is([data-snap=ready],[data-snap=count]) .place .love{display:none}
+.speech{z-index:4}.place{z-index:4}
+#story[data-snap=ready] .speech .options{grid-template-columns:repeat(3,1fr)}
+@media(max-aspect-ratio:11/10){
+ #story[data-snap=done] .speech{grid-template-columns:1fr auto}
+ #story[data-snap=ready] .speech .options button{padding:.45rem .3rem}
+ .speech .snapTools button{padding:.5rem .65rem;font-size:.88rem}
+}
+@media(max-width:375px){.snapTools svg{display:none}}
+@media(orientation:landscape) and (max-height:625px){#story[data-snap=done] .speech{grid-template-columns:1fr auto auto}#story[data-snap=done] .speech p{grid-column:1}#story[data-snap=done] .speech .snapTools{grid-column:2}#story[data-snap=done] .speech>button{grid-column:3}}

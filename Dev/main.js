@@ -398,7 +398,7 @@ function ruleList(i,hits,active,look=state){
 }
 const isOpen=i=>order.indexOf(i)<=tale.open||best[i]>0||i===mission
 const love=()=>affection(tale.picks,best)
-const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()}})
+const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()},keep:data=>downloadImage(data,'Lumi')})
 function loveBar(){
  const n=love()
  return '<div class="loveBar">'+icon('heart')+'<span><strong>도윤의 호감도 '+n+'</strong><small>'+closeness(n)+'</small></span><em><i style="width:'+n+'%"></i></em></div>'
@@ -420,7 +420,7 @@ function tell(i,then,again=false){
  const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
  $('main').inert=true
  get('toast').classList.remove('show')
- story.start(i,{lumi,photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
+ story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
   $('main').inert=false
   if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
   then()

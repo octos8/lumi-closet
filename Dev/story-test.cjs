@@ -43,7 +43,7 @@ async function open(b,o={}){
   read:(k=0)=>p.evaluate(k=>{const s=document.querySelector('#story'),b=s.querySelector('.reply>button');for(let n=0;n<40&&(s.dataset.asking||b.classList.contains('quiet'));n++)s.dataset.asking?s.querySelector('.reply [data-pick="'+k+'"]').click():b.click()},k),
   asking:()=>p.evaluate(()=>document.querySelector('#story').dataset.asking||''),
   pick:k=>p.locator('#story [data-pick="'+k+'"]:visible').click(),
-  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next()}return said},
+  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();if(await p.locator('#story[data-snap=done]').count()){prints++;await p.waitForTimeout(80);assert.deepEqual(await p.fits(),[])}said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next();await p.waitForFunction(()=>document.querySelector('#story').dataset.snap!=='count')}return said},
   fits:()=>p.evaluate(()=>{const s=document.querySelector('#story'),bad=[];for(const e of s.querySelectorAll('.phone,.speech,.place,button,.love')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1))bad.push(e.className)}
    const box=s.querySelector('.speech').getBoundingClientRect(),place=s.querySelector('.place').getBoundingClientRect(),skip=s.querySelector('.leave').getBoundingClientRect()
    if(s.dataset.part==='meet'){if(place.right>skip.left)bad.push('place under skip');for(const f of s.querySelectorAll('.figure:not(:empty)>*')){const r=f.getBoundingClientRect();if(r.top<0||r.bottom>box.top+4||!r.width)bad.push('figure '+[r.top,r.bottom,box.top].map(Math.round))}
@@ -62,6 +62,7 @@ async function submit(p){
  await p.act('beauty');await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
  await p.waitForFunction(()=>document.querySelector('#result').dataset.step==='final',null,{polling:50})
 }
+let prints=0
 async function journey(b){
  const p=await open(b)
  // A brand-new player hears the phone first. The game behind it cannot be reached.
@@ -92,6 +93,8 @@ async function journey(b){
   assert.equal(await p.locator('#story .her canvas').count(),1);assert.equal(await p.locator('#story .him img').count(),1)
   const said=await p.walk(top[n*2+1],async()=>assert.deepEqual(await p.fits(),[]))
   assert.ok(said.includes(asked(i,'scene')[top[n*2+1]][2][1]))
+  // Every date has its picture of the two together.
+  assert.ok(said.includes(c.scene.photo[1]));assert.equal(prints,n+1)
   if(c.finale)assert.equal(said.at(-1),c.finale[0][2])
   assert.deepEqual((await p.saved()).story.picks.slice(0,n*2+2),top.slice(0,n*2+2))
 assert.equal((await p.saved()).story.seen[n+1],true)
@@ -107,6 +110,11 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.keyboard.press(String(low[0]+1));assert.equal(await p.asking(),'')
  let now=await p.saved();assert.equal(now.story.picks[0],low[0]);assert.deepEqual([now.best,now.records],[before.best,before.records]);await p.keyboard.press('Escape')
  assert.match(await p.innerText('.loveBar'),/호감도 98/)
+ // The picture can be taken again and saved. Leaving in the middle of the countdown is safe.
+ await p.act('missions');await p.act('chapters');await p.act('retell:7');await p.read(top[12])
+ await p.next();for(let k=0;k<20&&!await p.locator('#story[data-snap=ready]').count();k++)if(await p.asking())await p.pick(0);else await p.next()
+ await p.pick(2);await p.waitForSelector('#story[data-snap=done]');const file=p.waitForEvent('download');await p.click('[data-snap=keep]');assert.match((await file).suggestedFilename(),/^Lumi-\d+\.png$/)
+ await p.click('#story [data-snap=again]');assert.equal(await p.locator('#story .print canvas').count(),0);await p.pick(1);await p.click('#story .leave');await p.waitForTimeout(2800);assert.equal(await p.isVisible('#story'),false);await p.act('close')
  // Skipping while an answer is open leaves the earlier answer as it was, and the next story still works.
  await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
  await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])
