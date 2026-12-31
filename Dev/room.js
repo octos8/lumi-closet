@@ -106,8 +106,8 @@ export async function fittingRoom(canvas,state){
  }
  wear()
  // A separate picture of any outfit. The fitting room keeps showing its own.
- function figure(look,behind=false){
-  const from=behind?studio.fromBehind(look):studio.compose(look),c=document.createElement('canvas')
+ function figure(look){
+  const from=studio.compose(look),c=document.createElement('canvas')
   c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0)
   baseKey='';wear();return c
  }

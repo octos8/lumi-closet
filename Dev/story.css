@@ -50,7 +50,6 @@
 .figure:not(:empty):before{content:'';position:absolute;z-index:-1;left:50%;bottom:-1.3%;width:44%;height:4%;transform:translateX(-50%);background:radial-gradient(closest-side,#271a1488,#271a1433 55%,#271a1400)}
 .figure>*{display:block;height:100%;width:auto;max-width:none}
 .figure{transform-origin:50% 100%}
-.him>.moving{position:absolute;left:0;top:0;width:100%}
 /* He is about 15 cm taller than her. */
 .him.figure{height:105%;bottom:1.1%}
 .him{left:calc(50% - var(--fig)*.19)}

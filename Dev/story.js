@@ -2,7 +2,7 @@ import {people,intro,chapters,following,askSlot,outfitLove} from './tale.js'
 import {missions} from './missions.js'
 import {stages} from './data.js'
 import {scenePlace} from './sky.js'
-import {actor} from './walk.js'
+import {stand} from './walk.js'
 import {poses,printPhoto,preview} from './snap.js'
 // Plays one chapter: messages first, then the couple in person. It never touches scores. Answers are handed to main.js.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
@@ -34,13 +34,13 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  const $=s=>root.querySelector(s)
  const log=$('.log'),speech=$('.speech'),line=$('.speech p'),him=$('.him'),her=$('.her'),bg=$('canvas')
  const chatButton=$('.reply button'),sceneButton=$('.speech>button')
- let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,actors=[],frame=0,shot=null
- function move(now){
-  if(root.hidden||!actors.length){frame=0;return}
-  for(const a of actors)a?.tick(now)
-  frame=requestAnimationFrame(move)
+ let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,shot=null
+ // They change places in a soft cut.
+ function pair(his,hers){
+  stand(him,his);stand(her,hers)
+  if(!still.matches)for(const f of [him,her])f.animate([{opacity:.2},{opacity:1}],{duration:320,easing:'ease-out'})
  }
- function clear(){for(const a of actors)a?.free();actors=[];him.replaceChildren();her.replaceChildren()}
+ function clear(){stand(him);stand(her);him.replaceChildren();her.replaceChildren()}
  const label=(b,t)=>{b.innerHTML='<span></span>'+icon('right');b.firstChild.textContent=t}
  function face(who){
   const f=$('.face');f.replaceChildren();f.className='face '+who
@@ -101,7 +101,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  function ready(){
   snapStage('ready');shot=null
   root.dataset.speaker='';$('.speech b').textContent='사진 찍기';line.textContent='어떤 포즈로 찍을까요?';speech.classList.remove('closing')
-  if(actors.length){actors[0]?.approach({x:.05},900);actors[1]?.approach({x:-.05},900);actors[0]?.react('calm');actors[1]?.react('calm')}
+  pair({x:.05},{x:-.05})
   ask({kind:'scene',snap:true,line:['ask',poses.map(p=>[0,p.name])]})
   expressHim('');samples();fitCast(true)
  }
@@ -135,9 +135,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    }
    if(n===2){
     expressHim(pose.his)
-    // The stage keeps a copy; the original is needed for the print.
-    if(actors[1]){actors[1].dress(now.lumi);[0,1].forEach(i=>{actors[i]?.approach(pose.hold[i],760);actors[i]?.react(i?pose.her===2?'joy':'warm':pose.his)})}
-    else her.replaceChildren(now.lumi)
+    her.replaceChildren(now.lumi);pair(...pose.hold)
    }
    await pause(still.matches?420:760)
    if(gone())return
@@ -223,16 +221,6 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   $('.cast').classList.toggle('single',man<0||!lumi||!info.lumi)
   if(still.matches)return
   $('.cast').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
-  // They already stand together and lean in a little.
-  const both=man>=0&&lumi&&info.lumi,enter=(box,dir)=>{
-   const a=actor(box,box.firstChild,dir);a.place({x:both?-.035*dir:0,y:-.004,s:.985});a.approach({},1300);return a
-  }
-  const start=()=>{
-   actors=[him.firstChild&&enter(him,1),her.firstChild&&enter(her,-1)]
-   if(!frame)frame=requestAnimationFrame(move)
-  }
-  const photo=him.querySelector('img')
-  if(photo&&!photo.complete)photo.decode().then(()=>{if(him.contains(photo))start()},()=>{});else start()
  }
  function show(){
   const s=steps[at],last=at===steps.length-1
@@ -253,7 +241,6 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   $('.speech b').textContent=people[who]||''
   line.textContent=s.line[1]
   speech.classList.toggle('closing',!who)
-  if(s.place===undefined)actors[who==='d'?0:who==='l'?1:2]?.react('talk')
   if(!still.matches)line.animate([{opacity:0,transform:'translateY(.35rem)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})
   label(sceneButton,last?info.end:'다음')
   sceneButton.classList.toggle('quiet',!last)

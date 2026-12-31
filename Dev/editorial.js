@@ -1152,7 +1152,7 @@ export function photoStudio(p,scale=1.44,tall=1260){
   const was=[S,H];S=scale;H=tall;makeupScale(S)
   try{return fn(...a)}finally{[S,H]=was;makeupScale(S)}
  }
- return sized(()=>{const studio=drawing(p);let back;return {compose:sized(studio.compose),fromBehind:sized(s=>(back??=backDrawing(p))(s))}})()
+ return sized(()=>{const studio=drawing(p);return {compose:sized(studio.compose)}})()
 }
 function drawing(p){
  const output=stageBuffer(),layer=stageBuffer(),footLayer=stageBuffer()
@@ -1306,140 +1306,6 @@ function drawing(p){
  return {compose}
 }
 
-
-// Lumi from behind, for the walk to a date. The sheets come from Artwork/date_back.py: every top
-// at 1.4 units a pixel, every hairstyle twice (the second time without skin), every shoe as
-// [left,top,width,height,ankle]. Skirts and trousers are the front ones, mirrored.
-const backHair=[[0,268],[268,331],[599,278],[877,319],[1196,301],[1497,264],[1761,218],[1979,219],[2198,286],[2484,220],[2704,296]],backHairRow=474
-// Size, middle of the head on the picture and height of its top, for each hairstyle. The last is bed hair.
-const backHead=[[.52,134,21],[.52,166,21],[.5,139,-2],[.52,160,21],[.52,150,21],[.63,132,20],[.63,125,20],[.63,110,14],[.63,143,20],[.63,110,14],[.6,148,14]]
-const backShoes=[
- [[0,0,174,226,98.5],[174,0,168,227,246]],
- [[342,0,170,216,438],[512,0,169,217,583]],
- [[681,0,172,271,779],[853,0,169,270,929]],
- [[1022,0,168,493,1110],[1190,0,177,493,1272]],
- [[1367,0,184,322,1465],[1551,0,180,322,1630.5]],
- [[1731,0,188,211,1855],[1919,0,176,211,1986.5]],
- [[2095,0,178,398,2191],[2273,0,177,397,2355]],
- [[2450,0,174,207,2557.5],[2624,0,172,207,2691]],
- [[2796,0,168,236,2898],[2964,0,172,235,3030.5]],
- [[3136,0,181,398,3231.5],[3317,0,187,396,3402.5]],
- [[3504,0,191,368,3624],[3695,0,177,368,3761]],
- [[0,493,183,361,110],[183,493,176,361,249]],
- [[359,493,180,366,467.5],[539,493,178,366,607]],
- [[717,493,182,395,823],[899,493,178,396,969]],
- [[1077,493,181,333,1185],[1258,493,179,333,1324]],
- [[1437,493,180,375,1546.5],[1617,493,187,376,1685.5]],
- [[1804,493,186,290,1922],[1990,493,180,288,2058]],
- [[2170,493,179,289,2282.5],[2349,493,179,288,2415.5]],
- [[2528,493,181,289,2640],[2709,493,180,287,2776.5]],
- [[2889,493,180,293,2994],[3069,493,183,293,3138.5]],
- [[3252,493,184,296,3365],[3436,493,179,295,3506]],
- [[3615,493,181,237,3730],[3796,493,180,238,3860.5]]]
-// Where each top ends at the back. Nothing of a waistband shows above it.
-const backHem=[582,569,584,586,583,558,486,672,570,558,540,545,533,537,572,536,537,536,534,533,539,540,539,539,554,551]
-// The upper edge of the off-shoulder fold.
-const shoulderLine=x=>{
- const q=[[200,320],[252,312.5],[285,306],[317,298],[349,286.5],[381,271],[420,246],[460,216]],n=Math.max(1,q.findIndex(v=>v[0]>x)),[[a,b],[c,d]]=[q[n-1],q[n]]
- return b+(d-b)*(x-a)/(c-a)
-}
-function backDrawing(p){
- const out=stageBuffer(),layer=stageBuffer(),flip=stageBuffer(),face=identity
- const put=(canvas=layer.canvas)=>stampBuffer(out,canvas)
- const paint=fn=>{layer.clearRect(0,0,W,H);fn(layer);put()}
- const mirrored=fn=>{
-  layer.clearRect(0,0,W,H);fn(layer);flip.clearRect(0,0,W,H)
-  flip.save();flip.resetTransform();flip.translate(flip.canvas.width,0);flip.scale(-1,1);flip.drawImage(layer.canvas,0,0);flip.restore();put(flip.canvas)
- }
- const shadow=(canvas,dy,soft,dark)=>{
-  out.save();out.globalCompositeOperation='source-atop';out.filter=blur(soft)+' brightness(0)';out.globalAlpha=dark
-  out.drawImage(canvas,0,dy,W,H);out.restore()
- }
- const skin=(r,v,b,l)=>clip((l-70)/50)*clip((r-b-24)/14)*clip((r-v-10)/8)
- return s=>{
-  out.clearRect(0,0,W,H)
-  const [i,j,k,h,hat,acc]=s.pick,d=s.colors,a=anchors(i),tone=s.tone?toneColors[s.tone]:null
-  const worn={...s.more,...acc?{[acc]:d[5]}:{}}
-  // Legs and shoes. Trousers hide everything above their hem.
-  const pair=backShoes[k],size=k<5?.834:k<10?.74:.676,top=foot-Math.max(...pair.map(q=>q[3]))*size
-  layer.clearRect(0,0,W,H);layer.save();layer.beginPath();layer.rect(0,0,W,top+16);layer.clip();stampBuffer(layer,ownLegs(p,s.tone,true));layer.restore();put()
-  paint(g=>{
-   pair.forEach(([x,y,w,t,ankle],n)=>{
-    const u=foot-t*size,[,l,r]=legAt(Math.min(1180,thigh+(u+4-thigh)*(ankleBare-thigh)/(ankleShod-thigh)))
-    g.drawImage(p.backshoes,x,y,w,t,C+(n?r:l)-(ankle-x)*size,u,w*size,t*size)
-   })
-   const low=[0,1,5,7,8,21].includes(k),box=[170,850,300,410],rim=top+([5,7,8].includes(k)?67:16),neutral=clip
-   if(tone&&low)paintDye(g,box,tone,0,(x,y,r,v,b,l)=>k===7&&y>rim+8||k===21&&r-b>76?0:skin(r,v,b,l),true)
-   if(d[2]!==defaults[2][k])paintDye(g,box,dyes[d[2]],avgShoe[k],(x,y,r,v,b,l)=>{
-    if(k>9)return k===21?shoeDye[11](r,v,b,l):k>15&&k<19?clip((y-1185)/8):shoeDye[k-10](r,v,b,l,2000)
-    if(k===1)return neutral((150-l)/30)*(1-skin(r,v,b,l))
-    if(k===2)return neutral((168-l)/25)
-    if(k===4)return neutral((l-105)/30)*neutral((40-r+v)/12)
-    return low?clip((y-rim-3)/8)*(k===8||k===5?1-skin(r,v,b,l):1):1
-   },false,k===3||k===6||k===9||k===12)
-  })
-  // Skirt or trousers.
-  mirrored(g=>{
-   hem(p,g,j,d[1],{waist:i===6?a.waist:505,band:200});g.clearRect(0,0,W,backHem[i]-14)
-   // No drawstring at the back.
-   if(j===7){const q=v=>Math.round(v*S);g.save();g.resetTransform();g.drawImage(g.canvas,q(C+30),q(505),q(54),q(190),q(C-27),q(505),q(54),q(190));g.restore()}
-  })
-  if(![1,4,6,7,10,12,13,14,16,17,18,21,24,26,27].includes(j)){
-   out.save();out.beginPath();out.rect(0,700,W,H);out.clip();shadow(flip.canvas,8,5,.34);out.restore();put(flip.canvas)
-  }
-  const n=h<0?10:h,[sx,sw]=backHair[n],[hs,mid,up]=backHead[n],hidden=hat===3||hat===4
-  const head=(g,row)=>{
-   g.drawImage(p.backhair,sx,row*backHairRow,sw,backHairRow,C-mid*hs,up,sw*hs,backHairRow*hs)
-   if(hidden){
-    // The crown is inside the hat, and a tail or a bun with it.
-    const {half,edge}=hatFit(hat,h)
-    g.save();g.globalCompositeOperation='destination-out';g.filter=blur(2);g.fillRect(-9,-60,W+18,edge+46-(hat===4?26:12));g.restore()
-    g.save();g.beginPath();g.rect(C-half+6,0,half*2-12,edge+60);g.clip()
-    g.drawImage(p.backhair,sx,row*backHairRow,sw,backHairRow,C-mid*hs,up,sw*hs,backHairRow*hs);g.restore()
-    g.clearRect(0,-60,W,edge+20-60)
-   }
-   if(h>=0&&d[3]!==defaults[3][h])paintDye(g,[150,0,340,340],hairDyes[d[3]],[42,55,53,38,44,47,43,39,55,40][h],(x,y,r,v,b,l)=>1-skin(r,v,b,l))
-   if(tone&&!row)paintDye(g,[210,60,220,200],tone,0,(x,y,r,v,b,l)=>skin(r,v,b,l),true)
-  }
-  // With her hair in a bun, loose specks below the neck go.
-  const tidyNeck=g=>{if(h===0||h===2)g.clearRect(0,210,W,H)}
-  paint(g=>{head(g,0);tidyNeck(g);g.clearRect(0,[3,22].includes(i)?192:204,W,H)})
-  const collar=[5,16,21,24].includes(i)?220:246
-  // Bare skin above the neckline. The dusty pink of cardigan 4 is close to skin, so its neckline is followed.
-  const bare=(x,y)=>i===0?y<shoulderLine(x):i===4?y<246.5-((x-C)/62)**2*13&&Math.abs(x-C)<74:y<collar&&Math.abs(x-C)<60
-  paint(g=>{
-   g.drawImage(p.backs,i%13*300,Math.floor(i/13)*410,300,410,C-210,180,420,574)
-   // The white collar band is only as wide as the neck.
-   if(i===16||i===17){g.clearRect(0,0,W,201);for(let y=201;y<221;y++){const e=36.5+(y-201)*.44;g.clearRect(0,y,C-e,1);g.clearRect(C+e,y,W,1)}
-    g.save();g.globalCompositeOperation='destination-over';g.fillStyle='#e9e4e6';g.fill(new Path2D('M285 203H355L362 220H278Z'));g.restore()}
-   if(d[0]!==defaults[0][i])paintDye(g,[C-210,180,420,574],dyes[d[0]],avgTop[i],(x,y,r,v,b,l)=>{
-    if(y>650||bare(x,y))if(skin(r,v,b,l)>.5)return 0
-    if((i===16||i===17)&&y<220&&r-v<20)return 0
-    if(i===1)return y>232&&Math.abs(x-C)<104?clip((188-l)/18):0
-    return i>15?topDye[i]?.(r,v,b,l,i===16?400:y,i===24?99:i===25&&y>372?90:0,0)??1:1
-   },false,[7,8,12].includes(i),i===13?.6:1)
-   if(tone)paintDye(g,[C-210,180,420,574],tone,0,(x,y,r,v,b,l)=>y>655||bare(x,y)?skin(r,v,b,l):0,true)
-  })
-  // Hair falls over the back of the top.
-  layer.clearRect(0,0,W,H);head(layer,1);tidyNeck(layer);shadow(layer.canvas,4,4,.3);put()
-  if(hidden)paint(g=>{
-   const {half,edge}=hatFit(hat,h),cap=hat===4,w=(half+7)*2,t=Math.min(w*(cap?293/350:295/354),edge+(cap?26:20)-3)
-   g.drawImage(p.backhats,cap?441:7,cap?9:5,cap?350:354,cap?293:295,C-w/2,edge+(cap?26:20)-t,w,t)
-   if(d[4]!==defaults[4][hat])paintDye(g,[C-110,0,220,190],dyes[d[4]],cap?52:158,null,false,true)
-  })
-  else if(hat===5||hat===8)paint(g=>object(p,g,hat===5?4:7,C,hat===5?96:100,hat===5?74:90,hat===5?62:66,0,d[4],defaults[4][hat]))
-  else if(hat)mirrored(g=>headwear(p,g,hat,d[4],{x:C,y:face.eyes,pd:face.pd},Math.max(0,h)))
-  // Of a scarf only the wrap is at the back. Its ends hang in front.
-  for(const n of [9,2])if(n in worn)mirrored(g=>{
-   styling(p,g,n,worn[n],{x:C,y:face.eyes,pd:face.pd,chin:face.chin,hair:0})
-   g.save();g.globalCompositeOperation='destination-out';g.filter=blur(1.2);g.fill(new Path2D('M0 700V240H236Q320 292 404 240H640V700Z'));g.restore()
-  })
-  if(8 in worn){paint(g=>object(p,g,15,C,a.eyes+236,195,206,0,worn[8],6));shadow(layer.canvas,5,5,.3);put()}
-  const bag=[4,5].find(v=>v in worn)
-  if(bag)mirrored(g=>carriedBag(p,g,a,bag,worn[bag],s.tone))
-  return out.canvas
- }
-}
 
 // Generate the catalogue from the actual in-game layers, including each swatch.
 export async function makeCatalog(p,save){

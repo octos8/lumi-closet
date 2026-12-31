@@ -1,15 +1,14 @@
 import {scenePlace} from './sky.js'
-import {puppet} from './walk.js'
 // The picture the two take together on a date, printed as an instant photo.
-// Both only exist as front-view cutouts, so a pose is made of the framing, the distance, a lean and bent legs.
+// Both only exist as front-view cutouts, so a pose is made of the framing, the distance and a small lean.
 // her: 루미's expression, his: 도윤's, say: his words when he sees it. hold: where they stand while the camera counts.
 // frame: how much of a figure fits the height, and where the ground of the picture is below its top edge.
-// x and y are parts of a figure's height, turn is in degrees about the hips, up is the height of a jump.
+// x and y are parts of a figure's height, turn is in degrees about the hips.
 export const poses=[
  {name:'다정하게',her:4,his:'warm',say:'잘 나왔어요. 이건 꼭 간직할게요.',
   frame:.47,head:.1,man:{x:-.066,s:1.04,turn:2.6},lumi:{x:.082,s:1,turn:-4.4},hold:[{x:.09},{x:-.09}]},
- {name:'폴짝 점프',her:2,his:'joy',say:'하나, 둘, 셋! 우리 진짜 동시에 뛰었어요.',
-  frame:1.34,head:.135,man:{x:-.21,s:1.03,turn:-5,l:-.1,r:-.055,arm:-.02,up:.1},lumi:{x:.21,s:1,turn:6,l:-.05,r:-.105,arm:-.02,up:.125},hold:[{x:-.02},{x:.02}]},
+ {name:'나란히 전신',her:2,his:'joy',say:'오늘 옷이 다 나왔네요. 우리 꽤 잘 어울리는데요?',
+  frame:1.2,head:.075,man:{x:-.125,s:1.03,turn:0},lumi:{x:.135,s:1,turn:0,y:.015},hold:[{x:.06},{x:-.06}]},
  {name:'셀카 장난',her:1,his:'wow',say:'잠깐만요, 저만 놀란 얼굴이잖아요!',
   frame:.52,head:.25,man:{x:-.154,s:1.02,turn:5.5,y:-.03},lumi:{x:.143,s:1.62,turn:-5,y:.55},hold:[{x:.12,s:.98},{x:-.03,y:.03,s:1.06}]}
 ]
@@ -28,17 +27,15 @@ function couple(g,w,h,{place,man,face,lumi,pose},soft){
  const m=him.getContext('2d');m.imageSmoothingQuality='high';m.drawImage(man,0,0,him.width,him.height)
  if(face)m.drawImage(face,him.width*.39574,him.height*.04677,him.width*.21277,him.height*.08548)
  const stand=(source,p)=>{
-  const x=w/2+p.x*tall,t=tall*p.s,up=(p.up||0)*tall
-  let from=source
-  if(p.l||p.r){const doll=puppet(source);doll.draw(p);from=doll.canvas}
-  if(up){
-   // In the air the shadow stays on the ground.
-   g.save();g.translate(x,feet+tall*.012);g.scale(1,.16);const r=tall*.15,s=g.createRadialGradient(0,0,0,0,0,r);s.addColorStop(0,'#2a191480');s.addColorStop(1,'#2a191400');g.fillStyle=s;g.fillRect(-r,-r,2*r,2*r);g.restore()
+  const x=w/2+p.x*tall,t=tall*p.s
+  if(wide){
+   // Their feet are in the picture, so they stand on their shadows.
+   g.save();g.translate(x,feet+tall*.001);g.scale(1,.14);const r=tall*.15,s=g.createRadialGradient(0,0,0,0,0,r);s.addColorStop(0,'#2a191480');s.addColorStop(1,'#2a191400');g.fillStyle=s;g.fillRect(-r,-r,2*r,2*r);g.restore()
   }
   // A lean turns about the hips, so the bodies stay together and the heads move.
   const pivot=t*.52
-  g.save();g.translate(x,feet-up+(p.y||0)*tall-pivot);g.rotate(p.turn*Math.PI/180);g.shadowColor='#2a191455';g.shadowBlur=w*.03;g.shadowOffsetY=w*.009
-  const s=t*from.width/from.height;g.drawImage(from,-s/2,pivot-t,s,t);g.restore()
+  g.save();g.translate(x,feet+(p.y||0)*tall-pivot);g.rotate(p.turn*Math.PI/180);g.shadowColor='#2a191455';g.shadowBlur=w*.03;g.shadowOffsetY=w*.009
+  const s=t*source.width/source.height;g.drawImage(source,-s/2,pivot-t,s,t);g.restore()
  }
  stand(him,pose.man);stand(lumi,pose.lumi)
  // A touch of evening-out, darker towards the corners.
