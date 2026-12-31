@@ -56,6 +56,9 @@
 .rule strong small{display:inline-block;margin-left:.42rem;font-size:.67rem;background:#ffd49a;color:#80341d;padding:.12rem .376rem;border-radius:.45rem;vertical-align:.089rem}
 .rule>span>small{font-size:.801rem;font-weight:610;line-height:1.345;word-break:keep-all;opacity:.903}
 .rule>svg{width:1.17rem;height:1.17rem}
+/* Before the hint: only what he hopes for, no points. */
+.criteria.plain .rule>b svg{width:1.4rem;height:1.4rem}
+.criteria.plain+button{width:100%;margin-top:.7rem}
 .rule.yes{background:#e7f6ee;border-color:#c4e6d7;color:#156751}
 .rule.yes>b{color:#137658}
 .rule.miss{background:#fff1e6;color:#8b413a}

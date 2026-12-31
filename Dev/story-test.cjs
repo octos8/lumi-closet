@@ -36,14 +36,14 @@ async function open(b,o={}){
  const p=await b.newPage({viewport:{width:1280,height:800},...o}),errors=[]
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000)
  await p.goto(url);await p.waitForSelector('#loading',{state:'detached'})
- return Object.assign(p,{errors,act:a=>p.evaluate(a=>{const e=[...document.querySelectorAll('[data-act="'+a+'"]')].at(-1);if(!e)throw new Error('missing '+a);e.click()},a),
+ return Object.assign(p,{errors,prints:0,act:a=>p.evaluate(a=>{const e=[...document.querySelectorAll('[data-act="'+a+'"]')].at(-1);if(!e)throw new Error('missing '+a);e.click()},a),
   saved:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),
   next:()=>p.locator('#story [data-story="next"]:visible').click(),
   // The conversation also moves on by itself, so stop exactly at the last message.
   read:(k=0)=>p.evaluate(k=>{const s=document.querySelector('#story'),b=s.querySelector('.reply>button');for(let n=0;n<40&&(s.dataset.asking||b.classList.contains('quiet'));n++)s.dataset.asking?s.querySelector('.reply [data-pick="'+k+'"]').click():b.click()},k),
   asking:()=>p.evaluate(()=>document.querySelector('#story').dataset.asking||''),
   pick:k=>p.locator('#story [data-pick="'+k+'"]:visible').click(),
-  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();if(await p.locator('#story[data-snap=done]').count()){prints++;await p.waitForTimeout(80);assert.deepEqual(await p.fits(),[])}said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next();await p.waitForFunction(()=>document.querySelector('#story').dataset.snap!=='count')}return said},
+  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();if(await p.locator('#story[data-snap=done]').count()){p.prints++;await p.waitForTimeout(80);assert.deepEqual(await p.fits(),[])}said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next();await p.waitForFunction(()=>document.querySelector('#story').dataset.snap!=='count')}return said},
   fits:()=>p.evaluate(()=>{const s=document.querySelector('#story'),bad=[];for(const e of s.querySelectorAll('.phone,.speech,.place,button,.love')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1))bad.push(e.className)}
    const box=s.querySelector('.speech').getBoundingClientRect(),place=s.querySelector('.place').getBoundingClientRect(),skip=s.querySelector('.leave').getBoundingClientRect()
    if(s.dataset.part==='meet'){if(place.right>skip.left)bad.push('place under skip');for(const f of s.querySelectorAll('.figure:not(:empty)>*')){const r=f.getBoundingClientRect();if(r.top<0||r.bottom>box.top+4||!r.width)bad.push('figure '+[r.top,r.bottom,box.top].map(Math.round))}
@@ -63,7 +63,6 @@ async function submit(p){
  await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
  await p.waitForFunction(()=>document.querySelector('#result').dataset.step==='final',null,{polling:50})
 }
-let prints=0
 async function journey(b){
  const p=await open(b)
  // A brand-new player hears the phone first. The game behind it cannot be reached.
@@ -95,14 +94,24 @@ async function journey(b){
   assert.ok((await p.locator('#story .log').innerText()).includes(c.perfect[1]))
   await p.next();assert.equal(await p.getAttribute('#story','data-part'),'meet')
   assert.equal(await p.locator('#story .her canvas').count(),1);assert.equal(await p.locator('#story .him img').count(),1)
+  // Back asks before the date is lost. Going on keeps the place, and the back button works again.
+  if(!n)for(let k=0;k<2;k++){
+   await p.waitForFunction(()=>location.hash==='#story');await p.goBack();await p.waitForSelector('dialog[open]');assert.match(await p.innerText('#dlgTitle'),/그만 볼까요/);assert.equal(await p.isVisible('#story'),true)
+   const line=await p.innerText('#story .speech p');await p.click('dialog .foot [data-act="close"]');await p.waitForFunction(()=>location.hash==='#story');assert.equal(await p.innerText('#story .speech p'),line)
+  }
   const said=await p.walk(top[n*2+1],async()=>assert.deepEqual(await p.fits(),[]))
   assert.ok(said.includes(asked(i,'scene')[top[n*2+1]][2][1]))
   // Every date has its picture of the two together.
-  assert.ok(said.includes(c.scene.photo[1]));assert.equal(prints,n+1)
+  assert.ok(said.includes(c.scene.photo[1]));assert.equal(p.prints,n+1)
   if(c.finale)assert.equal(said.at(-1),c.finale[0][2])
   assert.deepEqual((await p.saved()).story.picks.slice(0,n*2+2),top.slice(0,n*2+2))
 assert.equal((await p.saved()).story.seen[n+1],true)
-  if(n<7){assert.equal(await p.innerText('#dlgTitle'),missions[order[n+1]].name);await p.act('start:'+order[n+1])}
+  // The brief names the wishes only. Points and suggestions wait behind the hint.
+  if(n<7){
+   assert.equal(await p.locator('dialog .rule').count(),4);assert.equal(await p.locator('dialog [data-act^="suggest:"]').count(),0);assert.doesNotMatch(await p.innerText('dialog .criteria'),/\d+점/)
+   await p.act('hint:'+order[n+1]);assert.equal(await p.locator('dialog [data-act^="suggest:"]').count(),4);assert.match(await p.innerText('dialog .criteria'),/35점/)
+  }
+  if(n<7){assert.equal(await p.innerText('#dlgTitle'),missions[order[n+1]].name);await p.act('start:'+order[n+1]);assert.equal(await p.locator('#tabs .tab').first().getAttribute('aria-pressed')??await p.locator('#tabs .tab').first().getAttribute('aria-selected'),'true')}
  }
  assert.match(await p.innerText('#dlgTitle'),/앨범/)
  // Every chapter can be watched again without changing the records.
@@ -123,8 +132,8 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  // Skipping while an answer is open leaves the earlier answer as it was, and the next story still works.
  await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
  await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])
- // Only the messages are skipped: the date and the picture still follow. The second press leaves.
- assert.equal(await p.getAttribute('#story','data-part'),'meet');assert.equal(await p.asking(),'');assert.equal(await p.innerText('#story .leave'),'나가기')
+ // Only the messages are skipped: the date and the picture still follow. The next press goes to the picture.
+ assert.equal(await p.getAttribute('#story','data-part'),'meet');assert.equal(await p.asking(),'');assert.equal(await p.innerText('#story .leave'),'바로 사진 찍기')
  const rest=await p.walk(0);assert.ok(rest.includes(chapters[6].scene.photo[1]));assert.equal(await p.locator('.chapters').isVisible(),true)
  assert.equal(await p.evaluate(()=>new Promise(r=>setTimeout(()=>r(location.hash),400))),'')
  // The browser's back button closes the story and stays in the game, in the messages and on the date.
@@ -135,7 +144,7 @@ assert.equal((await p.saved()).story.seen[n+1],true)
   await p.goForward();await p.waitForFunction(()=>location.hash==='');assert.equal(await p.isVisible('#story'),false)
  }
  before.story=(await p.saved()).story
- await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.click('#story .leave');await p.act('close');before.story=(await p.saved()).story
+ await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.click('#story .leave');assert.equal(await p.getAttribute('#story','data-snap'),'ready');assert.equal(await p.innerText('#story .leave'),'나가기');await p.click('#story .leave');await p.act('close');before.story=(await p.saved()).story
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),0)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
@@ -144,11 +153,13 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
  await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
  // Starting over asks, clears everything but the lookbook, and opens the first messages.
- await wear(p,(await p.saved()).mission);await p.act('save');assert.equal((await p.saved()).book.length,1);const worn=await p.saved()
+ await p.act('tab:6');await p.act('set');await p.act('save');assert.deepEqual((await p.saved()).state.pick,Array(6).fill(9));assert.equal((await p.saved()).book.length,1);const worn=await p.saved()
  await p.act('reset');await p.act('close');assert.deepEqual(await p.saved(),worn)
  await require('./result-check.cjs').startOver(p)
  assert.deepEqual((await p.saved()).story,{...freshStory(),seen:[true,...Array(8).fill(false)]})
  assert.equal(await p.locator('[data-act="undo"]').isDisabled(),true)
+ // The saved look stays, but its rewards have to be won again.
+ await p.act('book');await p.act('view:0');await p.act('load:0');assert.deepEqual((await p.saved()).state.pick.filter(k=>k===9),[]);assert.deepEqual((await p.saved()).state.more,{});assert.match(await p.innerText('#toast'),/보상은 빼고/)
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),7);await p.act('close');before.story=(await p.saved()).story
  // The figure in the closet is still the current outfit after the replay, and the story survives a reload.
  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.equal(await p.isVisible('#story'),false)
@@ -168,12 +179,24 @@ async function screens(b){
   for(let k=0;k<5;k++){await p.waitForTimeout(620);assert.deepEqual(await p.fits(),[],width+'x'+height+' '+k);if(await p.asking())await p.pick(1);else await p.next()}
   assert.deepEqual(await p.fits(),[],width+'x'+height+' arrival')
   // The phone's back button leaves the story and still leads to the next date.
-  await p.evaluate(()=>window.dispatchEvent(new CustomEvent('lumi:nativeback',{cancelable:true})))
+  const back=()=>p.evaluate(()=>window.dispatchEvent(new CustomEvent('lumi:nativeback',{cancelable:true})))
+  await back();assert.match(await p.innerText('#dlgTitle'),/그만 볼까요/);await back();assert.equal(await p.locator('dialog[open]').count(),0);assert.equal(await p.isVisible('#story'),true)
+  await back();await p.act('quitStory')
   assert.equal(await p.isVisible('#story'),false);assert.equal(await p.innerText('#dlgTitle'),missions[1].name)
   assert.deepEqual(p.errors,[]);await p.close();console.log('OK',width+'x'+height)
  }))
 }
+// An earlier place passed again: his story must not promise a place other than the one that opens.
+async function again(b){
+ const p=await open(b)
+ await p.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,{edition:3,plainStart:1,fitVersion:3,season:'seoul',mission:5,best:[0,80,0,0,0,0,80,0],records:[0,2,0,0,0,0,2,0],story:{open:2,seen:[true,true,true,...Array(6).fill(false)]}}])
+ await p.reload();await p.waitForSelector('#loading',{state:'detached'});await p.act('missions');await p.act('mission:6');await p.act('start:6');await wear(p,6);await submit(p);await p.act('tale:6')
+ await p.click('#story .leave');const said=await p.walk(0);assert.ok(!said.includes(chapters[6].then.line));assert.equal(await p.innerText('#dlgTitle'),'도윤과의 데이트')
+ assert.equal((await p.saved()).mission,6)
+ await p.act('mission:5');await p.act('start:5');await p.act('missions');await p.act('travel');await p.act('revisit:6');await p.act('wearBest:6');assert.match(await p.innerText('#toast'),/^성수 쇼룸에서/)
+ assert.deepEqual(p.errors,[]);await p.close();console.log('OK an earlier place again')
+}
 ;(async()=>{
  const b=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
- try{await Promise.all([journey(b),screens(b)]);console.log('PASS')}finally{await b.close()}
+ try{await Promise.all([journey(b),screens(b),again(b)]);console.log('PASS')}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

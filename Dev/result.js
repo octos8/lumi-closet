@@ -12,7 +12,8 @@ const still=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=v=>Math.min(1,Math.max(0,v))
 const smooth=v=>v*v*(3-2*v)
 const glitter=['#fffdf4','#f7dfae','#edbfc4','#ffffff']
-const petals=['#a33a55','#e3a4ae','#f1d3a2','#fff6ea','#c9667c']
+// Light colours only: they fall behind the dark words.
+const petals=['#eab7be','#e3a4ae','#f1d3a2','#fff6ea','#f0c9c4']
 
 export function resultPage(root,{icon,play,report,settled}){
  root.innerHTML='<div class="resultBody"><div class="resultShow">'+

@@ -282,7 +282,7 @@ function remind(){
  const left=mission<0?[]:undone.map((_,i)=>i).filter(i=>state.pick[i]===bare)
  if(!left.length)return false
  const first=left[0]
- popDialog('이대로 데이트하러 갈까요?',text(first===3?'머리를 아직 안 골랐어요. 이대로 가면 자다 깬 머리로 데이트와 사진에 나와요.':'아직 안 고른 것이 있어요: <strong>'+left.map(i=>undone[i]).join(', ')+'</strong><br>이대로 가면 일어난 모습 그대로 데이트와 사진에 나와요.')+
+ popDialog('이대로 데이트하러 갈까요?',text(first===3?'머리를 아직 안 골랐어요. 이대로 가면 자다 깬 머리로 데이트와 사진에 나와요.':'아직 안 고른 것이 있어요: <strong>'+left.map(i=>undone[i]).join(', ')+'</strong>'+(left[0]<2?'<br>지금 보이는 회색 '+(left.includes(0)?left.includes(1)?'나시와 바지는':'나시는':'바지는')+' 잠옷이에요.':'')+'<br>이대로 가면 일어난 모습 그대로 데이트와 사진에 나와요.')+
   '<div class="row foot">'+main('anyway','lip','이대로 가기',true)+main('dress:'+first,categories[first],undone[first]+' 고르기')+'</div>')
  return true
 }
@@ -405,7 +405,14 @@ function downloadImage(data,prefix){
  if(window.LumiNative)return window.LumiNative.deliver(prefix,data).catch(exportError)
  const link=document.createElement('a');link.href=data;link.download=prefix+'-'+Date.now()+'.png';link.click()
 }
+// What pays how much and which clothes suit stay behind the hint until she asks, or has tried once.
+const hints=new Set()
+const hinted=i=>hints.has(i)||best[i]>0
 function ruleList(i,hits,active,look=state){
+ if(!hits&&!hinted(i))return '<div class="criteria plain">'+missions[i].rules.map((r,j)=>{
+  const tag=active?'button':'div'
+  return '<'+tag+' class="rule" '+(active?'data-act="dress:'+r.cat+'"':'')+'><b>'+icon(categories[r.cat])+'</b><span><strong>'+r.title+(j===0?'<small>필수</small>':'')+'</strong></span>'+(active?icon('right'):'')+'</'+tag+'>'
+ }).join('')+'</div>'+main('hint:'+i,'spark','힌트 보기',true)
  return '<div class="criteria">'+missions[i].rules.map((r,j)=>{
   const fit=hits?.[j],options=suggestion(r,earned(r.cat),i)
   let label=r.why
@@ -439,12 +446,12 @@ function due(i){
  }
  return list
 }
-function tell(i,then,again=false){
+function tell(i,then,again=false,loose=false){
  const look=lastResult?.mission===i&&lastResult.pass&&!again?lastResult.look:travel[i]?.state
  const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
  $('main').inert=true
  get('toast').classList.remove('show')
- story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
+ story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,loose,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
   $('main').inert=false;stepBack('story')
   if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
   then()
@@ -463,14 +470,24 @@ async function markStory(){
  try{window.history.pushState({lumi:'story'},'','#story')}catch{}
 }
 function tellDue(i){
- const list=due(i)
+ const list=due(i),to=nextMission(i,best),all=best.every(p=>p>=passLine)
+ // After an earlier place is passed again, the place his story leads to is done already. Then she chooses herself.
+ const loose=!all&&list.length>0&&following(list.at(-1))!==to
  const step=()=>{
-  if(list.length){tell(list.shift(),step);return}
-  if(best.every(p=>p>=passLine)){travelBook();return}
-  const to=nextMission(i,best);begin(to);brief(to)
+  if(list.length){const k=list.shift();tell(k,step,false,loose&&!list.length);return}
+  if(all){travelBook();return}
+  if(loose){missionMenu();return}
+  begin(to);brief(to)
  }
  step()
 }
+// The back button never skips a date without asking.
+function backFromStory(){
+ if(!story.unseen){story.leave();return}
+ story.hold(true)
+ popDialog('데이트를 그만 볼까요?',text('지금 나가면 남은 데이트 장면과 함께 찍는 사진을 건너뛰어요. 나중에 미션 → 채팅에서 다시 볼 수 있어요.')+'<div class="row foot">'+main('quitStory','','나가기',true)+main('close','heart','계속 보기')+'</div>')
+}
+dialog.addEventListener('close',()=>{if(story.held&&!dialog.open){story.hold(false);markStory()}})
 function chapterList(){
  const all=[-1,...order]
  const rows=all.map((i,j)=>{
@@ -496,10 +513,10 @@ function begin(i,hint=-1){
  const off=moved?tidy(state,i):0
  if(off)renderer.wear()
  if(hint>=0)cat=missions[i].rules[hint].cat
- else if(cat===6)cat=0
+ else if(moved||cat===6)cat=0
  state.stage=missions[i].stage
  close();changeScreen('closet');save()
- if(off)toast(stages[missions[i].stage]+'에 어울리는 옷으로 옷장을 바꿨어요.')
+ if(off)toast(stages[missions[i].stage]+'에 어울리는 옷만 남기고 옷장을 바꿨어요.')
 }
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name
@@ -568,6 +585,7 @@ async function submit(){
   console.error(e);closeResult();toast('결과 사진을 만들지 못했어요. 다시 제출해 주세요.');return
  }
  keepResult(r)
+ hints.add(i)
  try{window.history.pushState({lumi:'result'},'','#result')}catch{}
  await showResult(r,false)
 }
@@ -584,7 +602,7 @@ function stepBack(name){
 }
 window.addEventListener('popstate',()=>{
  if(released){released();return}
- if(story.open){if(location.hash!=='#story')story.leave();return}
+ if(story.open){if(location.hash!=='#story')story.held?story.leave():backFromStory();return}
  if(location.hash==='#story')window.history.replaceState(null,'',location.href.split('#')[0])
  if(location.hash==='#result'&&lastResult&&renderer){
   if(!page.open){openResult(lastResult.mission);showResult(lastResult,lastResult.seen)}
@@ -617,7 +635,7 @@ dialog.addEventListener('input',e=>{
 })
 dialog.addEventListener('change',e=>{if(e.target.dataset.sound==='fx')play('wear')})
 function help(){
- popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 고르고, 화장을 마치면 데이트하러 가기를 눌러 보세요. 도윤의 반응으로 결과를 알 수 있어요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요. 도윤에게 보낼 답장을 고르거나 100점 코디를 입으면 호감도가 올라가요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건과 추천을 보세요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+line('개인정보',text('이름이나 연락처를 묻지 않아요. 코디, 점수, 이야기 기록은 이 기기 안에만 저장되고 밖으로 보내지 않아요. 앱이나 브라우저의 데이터를 지우면 기록도 함께 지워져요.'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
+ popDialog('루미 클로젯',text('도윤과의 데이트에 입고 갈 옷을 고르고, 화장을 마치면 데이트하러 가기를 눌러 보세요. 도윤의 반응으로 결과를 알 수 있어요. 75점부터 합격이고, 합격하면 이야기와 다음 장소가 열려요. 도윤에게 보낼 답장을 고르거나 100점 코디를 입으면 호감도가 올라가요.')+line('둘러보기',text('화보 모델은 좌우로 밀어 추천 코디를 바꿔요. 휠이나 돋보기로 확대하고, 두 번 눌러 전체 모습을 확인해요.'))+line('코디하기',text('옷을 선택하고 아래 색상표를 눌러 물들여요. 소품은 부위별로 겹쳐 쓸 수 있어요. 가방은 백팩까지 한 번에 하나만 착용해요. 선택한 소품을 한 번 더 눌러 빼세요. 화보 쇼에서 신발부터 얼굴까지 가까이 볼 수 있어요. 주사위로 랜덤 코디, 얼굴 버튼으로 피부 톤과 표정을 바꿀 수 있어요.'))+line('미션과 사진',text('화면의 장소 이름을 눌러 조건을 보세요. 어려우면 힌트 보기로 점수와 추천을 확인할 수 있어요. 35점짜리 필수 조건과 나머지 두 가지를 맞추면 합격해요. 100점을 받으면 보상 사진 프레임이 열려요. 6개 미션에서는 오비트 아이템도 받아요. 미션 목록에서 자유 코디로 전환할 수 있어요. 합격 앨범에는 장소별 최고점 코디가 자동으로 남아요. 동점이면 가장 최근 코디가 남아요.'))+line('저장과 단축키',text('코디북에 12개까지 저장할 수 있어요. 파일을 옮기기 전 코디북에서 기록을 백업하세요. ← → 룩 전환 · 1~7 카테고리 · R 랜덤 · Ctrl+Z / Y 취소와 다시 실행'))+line('개인정보',text('이름이나 연락처를 묻지 않아요. 코디, 점수, 이야기 기록은 이 기기 안에만 저장되고 밖으로 보내지 않아요. 앱이나 브라우저의 데이터를 지우면 기록도 함께 지워져요.'))+'<div class="row foot">'+main('credits','music','제작 정보',true)+main('close','check','확인')+'</div>')
 }
 function capture(full=false,w=full?1440:448,h=full?1800:560){
  const c=document.createElement('canvas');c.width=w;c.height=h
@@ -723,6 +741,13 @@ async function applyProfile(){
  close();front();renderer.wear();changeScreen('closet');resize();refitSavedPhotos();save()
  toast('기록을 불러왔어요. 코디북에서 되돌릴 수 있어요.')
 }
+// A saved look can hold rewards from before starting over. They have to be won again.
+function lockRewards(){
+ let n=0
+ for(let c=0;c<6;c++)if(state.pick[c]===reward&&!earned(c)){state.pick[c]=c<2?bare:0;state.colors[c]=0;n++}
+ if(reward in state.more&&!earned(5)){delete state.more[reward];n++}
+ return n
+}
 function askRestart(){
  popDialog('처음부터 다시 할까요?',text('점수와 별, 합격 앨범, 도윤과의 이야기와 호감도가 모두 지워지고 첫 채팅부터 시작해요. 지운 기록은 되돌릴 수 없어요.')+text('코디북에 저장한 코디는 그대로 남아요.')+'<div class="row foot">'+main('close','','취소',true)+main('restart','reset','처음부터')+'</div>')
 }
@@ -732,7 +757,7 @@ function restart(){
  mission=lastMission=order[0]
  rememberStart();lastResult=null
  try{sessionStorage.removeItem(resultKey)}catch{}
- history=[];future=[];advice=-1;focused=0;cat=0
+ history=[];future=[];advice=-1;focused=0;cat=0;hints.clear()
  close();front();renderer.wear();changeScreen('closet');save()
  tell(-1,()=>{})
 }
@@ -798,6 +823,7 @@ async function act(cmd){
  // Back to the very beginning: undressed, the first date, the first messages, no scores. Only the lookbook and the sound stay.
  case 'reset':askRestart();break
  case 'restart':restart();break
+ case 'quitStory':dialog.close();story.leave();break
  // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
  case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
  case 'random':if(screen!=='beauty')randomize();break
@@ -823,6 +849,7 @@ async function act(cmd){
  case 'wearBest':{
   if(!travel[i])break
   begin(i);front();edit(()=>Object.assign(state,copy(travel[i].state)),'wear',true)
+  toast(stages[missions[i].stage]+'에서 입었던 최고점 코디예요.')
   break
  }
  case 'tourPrint':{
@@ -843,6 +870,7 @@ async function act(cmd){
  case 'missions':missionMenu();break
  case 'mission':if(isOpen(i))brief(i);break
  case 'brief':brief(mission);break
+ case 'hint':hints.add(i);brief(i);dialog.querySelector('.rule')?.focus?.();break
  case 'free':mission=-1;advice=-1;close();changeScreen('closet');save();break
  case 'start':begin(i);break
  case 'next':begin(i);brief(i);break
@@ -869,7 +897,7 @@ async function act(cmd){
  case 'replace':confirmAction('이 코디를 덮어쓸까요?','overwrite:'+i,'덮어쓰기');break
  case 'overwrite':close();addLook(i);break
  case 'view':viewLook(i);break
- case 'load':close();front();{let off=0;edit(()=>{Object.assign(state,{more:{}},copy(book[i].state));off=tidy(state,mission)},'wear',true);if(off)toast('이 데이트에 어울리는 옷만 입었어요.')}break
+ case 'load':close();front();{let off=0,locked=0;edit(()=>{Object.assign(state,{more:{}},copy(book[i].state));locked=lockRewards();off=tidy(state,mission)},'wear',true);if(locked)toast('아직 얻지 않은 보상은 빼고 입었어요.');else if(off)toast('이 데이트에 어울리는 옷만 입었어요.')}break
  case 'remove':confirmAction('이 코디를 삭제할까요?','delete:'+i,'삭제');break
  case 'delete':book.splice(i,1);save();showBook();break
  case 'close':close();break
@@ -902,7 +930,7 @@ async function init(){
  requestAnimationFrame(loop)
  window.addEventListener('resize',resize)
  window.addEventListener('lumi:nativeback',event=>{
-  if(story.open)story.leave()
+  if(story.open){if(dialog.open)close();else backFromStory()}
   else if(dialog.open)close()
   else if(page.open){if(page.settled)act('retry');else page.skip()}
   else if(runway>=0)showtime(-1)
@@ -920,8 +948,8 @@ async function init(){
  document.addEventListener('keydown',e=>{
   keyboard=true
   unlock()
-  if(story.open){
-   if(e.key==='Escape'){e.preventDefault();story.leave()}
+  if(story.open&&!dialog.open){
+   if(e.key==='Escape'){e.preventDefault();backFromStory()}
    else if(/^[1-3]$/.test(e.key))story.answer(e.key-1)
    else if([' ','Enter','ArrowRight'].includes(e.key)&&!e.target.closest('button')){e.preventDefault();story.next()}
    return

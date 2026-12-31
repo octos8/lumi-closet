@@ -100,7 +100,7 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   await act('beauty');await act('submit');await until('morph');await reload();assert.ok(['judge','morph'].includes(await step()))
   await page.keyboard.press('Escape');assert.equal(await step(),'final')
   // The messages come after every success, also when they were read before.
-  await act('tale:6');assert.equal(await page.getAttribute('#story','data-part'),'talk');await page.click('#story .leave');assert.equal(await page.getAttribute('#story','data-part'),'meet');await page.click('#story .leave');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
+  await act('tale:6');assert.equal(await page.getAttribute('#story','data-part'),'talk');await page.click('#story .leave');assert.equal(await page.getAttribute('#story','data-part'),'meet');await page.click('#story .leave');assert.equal(await page.getAttribute('#story','data-snap'),'ready');await page.click('#story .leave');assert.match(await page.locator('#dlgTitle').innerText(),/피크닉/);await act('start:1')
   const s1=await page.evaluate(()=>JSON.parse(localStorage.getItem('lumi.closet.start')))
   assert.equal(s1.mission,1);assert.deepEqual(s1.look.pick,dressed.pick)
   assert.deepEqual((await saved()).state.pick,[-1,-1,...dressed.pick.slice(2)],'the picnic keeps the loafers and hangs up the rest')

@@ -34,7 +34,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  const $=s=>root.querySelector(s)
  const log=$('.log'),speech=$('.speech'),line=$('.speech p'),him=$('.him'),her=$('.her'),bg=$('canvas')
  const chatButton=$('.reply button'),sceneButton=$('.speech>button')
- let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,shot=null
+ let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,shot=null,held=false
  // They change places in a soft cut.
  function pair(his,hers){
   stand(him,his);stand(her,hers)
@@ -225,7 +225,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  function show(){
   const s=steps[at],last=at===steps.length-1
   root.dataset.part=s.kind==='chat'?'talk':'meet'
-  $('.leave').textContent=dateAhead()>0?'채팅 건너뛰기':s.kind==='chat'?'건너뛰기':'나가기'
+  $('.leave').textContent=nextPart()>0?s.kind==='chat'?'채팅 건너뛰기':'바로 사진 찍기':s.kind==='chat'?'건너뛰기':'나가기'
   if(s.line[0]==='ask'){typing(false);ask(s);return}
   if(s.kind==='chat'){
    typing(false);bubble(s.line)
@@ -249,7 +249,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  }
  function advance(){
   clearTimeout(timer)
-  if(root.hidden||asking||root.dataset.snap==='count')return
+  if(root.hidden||held||asking||root.dataset.snap==='count')return
   if(steps[at+1]?.kind==='ending'){
    const [,lines,words]=steps[at+1].endings.find(e=>love()>=e[0])
    steps.splice(at+1,1,...lines.map(line=>({kind:'scene',line})),{kind:'scene',line:['',words]})
@@ -260,10 +260,11 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   const b=root.dataset.part==='talk'?chatButton:sceneButton
   if(root.contains(document.activeElement)&&document.activeElement!==b&&document.activeElement!==log&&!document.activeElement.matches('.leave'))b.focus({preventScroll:true})
  }
- // Skips the messages only. The date and the picture together still follow, and a second press leaves.
- const dateAhead=()=>steps[at]?.kind==='chat'?steps.findIndex((s,k)=>k>at&&s.kind!=='chat'):-1
+ // One press skips the messages, the next goes straight to the picture together, and the last one leaves.
+ const ahead=test=>steps.findIndex((s,k)=>k>at&&test(s))
+ const nextPart=()=>steps[at]?.kind==='chat'?ahead(s=>s.kind!=='chat'):ahead(s=>s.snap)
  function skip(){
-  const to=dateAhead()
+  const to=nextPart()
   if(to<0){finish();return}
   clearTimeout(timer);typing(false);asking=null;delete root.dataset.asking
   at=to-1;advance()
@@ -286,11 +287,16 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  window.addEventListener('resize',()=>{if(!root.hidden){paintPlace();fitPrint();if(root.dataset.snap!=='done')fitCast(root.dataset.snap==='ready')}})
  const api={
   get open(){return !root.hidden},
+  // Leaving now would miss the date or the picture, and this is not a second look.
+  get unseen(){return !root.hidden&&!info.again&&root.dataset.snap!=='done'&&(!!steps[at]?.snap||nextPart()>0)},
+  get held(){return held},
+  // Waits while a question is open in front of it.
+  hold(on){held=on;clearTimeout(timer);if(!on)pace()},
   // i < 0 is the opening. look is a finished drawing of the outfit from that date.
-  async start(i,{photo='',lumi=null,pose=null,perfect=false,again=false,seen=false,all=false}={},then){
+  async start(i,{photo='',lumi=null,pose=null,perfect=false,again=false,seen=false,all=false,loose=false}={},then){
    const c=i<0?intro:chapters[i],to=i<0?undefined:following(i)
    const friend=c.with||'d'
-   info={photo,lumi,pose,friend,i,end:again?'목록으로':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
+   info={photo,lumi,pose,friend,i,again,end:again?'목록으로':loose?'장소 고르러 가기':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
    const talk=[...c.chat]
    if(perfect)talk.splice(c.praise,0,c.perfect)
    steps=talk.filter(l=>l[0]!=='photo'||photo).map(line=>({kind:'chat',line}))
@@ -298,9 +304,9 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
     steps.push(...c.scene.lines.map((line,k)=>k?{kind:'scene',line}:{kind:'scene',line,place:missions[i].stage,when:c.scene.when,man:c.scene.man,lumi:true}))
     if(lumi&&pose&&c.scene.photo)steps.push({kind:'scene',line:c.scene.photo},{kind:'scene',snap:true,line:['']})
     if(c.finale)steps.push({kind:'ending',endings:c.finale,line:['']})
-    if(c.then)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
+    if(c.then&&!loose)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
    }
-   done=then;at=-1;shot=null;snapStage('');asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
+   done=then;at=-1;shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
    if(perfect&&!again&&!seen)note('코디 100점! 도윤의 호감도 +'+outfitLove)
    face(friend)
    $('.caller strong').textContent=people[friend];$('.caller small').textContent=c.sub
@@ -311,7 +317,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    advance();chatButton.focus({preventScroll:true,focusVisible:false})
   },
   next:advance,skip,leave:finish,answer,
-  hide(){clearTimeout(timer);shot=null;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
+  hide(){clearTimeout(timer);shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
  }
  return api
 }

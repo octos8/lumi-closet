@@ -15,6 +15,8 @@
 .resultHead small{font-size:.92rem;color:var(--muted);font-weight:650}
 .resultHead h2{font-size:1.72rem;font-weight:790;letter-spacing:-.05em;outline:none;white-space:nowrap}
 .win .resultHead h2{color:var(--berry)}
+/* The petals fall behind the words. */
+#result.win[data-step=final] :is(.resultHead,.score,.resultReport){position:relative;z-index:7}
 .look{position:relative;height:var(--lookH);aspect-ratio:4/5}
 .shots{position:absolute;inset:0;overflow:hidden;border-radius:1.1rem;border:.2rem solid #fffefb;background:var(--sand);box-shadow:0 .09rem .27rem #452e1c14,0 1rem 3rem #33281f2b;isolation:isolate}
 .shots img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
