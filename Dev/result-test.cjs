@@ -88,8 +88,8 @@ const channel=flags.includes('edge')?'msedge':'chrome'
   ok('retry restores the submission after later changes')
   // Immediate resubmission races the pending history step.
   await page.waitForFunction(()=>location.hash==='')
-  await page.evaluate(()=>{document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="submit"]').click()});await finish(page)
-  await page.evaluate(()=>{document.querySelector('#result [data-act="retry"]').click();document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="submit"]').click()})
+  await page.evaluate(()=>{document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="anyway"]')?.click();document.querySelector('[data-act="submit"]').click()});await finish(page)
+  await page.evaluate(()=>{document.querySelector('#result [data-act="retry"]').click();document.querySelector('[data-act="beauty"]').click();document.querySelector('[data-act="anyway"]')?.click();document.querySelector('[data-act="submit"]').click()})
   await finish(page);await page.waitForTimeout(400);assert.equal(await step(),'final')
   assert.equal(await page.evaluate(()=>location.hash),'#result')
   await page.keyboard.press('Escape');assert.equal(await step(),'closed');await page.waitForFunction(()=>location.hash==='')

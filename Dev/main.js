@@ -274,6 +274,16 @@ function wardrobe(){
  }
  html('bottomActions',main('save','heart','코디 저장',true)+main('beauty','lip','화장하러 가기'))
 }
+// Before the mirror on a date: name what is still as she got out of bed. She may go like that; it changes no score.
+const undone=['상의','하의','신발','머리']
+function remind(){
+ const left=mission<0?[]:undone.map((_,i)=>i).filter(i=>state.pick[i]===bare)
+ if(!left.length)return false
+ const first=left[0]
+ popDialog('이대로 데이트하러 갈까요?',text(first===3?'머리를 아직 안 골랐어요. 이대로 가면 자다 깬 머리로 데이트와 사진에 나와요.':'아직 안 고른 것이 있어요: <strong>'+left.map(i=>undone[i]).join(', ')+'</strong><br>이대로 가면 일어난 모습 그대로 데이트와 사진에 나와요.')+
+  '<div class="row foot">'+main('anyway','lip','이대로 가기',true)+main('dress:'+first,categories[first],undone[first]+' 고르기')+'</div>')
+ return true
+}
 // Step two, at the mirror. Nothing here counts for a mission.
 let brush=0
 const lash=i=>'<span class="lash"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="#fff" stroke="#8d736b" d="M6 18Q22 3 40 16 24 27 6 18Z"/><circle cx="23.500" cy="15.500" r="5.600" fill="#5c4038"/><path fill="none" stroke="#241918" stroke-linecap="round" stroke-width="'+[0,1.5,2.3,3.2][i]+'" d="M6 18Q22 3 40 16'+(i===2?'L46.500 8':i===3?'L43 14.500M27 22.500Q34 21 40 16':'')+'"/></svg></span>'
@@ -398,7 +408,7 @@ function ruleList(i,hits,active,look=state){
 }
 const isOpen=i=>order.indexOf(i)<=tale.open||best[i]>0||i===mission
 const love=()=>affection(tale.picks,best)
-const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()},keep:data=>downloadImage(data,'Lumi')})
+const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()},keep:data=>{downloadImage(data,'Lumi');return !window.LumiNative}})
 function loveBar(){
  const n=love()
  return '<div class="loveBar">'+icon('heart')+'<span><strong>도윤의 호감도 '+n+'</strong><small>'+closeness(n)+'</small></span><em><i style="width:'+n+'%"></i></em></div>'
@@ -743,7 +753,9 @@ async function act(cmd){
  case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
  case 'clear':close();front();if(screen==='beauty')changeScreen('closet');edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':if(screen!=='beauty')randomize();break
- case 'beauty':changeScreen('beauty');break
+ case 'beauty':if(!remind())changeScreen('beauty');break
+ case 'anyway':close();changeScreen('beauty');break
+ case 'dress':close();cat=i;advice=-1;paint();save();break
  case 'brush':brush=i;play('tab');paint();get('items').scrollTop=0;break
  case 'shade':edit(()=>state.makeup[brush]=i,'paint');break
  case 'studio':changeScreen('studio');break

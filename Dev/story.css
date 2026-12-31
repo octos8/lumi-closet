@@ -169,3 +169,10 @@
 }
 @media(max-width:375px){.snapTools svg{display:none}}
 @media(orientation:landscape) and (max-height:625px){#story[data-snap=done] .speech{grid-template-columns:1fr auto auto}#story[data-snap=done] .speech p{grid-column:1}#story[data-snap=done] .speech .snapTools{grid-column:2}#story[data-snap=done] .speech>button{grid-column:3}}
+/* Pose buttons with a small picture */
+#story[data-snap=ready] .speech .options button{display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.4rem .3rem .5rem;text-align:center}
+.sample{display:block;height:min(6.6rem,15vh);aspect-ratio:9/10;border-radius:.6rem;overflow:hidden;background:#eadcd6}
+.sample canvas{display:block;width:100%;height:100%;animation:sampleIn .3s ease-out}
+@keyframes sampleIn{from{opacity:0}}
+.snapTools .kept{background:#e3f2ea;border-color:#a9d3bd;color:#1c6847}
+@media(orientation:landscape) and (max-height:625px){#story[data-snap=ready] .speech .options button{flex-direction:row;justify-content:center;gap:.6rem}.sample{height:min(4rem,14vh)}}

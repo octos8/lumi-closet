@@ -3,7 +3,7 @@ import {missions} from './missions.js'
 import {stages} from './data.js'
 import {scenePlace} from './sky.js'
 import {actor} from './walk.js'
-import {poses,printPhoto} from './snap.js'
+import {poses,printPhoto,preview} from './snap.js'
 // Plays one chapter: messages first, then the couple in person. It never touches scores. Answers are handed to main.js.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const art=new Map()
@@ -89,20 +89,36 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  }
  // The picture together: choose a pose, count down, flash, and the print slides in.
  function expressHim(name){
-  const man=him.querySelector('img')
-  if(!man)return
+  if(!him.querySelector('img'))return
   if(!him.querySelector('[data-mood]'))him.append(...[...new Set(poses.map(p=>p.his))].map(m=>feeling(info.man,m)))
   him.querySelectorAll('[data-mood]').forEach(im=>im.classList.toggle('on',im.dataset.mood===name))
  }
  function snapStage(on){
   if(on)root.dataset.snap=on;else delete root.dataset.snap
   if(on!=='done')$('.print').replaceChildren()
+  if(!on)fitCast(false)
  }
  function ready(){
   snapStage('ready');shot=null
-  root.dataset.speaker='';$('.speech b').textContent='찰칵!';line.textContent='어떤 포즈로 찍을까요?';speech.classList.remove('closing')
+  root.dataset.speaker='';$('.speech b').textContent='사진 찍기';line.textContent='어떤 포즈로 찍을까요?';speech.classList.remove('closing')
   if(actors.length){actors[0]?.walk({x:.05},620,2);actors[1]?.walk({x:-.05},620,2);actors[0]?.react('calm');actors[1]?.react('calm')}
   ask({kind:'scene',snap:true,line:['ask',poses.map(p=>[0,p.name])]})
+  expressHim('');samples();fitCast(true)
+ }
+ // Small pictures of the poses for their buttons, one after another so the page keeps moving.
+ async function samples(){
+  const spots=[...speech.querySelectorAll('[data-pick]')].map(b=>{const i=document.createElement('i');i.className='sample';b.prepend(i);return i})
+  if(info.samples){spots.forEach((s,k)=>s.append(info.samples[k]));return}
+  const own=info,made=[]
+  for(const [k,pose] of poses.entries()){
+   await pause(k?30:260)
+   const man=him.querySelector('img'),mood=him.querySelector('[data-mood='+pose.his+']')
+   await Promise.all([man,mood].map(i=>i?.decode().catch(()=>{})))
+   if(root.hidden||info!==own||root.dataset.snap!=='ready'||!spots[k].isConnected)return
+   try{made.push(preview({place,man,face:mood,lumi:info.pose(pose.her),pose}))}catch(e){console.error(e);return}
+   spots[k].append(made[k])
+  }
+  own.samples=made
  }
  const pause=ms=>new Promise(r=>setTimeout(r,ms))
  async function take(pose){
@@ -120,7 +136,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    if(n===2){
     expressHim(pose.his)
     // The stage keeps a copy; the original is needed for the print.
-    if(actors[1]){actors[1].dress(now.lumi);actors[0].react(pose.his);actors[1].react(pose.her===2?'joy':'warm')}
+    if(actors[1]){actors[1].dress(now.lumi);[0,1].forEach(i=>{actors[i]?.walk(pose.hold[i],520,2);actors[i]?.react(i?pose.her===2?'joy':'warm':pose.his)})}
     else her.replaceChildren(now.lumi)
    }
    await pause(still.matches?420:760)
@@ -134,9 +150,20 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   const c=now.print=printPhoto({place,man,face,lumi:now.lumi,pose,title:stages[place]})
   c.setAttribute('role','img');c.setAttribute('aria-label',stages[place]+'에서 루미와 도윤이 함께 찍은 사진')
   snapStage('done');$('.print').replaceChildren(c);root.dataset.speaker='d'
-  $('.speech b').textContent=people.d;line.textContent=pose.say;label(sceneButton,at===steps.length-1?info.end:'다음');sceneButton.classList.add('quiet');fitPrint()
+  $('.speech b').textContent=people.d;line.textContent=pose.say;label(sceneButton,at===steps.length-1?info.end:'다음');sceneButton.classList.add('quiet');saved(false);fitPrint()
   if(!still.matches)c.animate([{opacity:0,transform:'translateY(18%) rotate(5deg) scale(.86)',filter:'brightness(1.9) saturate(.15)'},{opacity:1,transform:'rotate(-2deg)',filter:'brightness(1.5) saturate(.35)',offset:.35},{opacity:1,transform:'rotate(-2deg)',filter:'none'}],{duration:1500,easing:'ease-out'})
   sceneButton.focus({preventScroll:true,focusVisible:false})
+ }
+ function saved(on){
+  const b=$('.snapTools [data-snap=keep]');b.classList.toggle('kept',on);b.innerHTML=icon(on?'check':'download')+(on?'저장했어요':'사진 저장')
+ }
+ // The pose buttons are tall, so the two stand above them, a little smaller where there is no room.
+ function fitCast(on){
+  const meet=$('.meet');meet.style.removeProperty('--ground');meet.style.removeProperty('--fig')
+  if(!on)return
+  const box=$('.cast'),low=box.getBoundingClientRect().bottom,floor=Math.min(low,speech.getBoundingClientRect().top-16),tall=box.offsetHeight
+  const top=innerWidth>innerHeight*1.1?6:$('.place').getBoundingClientRect().bottom+8
+  meet.style.setProperty('--ground',innerHeight-floor+'px');meet.style.setProperty('--fig',Math.min(tall,(floor-top)/1.08)+'px')
  }
  // The print takes the free space above the words.
  function fitPrint(){
@@ -250,7 +277,9 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  }
  root.addEventListener('click',e=>{
   const tool=e.target.closest('[data-snap]:not(#story)')?.dataset.snap
-  if(tool){play('tap');if(tool==='again')ready();else if(shot?.print)keep(shot.print.toDataURL('image/png'));return}
+  if(tool){play('tap');if(tool==='again')ready();else if(shot?.print&&keep(shot.print.toDataURL('image/png'))){
+   saved(true);root.dataset.speaker='';$('.speech b').textContent='사진 저장';line.textContent='사진을 저장했어요. 내려받은 파일에서 볼 수 있어요.';play('save')
+  }return}
   const pick=e.target.closest('[data-pick]')
   if(pick){answer(+pick.dataset.pick);return}
   const b=e.target.closest('[data-story]')
@@ -258,7 +287,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   else if(b||root.dataset.part==='meet')advance()
   else if(e.target.closest('.log')&&steps[at+1]?.kind==='chat')advance()
  })
- window.addEventListener('resize',()=>{if(!root.hidden){paintPlace();fitPrint()}})
+ window.addEventListener('resize',()=>{if(!root.hidden){paintPlace();fitPrint();if(root.dataset.snap!=='done')fitCast(root.dataset.snap==='ready')}})
  const api={
   get open(){return !root.hidden},
   // i < 0 is the opening. look is a finished drawing of the outfit from that date.

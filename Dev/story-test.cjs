@@ -59,7 +59,8 @@ async function wear(p,i){
  }
 }
 async function submit(p){
- await p.act('beauty');await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
+ await p.act('beauty');if(await p.locator('dialog[open] [data-act="anyway"]').count())await p.act('anyway')
+ await p.act('submit');await p.waitForFunction(()=>['judge','morph'].includes(document.querySelector('#result').dataset.step),null,{polling:50});await p.act('skip')
  await p.waitForFunction(()=>document.querySelector('#result').dataset.step==='final',null,{polling:50})
 }
 let prints=0
@@ -74,6 +75,9 @@ async function journey(b){
  assert.equal((await p.saved()).story.seen[0],true)
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),7);assert.equal(await p.locator('.mission.locked:not([disabled])').count(),0)
  await p.act('close')
+ // Leaving as she got out of bed is pointed out first, and one press leads to the shelf that is missing.
+ await p.act('beauty');assert.equal(await p.evaluate(()=>document.body.classList.contains('beauty')),false)
+ assert.match(await p.innerText('dialog[open]'),/상의, 하의, 신발, 머리/);await p.act('dress:0');assert.equal(await p.locator('dialog[open]').count(),0)
  // Failing tells nothing and opens nothing.
  await submit(p);assert.equal(await p.locator('[data-act^="tale:"]').count(),0);assert.equal((await p.saved()).story.open,0);await p.act('retry')
  for(const [n,i] of order.entries()){
@@ -114,7 +118,8 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('missions');await p.act('chapters');await p.act('retell:7');await p.read(top[12])
  await p.next();for(let k=0;k<20&&!await p.locator('#story[data-snap=ready]').count();k++)if(await p.asking())await p.pick(0);else await p.next()
  await p.pick(2);await p.waitForSelector('#story[data-snap=done]');const file=p.waitForEvent('download');await p.click('[data-snap=keep]');assert.match((await file).suggestedFilename(),/^Lumi-\d+\.png$/)
- await p.click('#story [data-snap=again]');assert.equal(await p.locator('#story .print canvas').count(),0);await p.pick(1);await p.click('#story .leave');await p.waitForTimeout(2800);assert.equal(await p.isVisible('#story'),false);await p.act('close')
+ assert.match(await p.innerText('#story .speech p'),/저장했어요/);assert.match(await p.innerText('[data-snap=keep]'),/저장했어요/)
+ await p.click('#story [data-snap=again]');assert.equal(await p.locator('#story .print canvas').count(),0);await p.waitForFunction(()=>document.querySelectorAll('#story .sample canvas').length===3);await p.pick(1);await p.click('#story .leave');await p.waitForTimeout(2800);assert.equal(await p.isVisible('#story'),false);await p.act('close')
  // Skipping while an answer is open leaves the earlier answer as it was, and the next story still works.
  await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
  await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])

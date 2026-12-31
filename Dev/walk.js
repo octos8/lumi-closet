@@ -2,7 +2,7 @@
 // Legs lift in turn, the arms swing against them, the hips sway and the chest breathes. The head is never bent.
 const clamp=v=>Math.min(1,Math.max(0,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v))
 const canvasOf=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
-function puppet(source){
+export function puppet(source){
  const sw=source.naturalWidth||source.width,sh=source.naturalHeight||source.height,q=Math.min(1,1400/sh),w=Math.round(sw*q),h=Math.round(sh*q)
  const base=canvasOf(w,h),out=canvasOf(w,h),mid=canvasOf(w,h),g=out.getContext('2d'),m=mid.getContext('2d'),b=base.getContext('2d')
  b.imageSmoothingQuality='high';b.drawImage(source,0,0,w,h)
