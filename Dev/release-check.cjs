@@ -65,7 +65,7 @@ async function verify(channel){
   await page.reload();await launch()
   await click('missions');await click('travel')
   assert.equal(await page.locator('.tourItem .shotMini').count(),8)
-  await act('close','reset','clear','tab:5','pick:0','tab:6','set','runway')
+  await act('close','reset');await page.click('#story .leave');await act('tab:5','pick:0','tab:6','set','runway')
   await page.waitForSelector('body.showtime',{timeout:45000})
   await page.waitForTimeout(950)
   await page.keyboard.press('Space')

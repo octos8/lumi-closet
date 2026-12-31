@@ -4,7 +4,7 @@ import {portrait,feeling} from './story.js'
 import {actor} from './walk.js'
 // Full-page mission result. Scoring and records stay in main.js. This file only
 // plays the reveal, so nothing about the outcome is on the page before its turn.
-const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:4300,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
+const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:2700,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
 const drop='<svg viewBox="0 0 24 24"><path d="M12 2.500C15.500 8 18 11.500 18 15a6 6 0 0 1-12 0c0-3.500 2.500-7 6-12.500Z"/></svg>'
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=v=>Math.min(1,Math.max(0,v))
@@ -153,13 +153,12 @@ export function resultPage(root,{icon,play,report,settled}){
    go(scene.place,scene.when);play('turn')
    if(still.matches)return
    date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
-   // She comes from the far side of the place, straight at us on the runway, otherwise over to him.
+   // She is already there when the place comes into view, and comes a little closer to him.
    bg.animate([{transform:'scale(1.12) translate(-3%,1%)'},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.3,.1,.3,1)'})
    her.animate([{opacity:0},{opacity:1}],{duration:420,delay:120,fill:'backwards'})
-   if(scene.apart){she.place({x:scene.place===6?0:.3,y:-.1,s:.62});she.walk({},2700,7,150);return}
-   she.place({x:Math.min(.5,innerWidth/cast.offsetHeight*.42),y:-.085,s:.7});she.walk({},3300,8,150)
-   // He sees her coming and takes a step towards her.
-   he.walk({x:.035},620,2,1900)
+   if(scene.apart){she.place({y:-.012,s:.95});she.approach({},2000,100);return}
+   she.place({x:.075,y:-.006,s:.98});she.approach({},1500,250)
+   he.approach({x:.035},1100,700)
   }},
   away:{enter(){
    him.hidden=false;her.hidden=true;she?.settle();go(scene.apart.place,scene.apart.when,scene.apart.dark);fade(set);play('turn')
@@ -187,7 +186,7 @@ export function resultPage(root,{icon,play,report,settled}){
     if(scene.face)she?she.dress(scene.face):her.replaceChildren(scene.face)
     if(he&&!scene.apart){
      // Close together when it went well, half a step apart when it did not.
-     he.walk({x:data.pass?.06:.015},560,2);she.walk({x:data.pass?-.045:.02},560,2)
+     he.approach({x:data.pass?.06:.015},900);she.approach({x:data.pass?-.045:.02},900)
      he.react(scene.moods.at(-1));she.react(data.pass?'joy':'sad')
     }
     return

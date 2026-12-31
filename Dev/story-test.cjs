@@ -131,6 +131,10 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  // The first page button brings the first messages back and keeps the records.
  await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
  await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
+ // Starting over opens the first messages at the first place, undressed, with every record kept. Undo brings the outfit back.
+ await wear(p,1);const worn=(await p.saved()).state;await p.act('reset');assert.equal(await p.getAttribute('#story','data-part'),'talk');assert.equal(await p.locator('dialog[open]').count(),0)
+ {const s=await p.saved();assert.deepEqual([s.mission,s.state.pick.slice(0,4),s.best,s.story],[order[0],[-1,-1,-1,-1],before.best,before.story])}
+ await p.click('#story .leave');await p.act('undo');assert.deepEqual((await p.saved()).state.pick,worn.pick);before.state=(await p.saved()).state
  // The figure in the closet is still the current outfit after the replay, and the story survives a reload.
  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.equal(await p.isVisible('#story'),false)
  assert.deepEqual((await p.saved()).story,before.story);assert.deepEqual(p.errors,[]);await p.close();console.log('OK all eight chapters')

@@ -218,7 +218,7 @@ function heads(){
 }
 function header(label,ico='hanger'){
  $('h1').innerHTML=icon(ico)+label
- html('history',button('undo','undo','','square','실행 취소 (Ctrl+Z)',history.length?'':'disabled')+button('redo','redo','','square','다시 실행 (Ctrl+Y)',future.length?'':'disabled')+button('reset','reset','','square','꾸미기 전으로 돌아가기'))
+ html('history',button('undo','undo','','square','실행 취소 (Ctrl+Z)',history.length?'':'disabled')+button('redo','redo','','square','다시 실행 (Ctrl+Y)',future.length?'':'disabled')+button('reset','reset','','square','처음부터 다시 (첫 채팅부터)'))
 }
 function swatches(colors,sel,act,labels,off=false){
  return '<div class="row swatches">'+colors.map((d,i)=>'<button data-act="'+act+':'+i+'" class="swatch '+(i===sel&&!off?'active':'')+'" style="--dye:#'+d+'" title="'+labels[i]+'" aria-label="'+labels[i]+'" aria-pressed="'+(i===sel&&!off)+'" '+(off?'disabled':'')+'>'+(i===sel&&!off?icon('check'):'')+'</button>').join('')+'</div>'
@@ -748,10 +748,10 @@ async function act(cmd){
  case 'color':edit(()=>state.colors[cat===6?focused:cat]=i,'paint');break
  case 'undo':undo();break
  case 'redo':undo(true);break
- case 'reset':popDialog('무엇을 할까요?','<p class="center">점수와 합격 기록, 코디북은 그대로 남아요.</p><div class="row foot">'+main('home','home','첫 페이지로',true)+main('clear','reset','옷만 벗기')+'</div>');break
+ // Back to the very beginning: undressed, the first date, the first messages. Scores and albums stay, and undo brings the outfit back.
+ case 'reset':cat=0;begin(order[0]);front();edit(()=>Object.assign(state,fresh(),{frame:0,stage:missions[order[0]].stage}),'pop',true);tell(-1,()=>{});break
  // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
  case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
- case 'clear':close();front();if(screen==='beauty')changeScreen('closet');edit(()=>Object.assign(state,fresh(),{frame:0}),'pop',true);break
  case 'random':if(screen!=='beauty')randomize();break
  case 'beauty':if(!remind())changeScreen('beauty');break
  case 'anyway':close();changeScreen('beauty');break

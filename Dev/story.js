@@ -101,7 +101,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  function ready(){
   snapStage('ready');shot=null
   root.dataset.speaker='';$('.speech b').textContent='사진 찍기';line.textContent='어떤 포즈로 찍을까요?';speech.classList.remove('closing')
-  if(actors.length){actors[0]?.walk({x:.05},620,2);actors[1]?.walk({x:-.05},620,2);actors[0]?.react('calm');actors[1]?.react('calm')}
+  if(actors.length){actors[0]?.approach({x:.05},900);actors[1]?.approach({x:-.05},900);actors[0]?.react('calm');actors[1]?.react('calm')}
   ask({kind:'scene',snap:true,line:['ask',poses.map(p=>[0,p.name])]})
   expressHim('');samples();fitCast(true)
  }
@@ -136,7 +136,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    if(n===2){
     expressHim(pose.his)
     // The stage keeps a copy; the original is needed for the print.
-    if(actors[1]){actors[1].dress(now.lumi);[0,1].forEach(i=>{actors[i]?.walk(pose.hold[i],520,2);actors[i]?.react(i?pose.her===2?'joy':'warm':pose.his)})}
+    if(actors[1]){actors[1].dress(now.lumi);[0,1].forEach(i=>{actors[i]?.approach(pose.hold[i],760);actors[i]?.react(i?pose.her===2?'joy':'warm':pose.his)})}
     else her.replaceChildren(now.lumi)
    }
    await pause(still.matches?420:760)
@@ -223,9 +223,9 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   $('.cast').classList.toggle('single',man<0||!lumi||!info.lumi)
   if(still.matches)return
   $('.cast').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
-  // Both walk the last few steps to each other.
+  // They already stand together and lean in a little.
   const both=man>=0&&lumi&&info.lumi,enter=(box,dir)=>{
-   const a=actor(box,box.firstChild,dir);a.place({x:both?-.13*dir:0,y:-.03,s:.92});a.walk({},1500,4);return a
+   const a=actor(box,box.firstChild,dir);a.place({x:both?-.035*dir:0,y:-.004,s:.985});a.approach({},1300);return a
   }
   const start=()=>{
    actors=[him.firstChild&&enter(him,1),her.firstChild&&enter(her,-1)]

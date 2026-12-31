@@ -1,5 +1,6 @@
 // Moves a standing cutout: she and 도윤 only exist as front-view pictures, so the picture itself is bent.
-// Legs lift in turn, the arms swing against them, the hips sway and the chest breathes. The head is never bent.
+// The hips sway and the chest breathes; a leg or the arms move only for a gesture. The head is never bent.
+// They never walk: legs that step on a front view look like scurrying, so they come closer in one soft movement.
 const clamp=v=>Math.min(1,Math.max(0,v)),smooth=v=>(v=clamp(v),v*v*(3-2*v))
 const canvasOf=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
 export function puppet(source){
@@ -32,8 +33,6 @@ export function puppet(source){
  draw({})
  return {canvas:out,draw}
 }
-// One foot over a full stride: it swings forward through the air, then slides back under her on the ground.
-const step=c=>(c-=Math.floor(c),c<.5?-.042*Math.sin(c*2*Math.PI)-.006*(1-c*2):-.006*(c*2-1))
 // t seconds after it began. dir is the direction of the other person. Distances are parts of the figure's height.
 const moods={
  none:()=>({}),
@@ -64,7 +63,7 @@ export function actor(figure,source,dir){
   dress,near:false,
   get x(){return path?path.to.x:at.x},
   place(p){path=null;at={x:0,y:0,s:1,...p}},
-  walk(to,length,steps,delay=0){path={from:{...at},to:{x:0,y:0,s:1,...to},length,steps,start:performance.now()+delay}},
+  approach(to,length,delay=0){path={from:{...at},to:{x:0,y:0,s:1,...to},length,start:performance.now()+delay}},
   react(name){mood=name;since=performance.now()},
   settle(){if(path){at={...path.to};path=null}},
   tick(now){
@@ -73,12 +72,10 @@ export function actor(figure,source,dir){
    if(path){
     const k=clamp((now-path.start)/path.length)
     if(k>0){
-     // The feet follow the distance covered, so they do not slide.
-     const e=k<1?1-(1-k)**1.35:1,p=path.steps*Math.PI*e,on=Math.min(1,k*7,(1-k)*path.steps*1.1)
+     const e=smooth(k)
      at={x:path.from.x+(path.to.x-path.from.x)*e,y:path.from.y+(path.to.y-path.from.y)*e,s:path.from.s+(path.to.s-path.from.s)*e};({x,y,s}=at)
-     const c=p/(2*Math.PI)
-     pose={breath:pose.breath,l:step(c)*on,r:step(c+.5)*on,arm:.015*Math.cos(p)*on,sway:pose.sway*(1-on)+.0125*Math.sin(p)*on}
-     y-=.0025*Math.abs(Math.sin(p))*on*s;r+=.7*Math.sin(p)*on;busy=true
+     // The weight goes over first and settles again.
+     r+=(path.to.x-path.from.x)*7*Math.sin(Math.PI*k);busy=true
      if(k===1)path=null
     }
    }

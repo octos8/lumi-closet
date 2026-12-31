@@ -117,7 +117,7 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  await click('missions');await snap('master')
  assert.equal(await page.locator('.marks .lit').count(),24)
  assert.match(await page.locator('.trip').innerText(),/합격 8 \/ 8/)
- await click('close');await act('reset','clear','tab:5','pick:0','tab:6','set')
+ await click('close');await act('reset');await page.click('#story .leave');await act('tab:5','pick:0','tab:6','set')
  await click('color:7');await snap('orbit',970)
  assert.deepEqual((await saved()).state.pick,[9,9,9,9,9,9])
  await click('runway');await snap('orbitRun',2870);await click('endShow')
