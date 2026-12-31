@@ -1,4 +1,4 @@
-import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,makeup,earrings,id,reward,toneColors,moods,stages} from './data.js'
+import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,makeup,id,reward,toneColors,moods,stages} from './data.js'
 import {readProfile,importFile,exportFile,refitPictures,retired} from './profile.js'
 import {icon} from './icons.js'
 import {printTravelAlbum} from './album.js'
@@ -198,7 +198,6 @@ function sign(g,w,h){
  g.drawImage(logo,w*.412,h*.909,w*.176,w*.079);g.restore()
 }
 function resize(){
- document.body.classList.toggle('fullSkirt',state.pick[1]===6)
  if(screen==='photo')crop()
  let r=doll.getBoundingClientRect()
  if(renderer)renderer.resize(r.width,r.height,Math.min(3,Math.max(1.75,devicePixelRatio),1800/r.height))
@@ -275,26 +274,19 @@ function wardrobe(){
  }
  html('bottomActions',main('save','heart','코디 저장',true)+main('beauty','lip','화장하러 가기'))
 }
-// Step two, at the mirror. Only the earrings can count for a mission, as the accessory they are.
+// Step two, at the mirror. Nothing here counts for a mission.
 let brush=0
 const lash=i=>'<span class="lash"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="#fff" stroke="#8d736b" d="M6 18Q22 3 40 16 24 27 6 18Z"/><circle cx="23.500" cy="15.500" r="5.600" fill="#5c4038"/><path fill="none" stroke="#241918" stroke-linecap="round" stroke-width="'+[0,1.5,2.3,3.2][i]+'" d="M6 18Q22 3 40 16'+(i===2?'L46.500 8':i===3?'L43 14.500M27 22.500Q34 21 40 16':'')+'"/></svg></span>'
-const beautyTabs=[...makeup.map((m,i)=>[m.title,['lip','cheek','shadow','liner'][i]]),['귀걸이','earring']]
-const wornEarring=()=>earrings.find(i=>state.pick[5]===i||i in state.more)??0
+const beautyTabs=[...makeup.map((m,i)=>[m.title,['lip','cheek','shadow','liner','lash'][i]])]
+const fringe=i=>'<span class="lash"><svg viewBox="0 0 48 30" aria-hidden="true"><path fill="none" stroke="#241918" stroke-linecap="round" stroke-width="1.6" d="M6 10Q24 28 42 10"/><path fill="none" stroke="#241918" stroke-linecap="round" stroke-width="'+[0,1,1.1,1.7,1.4][i]+'" d="'+Array.from({length:[0,7,8,13,6][i]},(_,j,n=[0,7,8,13,6][i])=>{const k=(j+.5)/n,x=6+36*k,y=10+36*k*(1-k),l=[0,4.5,8,6,8][i],f=(k-.5)*1.7;return (i===4?[-1.5,0,1.5]:[0]).map(o=>'M'+x.toFixed(1)+' '+y.toFixed(1)+'l'+(f*l*.7+o).toFixed(1)+' '+(l*(1-Math.abs(o)*.12)).toFixed(1)).join('')}).join('')+'"/></svg></span>'
 function mirror(){
  header('화장 <small>화장은 점수에 들어가지 않아요</small>','lip')
  html('tabs',beautyTabs.map(([t,k],i)=>button('brush:'+i,k,t,'tab'+(brush===i?' active':''),'','aria-pressed="'+(i===brush)+'"')).join(''))
  const tile=(cmd,label,on,art)=>'<button aria-pressed="'+on+'" aria-label="'+beautyTabs[brush][0]+' '+label+'" data-act="'+cmd+'" class="tile shade'+(on?' active':'')+'">'+art+'<b>'+label+'</b>'+(on?'<div class="tick">'+icon('check')+'</div>':'')+'</button>'
- html('items',brush<4?makeup[brush].names.map((n,i)=>tile('shade:'+i,n,state.makeup[brush]===i,i?brush===3?lash(i):'<i class="k'+brush+'" style="--dye:#'+makeup[brush].colors[i]+'"></i>':icon('no'))).join(''):
-  [0,...earrings].map(i=>tile('earring:'+i,i?names[5][i]:'없음',wornEarring()===i,i?'<img alt="" draggable="false" src="'+thumbnail(5,i)+'">':icon('no'))).join(''))
+ html('items',makeup[brush].names.map((n,i)=>tile('shade:'+i,n,state.makeup[brush]===i,i?brush===3?lash(i):brush===4?fringe(i):'<i class="k'+brush+'" style="--dye:#'+makeup[brush].colors[i]+'"></i>':icon('no'))).join(''))
  // The heading is hidden on phones, so the note also stands under the shades.
  html('palette','<p class="note">화장은 점수에 들어가지 않아요</p>')
  html('bottomActions',main('closet','left','옷 다시 고르기',true)+(mission<0?main('photo','camera','촬영하러 가기'):main('submit','heart','데이트하러 가기')))
-}
-function wearEarring(i){
- const on=wornEarring()
- if(i===on)return
- if(i){chooseAccessory(state,i);return}
- if(state.pick[5]===on)chooseAccessory(state,on);else delete state.more[on]
 }
 // Long shelves scroll. Follow the chosen garment, or the first suggestion,
 // only when it changes so the player's own scrolling is left alone.
@@ -335,7 +327,6 @@ function paint(){
  document.body.classList.toggle('inStudio',screen!=='closet'&&screen!=='beauty')
  document.body.classList.toggle('beauty',screen==='beauty')
  document.body.classList.toggle('accessories',cat===5&&screen==='closet')
- if(renderer&&document.body.classList.contains('fullSkirt')!==(state.pick[1]===6))resize()
  heads();if(screen==='closet')wardrobe();else if(screen==='beauty')mirror();else studio()
  backdrop();viewfinder()
  if(keep&&!dialog.open&&document.body.matches(':focus-within')===false&&document.activeElement===document.body&&keyboard)document.querySelector('[data-act="'+keep+'"]')?.focus({preventScroll:true})
@@ -485,7 +476,8 @@ function resultShots(from){
 }
 function grade(i){
  const {points,pass,stars,hits}=judge(state,i),old=records[i]
- const from=start?.mission===i?start.look:state
+ // The first date starts from the morning she got up: undershirt, shorts and bed hair.
+ const from=i===order[0]?{...copy(state),...fresh(),tone:state.tone,stage:state.stage}:start?.mission===i?start.look:state
  const thumb=capture(),shots=resultShots(from)
  const wasComplete=travel.every(Boolean)
  if(pass&&points>=(travel[i]?.points??0))travel[i]={points,state:copy(state),thumb}
@@ -711,7 +703,7 @@ function equip(c){
 }
 async function act(cmd){
  const [a,index]=cmd.split(':'),i=Number(index)
- if(!['submit','skip','replay','capture','random','save','pick','color','tab','brush','shade','earring','tone','mood','scene','undo','redo','zoom'].includes(a))play('tap')
+ if(!['submit','skip','replay','capture','random','save','pick','color','tab','brush','shade','tone','mood','scene','undo','redo','zoom'].includes(a))play('tap')
  if(page.open&&!['submit','skip','replay','compare'].includes(a)){
   if(!page.settled)return
   const r=page.data
@@ -754,7 +746,6 @@ async function act(cmd){
  case 'beauty':changeScreen('beauty');break
  case 'brush':brush=i;play('tab');paint();get('items').scrollTop=0;break
  case 'shade':edit(()=>state.makeup[brush]=i,'paint');break
- case 'earring':edit(()=>wearEarring(i),'wear');break
  case 'studio':changeScreen('studio');break
  case 'closet':changeScreen('closet');break
  case 'photo':changeScreen('photo');break

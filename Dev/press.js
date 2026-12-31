@@ -11,6 +11,6 @@ window.imageFor=(index=0,data={})=>{
  const art=studio.compose(s)
  return art
 }
-window.layers={studio,p,defaults,looks}
+window.layers={studio,p,defaults,looks,photoStudio}
 window.buildCatalog=()=>makeCatalog(p,window.saveEntry)
 })

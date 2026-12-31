@@ -16,7 +16,7 @@ export const defaults=[[1,2,6,1,4,7,1,6,0,2,1,2,0,6,5,3],[6,1,3,6,3,0,4,6,5,6,1,
 export const bare=-1
 export const bareNames=['기본 나시','기본 속바지','맨발','부스스한 머리']
 export const itemName=(c,i)=>i===bare?bareNames[c]:names[c][i]
-export function fresh(){return {pick:[bare,bare,bare,bare,0,0],colors:[0,0,0,0,0,0],tone:0,more:{},makeup:[0,0,0,0],stage:0,pose:0,expression:0,avatar:2}}
+export function fresh(){return {pick:[bare,bare,bare,bare,0,0],colors:[0,0,0,0,0,0],tone:0,more:{},makeup:[0,0,0,0,0],stage:0,pose:0,expression:0,avatar:2}}
 // The Orbit reward keeps number 9 in every category. Later garments follow it.
 export const reward=9
 export const id=(cat,i)=>categories[cat]+i
@@ -26,7 +26,8 @@ export const makeup=[
  {title:'립',names:['맨 입술','코랄','로즈','체리 레드','누드 베이지','버건디','베리 핑크'],colors:['','d9695a','bd5866','b3202f','b27562','76202f','c93f73']},
  {title:'볼터치',names:['없음','피치','핑크','코랄','로즈 베이지'],colors:['','f08a66','ee7f95','ee6a5e','c97f74']},
  {title:'아이섀도',names:['없음','소프트 브라운','피치 골드','로즈','그레이 스모키','라벤더'],colors:['','94604a','dd9360','bd6370','5d5654','8d74ab']},
- {title:'아이라인',names:['없음','내추럴','캣아이','또렷하게'],colors:['','4a322a','221818','2a1d1a']}
+ {title:'아이라인',names:['없음','내추럴','캣아이','또렷하게'],colors:['','4a322a','221818','2a1d1a']},
+ {title:'속눈썹',names:['없음','내추럴','롱 래쉬','볼륨 래쉬','인형 래쉬'],colors:['','3a2a25','241a18','1f1615','1f1615']}
 ]
 export const moods=['미소','윙크','방긋','깜짝']
 // Saves from the 3D editions also carry a pose number and an avatar number.

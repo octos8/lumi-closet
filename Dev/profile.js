@@ -26,7 +26,7 @@ function readState(s,old=false){
  if(pick[5]===8){delete more[4];delete more[5]}
  else if(slots[pick[5]]==='bag'||4 in more||5 in more)delete more[8]
  id(s.pose??0,poseCount)
- const state={pick,colors,tone:id(s.tone??0,toneColors.length),more,makeup:arr(s.makeup??[0,0,0,0],makeup.length,(v,i)=>id(v,makeup[i].names.length)),stage:id(s.stage??0,stages.length),pose:0,expression:id(s.expression??0,moods.length),avatar:2,frame:id(s.frame??0,count+1)}
+ const state={pick,colors,tone:id(s.tone??0,toneColors.length),more,makeup:arr(Array.isArray(s.makeup)&&s.makeup.length===4?[...s.makeup,0]:s.makeup??makeup.map(()=>0),makeup.length,(v,i)=>id(v,makeup[i].names.length)),stage:id(s.stage??0,stages.length),pose:0,expression:id(s.expression??0,moods.length),avatar:2,frame:id(s.frame??0,count+1)}
  if(id(s.avatar??(old?0:2),3)!==2)retired.add(state)
  return state
 }

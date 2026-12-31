@@ -27,7 +27,7 @@
 .set{position:absolute;inset:0;transform-origin:0 0;transition:transform 1s cubic-bezier(.45,.05,.2,1)}
 .set>canvas{position:absolute;inset:0;width:100%;height:100%}
 .set.dusk>canvas{filter:brightness(.42) saturate(.75) hue-rotate(8deg)}
-.set.dusk .him>img{filter:brightness(.86)}
+.set.dusk .him>:is(img,.moving){filter:brightness(.86)}
 .date .him>[data-mood]{position:absolute;left:39.574%;top:4.677%;width:21.277%;height:8.548%;opacity:0;transition:opacity .28s}
 .date .him>[data-mood].on{opacity:1}
 /* The picture she sent, as a message beside his head. */

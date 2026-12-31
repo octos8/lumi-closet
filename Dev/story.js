@@ -2,6 +2,7 @@ import {people,intro,chapters,following,askSlot,outfitLove} from './tale.js'
 import {missions} from './missions.js'
 import {stages} from './data.js'
 import {scenePlace} from './sky.js'
+import {actor} from './walk.js'
 // Plays one chapter: messages first, then the couple in person. It never touches scores. Answers are handed to main.js.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const art=new Map()
@@ -21,17 +22,24 @@ export const feeling=(k,mood)=>{
  const img=new Image();img.src=feelings[k][mood];img.alt='';img.dataset.mood=mood
  return img
 }
+const signals='<svg viewBox="0 0 66 14" fill="currentColor"><rect x="0" y="8.500" width="3" height="4.500" rx=".9"/><rect x="4.700" y="6" width="3" height="7" rx=".9"/><rect x="9.400" y="3.500" width="3" height="9.500" rx=".9"/><rect x="14.100" y="1" width="3" height="12" rx=".9"/><path d="M29.500 2.200c2.900 0 5.600 1.100 7.600 3l-1.500 1.600a8.800 8.800 0 0 0-12.200 0l-1.500-1.600c2-1.900 4.700-3 7.600-3Zm0 4c1.800 0 3.500.7 4.700 1.900l-1.600 1.600a4.500 4.500 0 0 0-6.200 0l-1.600-1.600a6.700 6.700 0 0 1 4.700-1.900Zm0 3.900c.8 0 1.500.3 2 .8l-2 2.100-2-2.100c.5-.5 1.200-.8 2-.8Z"/><rect x="42.600" y="1.600" width="19.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="44.200" y="3.200" width="15" height="7.600" rx="1.900"/><path d="M63.700 5.200v3.600c.8-.3 1.300-1 1.300-1.800s-.5-1.500-1.300-1.800Z" opacity=".45"/></svg>'
 export function storyPage(root,{icon,play,love,picks,choose}){
  const heart='<span class="love" role="img">'+icon('heart')+'<b></b><em aria-hidden="true"></em></span>'
- root.innerHTML='<div class="talk"><div class="phone"><div class="caller"><span class="face"></span><div><strong></strong><small></small></div>'+heart+'</div>'+
-  '<div class="log" role="log" aria-live="polite" tabindex="0"></div><div class="reply"><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="답장 고르기"></div></div></div></div>'+
+ root.innerHTML='<div class="talk"><div class="phone"><i class="key a"></i><i class="key b"></i><i class="key c"></i><i class="key d"></i><div class="screen"><div class="status" aria-hidden="true"><b></b><i class="island"></i><span>'+signals+'</span></div><div class="caller"><i class="back" aria-hidden="true">'+icon('left')+'</i><span class="face"></span><div><strong></strong><small></small></div>'+heart+'</div>'+
+  '<div class="log" role="log" aria-live="polite" tabindex="0"></div><div class="reply"><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="답장 고르기"></div></div><i class="homeBar" aria-hidden="true"></i></div></div></div>'+
   '<div class="meet"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div><div class="place"><small></small><strong></strong>'+heart+'</div>'+
   '<div class="speech"><b></b><p aria-live="polite" tabindex="-1"></p><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="대답 고르기"></div></div></div>'+
   '<button type="button" class="leave" data-story="skip">건너뛰기</button>'
  const $=s=>root.querySelector(s)
  const log=$('.log'),speech=$('.speech'),line=$('.speech p'),him=$('.him'),her=$('.her'),bg=$('canvas')
  const chatButton=$('.reply button'),sceneButton=$('.speech button')
- let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null
+ let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,actors=[],frame=0
+ function move(now){
+  if(root.hidden||!actors.length){frame=0;return}
+  for(const a of actors)a?.tick(now)
+  frame=requestAnimationFrame(move)
+ }
+ function clear(){for(const a of actors)a?.free();actors=[];him.replaceChildren();her.replaceChildren()}
  const label=(b,t)=>{b.innerHTML='<span></span>'+icon('right');b.firstChild.textContent=t}
  function face(who){
   const f=$('.face');f.replaceChildren();f.className='face '+who
@@ -121,11 +129,22 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   if(!still.matches)for(const el of [bg,$('.place')])el.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out'})
  }
  function cast(man,lumi){
-  him.replaceChildren();her.replaceChildren()
+  clear()
   if(man>=0)him.append(portrait(man).cloneNode())
   if(lumi&&info.lumi)her.append(info.lumi)
   $('.cast').classList.toggle('single',man<0||!lumi||!info.lumi)
-  if(!still.matches)$('.cast').animate([{opacity:0,transform:'translateY(1.2%)'},{opacity:1,transform:'none'}],{duration:560,easing:'ease-out'})
+  if(still.matches)return
+  $('.cast').animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})
+  // Both walk the last few steps to each other.
+  const both=man>=0&&lumi&&info.lumi,enter=(box,dir)=>{
+   const a=actor(box,box.firstChild,dir);a.place({x:both?-.13*dir:0,y:-.03,s:.92});a.walk({},1500,4);return a
+  }
+  const start=()=>{
+   actors=[him.firstChild&&enter(him,1),her.firstChild&&enter(her,-1)]
+   if(!frame)frame=requestAnimationFrame(move)
+  }
+  const photo=him.querySelector('img')
+  if(photo&&!photo.complete)photo.decode().then(()=>{if(him.contains(photo))start()},()=>{});else start()
  }
  function show(){
   const s=steps[at],last=at===steps.length-1
@@ -144,6 +163,7 @@ export function storyPage(root,{icon,play,love,picks,choose}){
   $('.speech b').textContent=people[who]||''
   line.textContent=s.line[1]
   speech.classList.toggle('closing',!who)
+  if(s.place===undefined)actors[who==='d'?0:who==='l'?1:2]?.react('talk')
   if(!still.matches)line.animate([{opacity:0,transform:'translateY(.35rem)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'})
   label(sceneButton,last?info.end:'다음')
   sceneButton.classList.toggle('quiet',!last)
@@ -194,12 +214,13 @@ export function storyPage(root,{icon,play,love,picks,choose}){
    face(friend)
    $('.caller strong').textContent=people[friend];$('.caller small').textContent=c.sub
    root.setAttribute('aria-label',c.title)
+   const clock=new Date();$('.status b').textContent=clock.getHours()+':'+String(clock.getMinutes()).padStart(2,'0')
    root.hidden=false;root.dataset.part='talk';hearts()
    for(const s of steps)if(s.man>=0)portrait(s.man).decode().catch(()=>{})
    advance();chatButton.focus({preventScroll:true,focusVisible:false})
   },
   next:advance,skip:finish,answer,
-  hide(){clearTimeout(timer);asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;him.replaceChildren();her.replaceChildren()}
+  hide(){clearTimeout(timer);asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
  }
  return api
 }

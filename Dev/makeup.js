@@ -40,22 +40,54 @@ export function lipMask(g,{x,y},pick){
  }
  return {...a,m}
 }
-// The upper lash line, measured on the portrait from the inner to the outer corner. The liner lies on it,
-// grows thicker outwards and leaves the eye in the direction of the last lashes.
-const lash=[[13.4,2.3],[14.9,.5],[17.7,-2.3],[21.6,-3.7],[25.6,-3.4],[29,-1.9],[32.2,-.4]]
-function liner(kind){
- const thick=[0,.75,1.05,1.45][kind],tip=[0,[34.6,.2],[38,-2.5],[35.8,-.7]][kind],n=lash.length-1
- const path=new Path2D(),curve=pts=>{
-  for(let i=1;i<pts.length-1;i++){const [x,y]=pts[i],[u,v]=pts[i+1];path.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2)}
-  path.lineTo(...pts.at(-1))
+// The edge of the upper lid from the inner to the outer corner, measured on the portraits: open, lowered, winking, smiling shut.
+// Liner and lashes both grow from this line, so neither can drift away from the eye.
+const lids={
+ open:[[13.2,2.6],[15,.2],[17.7,-2.4],[21.6,-3.3],[25,-2.7],[28,-1.6],[30.6,-.4],[33.2,.6]],
+ wide:[[13.2,2.6],[15.4,.2],[18.4,-2.4],[22.8,-3.4],[26.6,-2.9],[29.900,-1.7],[32.800,-.5],[35.300,.4]],
+ low:[[13,2.4],[17,.4],[21,-.6],[25,-.5],[29,.2],[32,.9],[34.500,1.3]],
+ wink:[[14,2.9],[18,2.3],[23.8,2.1],[29,2.4],[33.8,2.9]],
+ shut:[[14,3.1],[19,3.9],[24,4.1],[29,3.6],[34,2.3]]
+}
+function along(line,k){
+ const n=line.length-1,q=Math.min(n-1,Math.floor(k*n)),f=k*n-q,at=i=>line[Math.max(0,Math.min(n,i))]
+ const [a,b,c,d]=[at(q-1),at(q),at(q+1),at(q+2)]
+ return [0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*f+(2*a[j]-5*b[j]+4*c[j]-d[j])*f*f+(3*b[j]-a[j]-3*c[j]+d[j])*f**3))
+}
+function liner(line,kind,wing){
+ const thick=[0,.62,1,1.25][kind],path=new Path2D(),n=28,end=line.at(-1)
+ for(let i=0;i<=n;i++)path.lineTo(...along(line,i/n).map((v,q)=>v+q*.3))
+ // The wing carries on where the lower lid would lead, and its upper edge joins the lid well before the corner.
+ const tip=[end[0]+[0,1.1,4.1,2][kind],end[1]-[0,.2,2.7,.7][kind]*wing]
+ path.quadraticCurveTo(end[0]+(tip[0]-end[0])*.55,end[1]+(tip[1]-end[1])*.34,...tip)
+ for(let i=n;i>=0;i--){
+  const k=i/n,[x,y]=along(line,k),grow=.1+.9*k**1.4
+  if(i===n){const u=along(line,.86),h=thick*.92;path.quadraticCurveTo(end[0]+.3,end[1]-h*1.05,u[0],u[1]-h);continue}
+  if(k>.86)continue
+  path.lineTo(x,y-thick*grow)
  }
- const over=lash.map(([x,y],i)=>[x,y-thick*(.12+.88*(i/n)**1.2)]).reverse()
- path.moveTo(...lash[0])
- curve(lash.map(([x,y])=>[x,y+.35]))
- path.quadraticCurveTo(33.6,.2,...tip)
- path.quadraticCurveTo(33.4,over[0][1]-.05,...over[0])
- curve(over)
  path.closePath()
+ return path
+}
+// [how many, length, width, lashes in a tuft, length of the lower ones]
+const lashSets=[0,[15,2.5,.3,1,0],[19,3.7,.32,1,0],[30,3.2,.4,1,1],[9,4,.38,3,1.5]]
+function lashes(line,kind,closed){
+ const [n,long,wide,tuft,under]=lashSets[kind],path=new Path2D()
+ const hair=(x,y,dx,dy,len,w,bend)=>{
+  const l=Math.hypot(dx,dy);dx/=l;dy/=l
+  const mx=x+dx*len*.55+bend*.3,my=y+dy*len*.5,tx=x+dx*len+bend,ty=y+dy*len-(closed?-1:1)*len*.12
+  path.moveTo(x-w/2,y+.2);path.quadraticCurveTo(mx-w*.3,my,tx,ty);path.quadraticCurveTo(mx+w*.4,my,x+w/2,y+.2);path.closePath()
+ }
+ for(let i=0;i<n;i++){
+  const k=.24+.74*(i+.5)/n,[x,y]=along(line,k),lean=-.6+1.75*k,odd=Math.sin(i*12.9898)*43758.5453,jit=odd-Math.floor(odd)
+  // Short at the inner corner, longest just before the outer one.
+  const len=long*(.42+.68*Math.sin(Math.PI*Math.min(1,k*.78+.02))**1.5)*(.86+.28*jit)
+  for(let t=0;t<tuft;t++){const o=t-(tuft-1)/2;hair(x+o*.42,y,lean+o*.14,closed?1:-1,len*(1-Math.abs(o)*.24),wide,(k-.42)*1.500+(jit-.5)*.5)}
+ }
+ if(under&&!closed)for(let i=0;i<11;i++){
+  const k=i/10,x=20.500+12*k,y=3.7-.2*k-2.100*k*k
+  hair(x,y,.1+.7*k,1.1,under*(.7+.3*Math.sin(i*2.3)),wide*.6,.15)
+ }
  return path
 }
 export function makeUp(g,face,s,lips){
@@ -79,7 +111,7 @@ export function makeUp(g,face,s,lips){
   const u=(l+i)/S-x,v=(t+j)/S-y,side=u<0?-1:1,w=Math.abs(u),k=(j*W+i)*4
   if(d[k+3]<160)continue
   if(cheek){
-   const p=w-35,q=v-27+p*.4,m=Math.exp(-((p/15)**2)-((q/10.5)**2))
+   const p=w-35.5,q=v-20+p*.42,m=Math.exp(-((p/14.5)**2)-((q/9)**2))*soft(v,7,13)
    if(m>.01)powder(k,cheek,m*(deep?.26:.155))
   }
   if(lid&&v<9&&v>-17){
@@ -92,32 +124,42 @@ export function makeUp(g,face,s,lips){
   }
  }
  g.putImageData(a.img,l,t)
- if(pick[3]){
-  const kind=pick[3],c=makeup[3].colors[kind],bareEye=d.slice()
-  g.save();g.fillStyle='#'+c;g.filter='blur('+.42*S+'px)'
+ if(pick[3]||pick[4]){
+  const bareEye=d.slice()
+  // How far this portrait's lid lies from the measured one: the darkest point of each column near the outer half.
+  const drift=(side,line)=>{
+   const all=[]
+   for(let k=.6;k<.9;k+=.05){
+    const [u,v]=along(line,k);let best=skin*.5,found=null
+    for(let q=-1.300;q<=1.300;q+=.5/S){const t=luma(...at(side*u,v+q));if(t<best){best=t;found=q}}
+    if(found!==null)all.push(found)
+   }
+   all.sort((p,q)=>p-q)
+   return all.length>2?all[all.length>>1]*.8:0
+  }
+  g.save()
   for(const side of [-1,1]){
-   g.save();g.translate(x,y);g.scale(side,1);g.globalAlpha=kind===1?.5:kind===2?.72:.7
-   if(shut(side)){
-    // A closed lid carries the line along the lashes.
-    const w=kind===1?.5:1
-    g.fill(new Path2D(`M13 3.300Q23 7.200 33 3.200L${kind===2?'38 .2':'34.500 2.400'}Q31 ${4.4+w} 23 ${5.4+w}Q17 ${5+w} 13 3.300Z`))
-   }else if(low){
-    const w=kind===1?.3:kind===2?.6:.9
-    g.translate(0,low)
-    g.fill(new Path2D(`M12 2.300Q16 .1 22 -.5Q28 -.6 33 .5L${kind===2?'38 -2.600':'35 0'}Q31 ${-1.400-w} 23 ${-1.300-w}Q16 ${-.8-w*.6} 12 2.300Z`))
-   }else{
-    g.fill(liner(kind))
-    if(kind===3){g.globalAlpha=.24;g.fill(new Path2D('M20 4.600Q28 5.300 33 .2Q28 6.600 20 5.600Z'))}
+   const closed=shut(side),name=closed?s.expression===1?'wink':'shut':low?'low':s.expression===3?'wide':'open',line=lids[name]
+   g.save();g.translate(x,y+(closed?0:drift(side,line)));g.scale(side,1)
+   if(pick[3]){
+    const kind=pick[3];g.fillStyle='#'+makeup[3].colors[kind]
+    g.filter='blur('+.2*S+'px)';g.globalAlpha=[0,.62,.84,.8][kind]
+    g.fill(liner(line,kind,name==='shut'?.55:low?.6:1))
+    if(kind===3&&!closed&&!low){g.filter='blur('+.5*S+'px)';g.globalAlpha=.26;g.fill(new Path2D('M23 4Q29 4.100 33.200 1Q29.500 5 23 4.700Z'))}
+   }
+   if(pick[4]){
+    g.filter='blur('+.07*S+'px)';g.globalAlpha=.78;g.fillStyle='#'+makeup[4].colors[pick[4]]
+    const set=lashes(line,pick[4],closed);g.fill(set)
    }
    g.restore()
   }
   g.restore()
-  // Locks that fall beside the eye stay in front of the wing.
+  // Locks that fall beside the eye stay in front. The shade at the corner of the eye itself is not hair.
   const done=g.getImageData(l,t,W,H),e=done.data
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
    const w=Math.abs((l+i)/S-x),k=(j*W+i)*4
-   if(w<31||w>42)continue
-   const b=soft(w,31,33.5)*(1-soft(luma(bareEye[k],bareEye[k+1],bareEye[k+2]),skin*.5,skin*.72))
+   if(w<35.5||w>44)continue
+   const b=soft(w,35.5,37.5)*(1-soft(luma(bareEye[k],bareEye[k+1],bareEye[k+2]),skin*.36,skin*.56))
    if(b)for(let q=0;q<3;q++)e[k+q]+=(bareEye[k+q]-e[k+q])*b
   }
   g.putImageData(done,l,t)

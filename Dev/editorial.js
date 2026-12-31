@@ -529,6 +529,47 @@ function bareLegs(p,tone){
  legCache.set(legKey,g.canvas)
  return g.canvas
 }
+// Bare or in shoes, she stands on the same two legs, those of the starting photograph. Rows are
+// [height, centre of the left leg, centre of the right leg, width]: the ankles are drawn in a little.
+const legRows=[[660,-60,56,1],[800,-60,56,1],[860,-60,56,.97],[900,-62,58.5,.94],[960,-66,62,.9],[1020,-66,61,.86],[1064,-65,60,.81],[1084,-65,59.5,.83],[1100,-64,59,.88],[1122,-63,58,.96],[1140,-61,55.5,1],[1260,-61,55.5,1]]
+const legAt=y=>{
+ let n=legRows.findIndex(r=>r[0]>y);if(n<1)n=n<0?legRows.length-1:1
+ const a=legRows[n-1],b=legRows[n],k=clip((y-a[0])/(b[0]-a[0]))
+ return a.map((v,q)=>v+(b[q]-v)*k)
+}
+// A sole lifts the ankle: the shin takes up the difference and keeps its outline.
+const thigh=800,ankleBare=1130,ankleShod=1083,shoeShift={[-1]:-26.5,1:24}
+function ownLegs(p,tone,shod){
+ const legKey=[tone,S,shod].join('@')
+ if(legCache.has(legKey))return legCache.get(legKey)
+ const from=stageBuffer(),g=stageBuffer()
+ basePlate(p,from,'legs',tone)
+ const end=shod?ankleShod+4:1250,step=1/S
+ const top=Math.round(thigh*S)/S
+ g.drawImage(from.canvas,0,0,W*S,top*S,0,0,W,top)
+ for(let n=0,y=top;y<end;y=top+ ++n*step){
+  const v=shod?thigh+(y-thigh)*(ankleBare-thigh)/(ankleShod-thigh):y,[,l,r,k]=legAt(v)
+  for(const [side,c] of [[-1,l],[1,r]]){
+   const x=side<0?C-150:C,w=150
+   g.drawImage(from.canvas,x*S,Math.min(v*S,from.canvas.height-1),w*S,1,C+c+(x-C-c)*k,y,w*k,step)
+  }
+ }
+ if(shod){
+  // The last stretch melts into the ankles that belong to the shoe photographs.
+  const fade=g.createLinearGradient(0,1048,0,1080);fade.addColorStop(0,'#0000');fade.addColorStop(1,'#000')
+  g.save();g.globalCompositeOperation='destination-out';g.fillStyle=fade;g.fillRect(0,1048,W,220);g.restore()
+  const low=stageBuffer(),old=bareLegs(p,tone)
+  for(const side of [-1,1]){
+   low.save();low.beginPath();low.rect(side<0?0:C+shoeShift[1],1040,side<0?C+shoeShift[-1]:C,220);low.clip()
+   low.drawImage(old,shoeShift[side],0,W,H);low.restore()
+  }
+  const rise=low.createLinearGradient(0,1048,0,1080);rise.addColorStop(0,'#0000');rise.addColorStop(1,'#000')
+  low.globalCompositeOperation='destination-in';low.fillStyle=rise;low.fillRect(0,0,W,H)
+  g.save();g.globalCompositeOperation='lighter';stampBuffer(g,low.canvas);g.restore()
+ }
+ legCache.set(legKey,g.canvas)
+ return g.canvas
+}
 function footwear(p,g,i,dye,long,tone,temp){
  const [file,cx,start,end,sw,span,y]=wornShoes[i]
  const [left,right,step,edge,lt,rt,lb,rb]=ankles[i],sx=span/sw,sy=(foot-y)/(end-start)
@@ -538,9 +579,9 @@ function footwear(p,g,i,dye,long,tone,temp){
  shoePixels(p,temp,i,dye,false,tone)
  g.save()
  if(long){g.beginPath();g.rect(0,1107,W,150);g.clip()}
- stampBuffer(g,bareLegs(p,tone))
+ stampBuffer(g,ownLegs(p,tone,true))
  for(let side of [-1,1]){
-  const spread=side<0?lt:rt,target=C+side*spread,center=side<0?left:right
+  const spread=side<0?lt:rt,target=C+side*spread+(i===3?side*19:shoeShift[side]),center=side<0?left:right
   const lean=side*((side<0?lb:rb)-spread)/(end-edge)
   const dx=target-step*center-lean*edge,dy=y-sy*start
   // The underside of the cuff overlaps the skin by two model pixels.
@@ -575,15 +616,6 @@ function basePlate(p,g,name,tone,from=0,to=H){
  g.restore()
  if(tone&&name!=='shorts')paintDye(g,[150,165,340,1080],toneColors[tone],0,(x,y,r,v,b)=>clip((r-b-8)/10),true)
 }
-// Bare feet stand under the narrower stance of long hems.
-function bareFeet(p,g,long,tone,temp){
- if(!long)return basePlate(p,g,'legs',tone)
- temp.clearRect(0,0,W,H);basePlate(p,temp,'legs',tone,1090)
- for(const side of [-1,1]){
-  g.save();g.beginPath();g.rect(side<0?0:C,0,C,H);g.clip()
-  g.drawImage(temp.canvas,-side*17,0,W,H);g.restore()
- }
-}
 function hem(p,g,i,dye,{waist,band}){
  const y=waist-(i===6?30:i>9?16:[0,2,3,4,5].includes(i)?14:20)
  if(i===9){
@@ -595,7 +627,7 @@ function hem(p,g,i,dye,{waist,band}){
  }
  const src=trousers[i],h=src[5]-y
  let w=src[2]*(i>9?Math.min(band,202):band)/src[4]
- if(i===6)w=Math.min(597,Math.max(550,w*.884))
+ if(i===6)w=470
  if(i===8)w=Math.min(491,Math.max(442,w*.909))
  g.drawImage(lowerSheet(p,i),...src.slice(0,4),C-w/2,y,w,h)
  if(dye!==defaults[1][i])paintDye(g,[0,y-1,W,h+4],dyes[dye],avgBottom[i],null,false,false,lowerSoft[i])
@@ -730,7 +762,10 @@ function expression(p,g,{x,y},mood,hair){
 }
 // Four earrings drawn at the lobes: pearls, hoops, hearts and fine chains.
 const gold='#c79a4b',silver='#b9b8b6'
-function newEarrings(g,i,dye,{x,y},scale=1){
+// Where each hairstyle leaves the ear lobes: left and right piercing. The bob covers the left ear.
+const lobes={[-1]:[[273.7,150.2],[366.6,149.3]],0:[[271.4,147.6],[368.8,147.8]],1:[[273,149],[367.6,148.7]],2:[[272.3,147],[366.2,147.4]],
+ 3:[null,[365,147.5]],4:[[275.6,149],[366.8,148.6]],5:[[274.3,148.8],[367.6,148.6]],6:[[273.6,147.8],[367,147.6]],7:[[273,147],[365.3,147.5]],8:[[274,148.6],[367.8,147.8]],9:[[273.5,148],[367.3,147.5]]}
+function newEarrings(g,i,dye,spots,scale=1){
  const metal=dye!==defaults[5][i]?'#'+dyes[dye]:i===13?silver:gold
  const line=(d,w,c=metal)=>{g.lineWidth=w;g.strokeStyle='#3b241b66';g.stroke(new Path2D(d),g.lineWidth=w+.7);g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(d))}
  const shine=(cx,cy,r,c)=>{
@@ -738,8 +773,9 @@ function newEarrings(g,i,dye,{x,y},scale=1){
   f.addColorStop(0,'#fff');f.addColorStop(.38,c);f.addColorStop(1,'#6b52497d')
   g.fillStyle=c;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle=f;g.fill()
  }
- for(const s of [-1,1]){
-  g.save();g.translate(x+s*50.5,y+27);g.scale(scale,scale);g.lineCap=g.lineJoin='round'
+ for(const spot of spots){
+  if(!spot)continue
+  g.save();g.translate(...spot);g.scale(scale,scale);g.lineCap=g.lineJoin='round'
   if(i===10){
    const c=dye===5?'#f1e9df':'#'+dyes[dye]
    shine(0,0,1.5,gold);line('M0 1V4.5',.6,gold);shine(0,8.2,4.1,c)
@@ -930,15 +966,16 @@ function styling(p,g,i,dye,face){
  const {x,y,pd,chin}=face
  if(i===1)return wornGlasses(g,face,dye)
  if(i===6)return wornShades(p,g,face,dye)
- if(i>9)return newEarrings(g,i,dye,face)
+ if(i>9)return newEarrings(g,i,dye,lobes[face.hair],.56)
  if(i===2||i===9)return scarf(p,g,dye,face,i===9)
  const spec={3:[10,0,0,0,0,0],7:[14,C,chin+92,99,144,-.028]}
  const [index,X,Y,w,h,rot]=spec[i]
  if(i===3){
   for(let s of [-1,1]){
-   const box=s<0?[685,645,79,206]:[786,645,86,206]
-   sheet(g,p.objects,box,x+51.5*s,y+42,13,32,-s*.096)
-   if(dye!==2)paintDye(g,[x+51.5*s-11,y+22,21,42],dyes[dye],143)
+   const box=s<0?[685,645,79,206]:[786,645,86,206],spot=lobes[face.hair][s<0?0:1]
+   if(!spot)continue
+   sheet(g,p.objects,box,spot[0]+s*.5,spot[1]+8.2,7.4,18.2,-s*.05)
+   if(dye!==2)paintDye(g,[spot[0]-7,spot[1]-3,14,24],dyes[dye],143)
   }
   return
  }
@@ -1032,16 +1069,8 @@ function drawing(p){
   // accessories. A grip may only replace the hand below the sleeve.
   const long=[1,4,6,7,10,12,13,14].includes(j)
   paint(g=>{
-   if(k<0)bareFeet(p,g,long,s.tone,footLayer)
+   if(k<0)stampBuffer(g,ownLegs(p,s.tone,false))
    else footwear(p,g,k,d[2],long,s.tone,footLayer)
-   if(j<0&&k>=0){
-    // Bring both legs under the openings of the undershorts.
-    footLayer.clearRect(0,0,W,H);stampBuffer(footLayer,g.canvas);g.clearRect(0,0,W,H)
-    for(const side of [-1,1]){
-     g.save();g.beginPath();g.rect(side<0?0:C+9,0,C-9,H);g.clip()
-     g.drawImage(footLayer.canvas,side*9,0,W,H);g.restore()
-    }
-   }
    if(j<0)g.clearRect(0,0,W,799)
   })
   if(i<0)paint(g=>{
@@ -1050,11 +1079,22 @@ function drawing(p){
    if(j===6)g.restore()
   })
   else if(j<0)paint(g=>basePlate(p,g,'torso',0,a.waist-24))
+  // These two end above the waistband: what is worn inside goes on down behind it.
+  if(i===7||i===5)paint(g=>{
+   dress(p,g,i,d[0],false,held)
+   g.save();g.globalCompositeOperation='copy';g.drawImage(g.canvas,0,i===7?14:6,W,H);g.restore()
+   g.clearRect(0,0,W,470);g.clearRect(0,515,W,H);const side=i===7?80:96;g.clearRect(0,0,C-side,H);g.clearRect(C+side,0,W,H)
+  })
   paint(g=>{
    if(j<0)return basePlate(p,g,'shorts')
-   hem(p,g,j,d[1],j===9&&i<0?{...a,band:181}:a)
+   // One waist for every top, so changing it never moves or resizes the rest. The short 저고리 needs a high one.
+   hem(p,g,j,d[1],{waist:i===6?a.waist:505,band:j===9&&i<0?181:200})
    // This skirt has an unfinished top edge, so the undershirt hangs over it.
    if(j===9&&i<0){g.clearRect(0,0,W,496);basePlate(p,g,'torso',0,440)}
+   // The hem throws a soft shadow on the legs and shoes below it.
+   output.save();output.beginPath();output.rect(0,700,W,H);output.clip()
+   output.globalCompositeOperation='source-atop';output.filter=blur(5)+' brightness(0)';output.globalAlpha=.34
+   output.drawImage(g.canvas,0,8,W,H);output.restore()
   })
   paint(g=>{
    if(i>=0){dress(p,g,i,d[0],false,held);bodyTone(g,a,s);return}
@@ -1067,7 +1107,7 @@ function drawing(p){
    output.filter=blur(4)+' brightness(0)';output.globalAlpha=.35
    output.drawImage(g.canvas,1,3,W,H);output.restore()
   })
-  const face=paintPortrait(h,d[3],hat,s)
+  const face={...paintPortrait(h,d[3],hat,s),hair:h}
   if(held.right)paint(g=>carriedBag(p,g,a,bag,accessories[bag],s.tone))
   for(let n of [7,2,9,3,10,11,12,13,1,6])if(n in accessories)paint(g=>{
    styling(p,g,n,accessories[n],face)
@@ -1076,6 +1116,11 @@ function drawing(p){
     output.save();output.globalCompositeOperation='source-atop'
     output.filter=blur(1.6)+' brightness(0)';output.globalAlpha=.3
     output.drawImage(g.canvas,.4,2,W,H);output.restore()
+   }
+   if(n===3||n>9){
+    output.save();output.globalCompositeOperation='source-atop'
+    output.filter=blur(.9)+' brightness(0)';output.globalAlpha=.4
+    output.drawImage(g.canvas,.3,.8,W,H);output.restore()
    }
    if(n===2||n===9){
     output.save()
@@ -1191,7 +1236,7 @@ export async function makeCatalog(p,save){
    }else if(c===5&&i>9){
     // A close view of the pair.
     work.save();work.translate(320,319);work.scale(1,1)
-    newEarrings(work,i,d,{x:0,y:-27},1);work.restore()
+    newEarrings(work,i,d,[[-50.5,0],[50.5,0]],1);work.restore()
     crop=[245,266,150,150]
     const pair=cell(W*S,H*S),q=context(pair),k=i===13?10.5:15,top=[4,8,7,14][i-10]
     for(const s of [-1,1])q.drawImage(work.canvas,(320+s*50.5-13)*S,(319-6)*S,26*S,42*S,(320+s*92-13*k)*S,(319-(top+6)*k)*S,26*k*S,42*k*S)

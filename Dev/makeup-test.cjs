@@ -19,20 +19,25 @@ const url=pathToFileURL(process.argv.includes('draft')?'QA/Walk/candidate.html':
   await p.act('pick:1');await p.evaluate(()=>{const k='lumi.closet.v1',s=JSON.parse(localStorage.getItem(k));delete s.state.makeup;localStorage.setItem(k,JSON.stringify(s))})
   await p.reload();await p.waitForSelector('#loading',{state:'detached'});await p.act('beauty')
   assert.equal((await p.saved()).state.pick[0],1);ok('older save opens')
-  await p.act('shade:3','brush:1','shade:2','brush:2','shade:4','brush:3','shade:2')
-  assert.deepEqual((await state()).makeup,[3,2,4,2])
-  await p.act('undo');assert.deepEqual((await state()).makeup,[3,2,4,0]);await p.act('redo')
-  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.deepEqual((await state()).makeup,[3,2,4,2]);ok('shades, undo, reload')
-  await p.act('beauty','brush:4')
+  await p.act('shade:3','brush:1','shade:2','brush:2','shade:4','brush:3','shade:2','brush:4','shade:3')
+  assert.deepEqual((await state()).makeup,[3,2,4,2,3])
+  await p.act('undo');assert.deepEqual((await state()).makeup,[3,2,4,2,0]);await p.act('redo')
+  await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.deepEqual((await state()).makeup,[3,2,4,2,3]);ok('shades, undo, reload')
+  // A save from before the lashes keeps its four shades.
+  await p.evaluate(()=>{const k='lumi.closet.v1',s=JSON.parse(localStorage.getItem(k));s.state.makeup.pop();localStorage.setItem(k,JSON.stringify(s))})
+  await p.reload();await p.waitForSelector('#loading',{state:'detached'});await p.act('beauty','brush:4','shade:1');assert.deepEqual((await state()).makeup,[3,2,4,2,1]);ok('save without lashes')
+  // Earrings belong to the accessories in the closet, not to the mirror.
+  assert.deepEqual(await p.evaluate(()=>[document.querySelectorAll('#tabs .tab').length,document.querySelector('.beauty #closet').textContent.includes('귀걸이')]),[5,false])
+  await p.keyboard.press('Escape');await p.act('tab:5')
   const worn=async()=>{const s=await state();return [s.pick[5],...Object.keys(s.more).map(Number)].filter(i=>[3,10,11,12,13].includes(i))}
-  for(const i of [10,12,3,13]){await p.act('earring:'+i);assert.deepEqual(await worn(),[i])}
-  await p.act('earring:0');assert.deepEqual(await worn(),[]);await p.act('earring:11')
+  for(const i of [10,12,3,13]){await p.act('pick:'+i);assert.deepEqual(await worn(),[i])}
+  await p.act('pick:13');assert.deepEqual(await worn(),[]);await p.act('pick:11','beauty')
   await p.keyboard.press('Escape');assert.equal(await p.locator('body.beauty').count(),0);assert.deepEqual(await worn(),[11]);ok('one pair at a time, none, Escape')
   await p.act('tab:1','pick:4','tab:2','pick:1')
   await p.act('beauty','submit');await finish(p);const made=await points(p);await p.act('retry')
-  await p.act('beauty','brush:0','shade:0','brush:1','shade:0','brush:2','shade:0','brush:3','shade:0','submit');await finish(p)
+  await p.act('beauty','brush:0','shade:0','brush:1','shade:0','brush:2','shade:0','brush:3','shade:0','brush:4','shade:0','submit');await finish(p)
   assert.equal(await points(p),made);assert.equal(made,100);ok('make-up does not change the score, new earrings meet the condition')
-  await p.act('retry','reset','clear');assert.deepEqual((await state()).makeup,[0,0,0,0]);ok('start over clears it');await p.close()
+  await p.act('retry','reset','clear');assert.deepEqual((await state()).makeup,[0,0,0,0,0]);ok('start over clears it');await p.close()
   // Every place: the reaction comes before the verdict and the score, and one tap moves one beat.
   await Promise.all([[6,1,5,2],[3,4,7,0]].map(async(list,n)=>{
    const q=await open(n?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{})

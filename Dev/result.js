@@ -1,9 +1,10 @@
 import {star,scenePlace} from './sky.js'
 import {stages} from './data.js'
 import {portrait,feeling} from './story.js'
+import {actor} from './walk.js'
 // Full-page mission result. Scoring and records stay in main.js. This file only
 // plays the reveal, so nothing about the outcome is on the page before its turn.
-const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:2700,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
+const time={judge:1050,morph:3000,glitter:1700,score:1500,pause:320,stamp:760,meet:4300,away:1500,notice:1250,wow:1350,feel:2700,verdict:1500,hold:1300}
 const drop='<svg viewBox="0 0 24 24"><path d="M12 2.500C15.500 8 18 11.500 18 15a6 6 0 0 1-12 0c0-3.500 2.500-7 6-12.500Z"/></svg>'
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const clamp=v=>Math.min(1,Math.max(0,v))
@@ -26,7 +27,7 @@ export function resultPage(root,{icon,play,report,settled}){
  const stamp=$('.stamp'),tag=$('.tag'),title=$('h2'),numbers=root.querySelectorAll('.score strong b'),rows=[...root.querySelectorAll('.stars')].map(r=>[...r.children])
  const panel=$('.resultReport'),canvas=$('.dust'),g=canvas.getContext('2d'),skipper=$('.skip')
  const date=$('.date'),set=$('.set'),bg=$('.set canvas'),cast=$('.cast'),him=$('.him'),her=$('.her'),speech=$('.speech'),line=$('.speech p'),verdictStamp=$('.date .stamp')
- let scene=null,room=0,watching=false
+ let scene=null,room=0,watching=false,he=null,she=null
  let data=null,plan=[],index=0,from=0,frame=0,last=0,dust=[],turn=0,replaying=false,lit=0
  const count=v=>numbers.forEach(n=>n.textContent=v),light=(i,on)=>rows.forEach(r=>r[i].classList.toggle('lit',on))
 
@@ -47,7 +48,7 @@ export function resultPage(root,{icon,play,report,settled}){
  }
  // The date. The place and both people are the ones from the story.
  function closeDate(){
-  date.hidden=true;scene=null;watching=false;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
+  date.hidden=true;scene=null;watching=false;he?.free();she?.free();he=she=null;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
   set.style.transform='';date.getAnimations({subtree:true}).forEach(a=>a.cancel())
  }
  function paintRoom(){
@@ -60,9 +61,10 @@ export function resultPage(root,{icon,play,report,settled}){
  }
  // Watching: his face fills the free space above the words. Otherwise the whole couple.
  function camera(){
+  if(he)he.near=watching
   if(!watching){set.style.transform='';return}
   // A picture beside his head comes into view with him.
-  const h=him.offsetHeight,w=him.offsetWidth,sent=him.querySelector('.sent'),x=him.offsetLeft+(sent?w*.17:0),y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight
+  const h=him.offsetHeight,w=him.offsetWidth,sent=him.querySelector('.sent'),x=him.offsetLeft+(he?.x||0)*cast.offsetHeight+(sent?w*.17:0),y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight
   const top=speech.offsetTop,z=Math.max(1,Math.min(Math.min(top*.44,W*.5)/(h*.0855),sent?W/(w*.66):99)),fit=(v,size)=>Math.min(0,Math.max(size-z*size,v))
   set.style.transform='translate('+fit(W/2-z*x,W)+'px,'+fit(top*.58-z*y,H)+'px) scale('+z+')'
  }
@@ -80,6 +82,7 @@ export function resultPage(root,{icon,play,report,settled}){
   him.replaceChildren(portrait(s.man).cloneNode(),...[...new Set(['calm',...s.moods])].map(m=>feeling(s.man,m)))
   her.replaceChildren(s.her)
   await Promise.all([...him.querySelectorAll('img')].map(im=>im.decode()))
+  if(!still.matches){he=actor(him,him.firstChild,1);she=actor(her,s.her,-1)}
   mood('calm')
  }
  function cover(p){
@@ -150,18 +153,22 @@ export function resultPage(root,{icon,play,report,settled}){
    go(scene.place,scene.when);play('turn')
    if(still.matches)return
    date.animate([{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})
-   // She walks up to him, a little sway with every step.
-   const steps=[];for(let i=0;i<=12;i++){const k=i/12,rest=(1-k)**1.5;steps.push({transform:'translateX(calc(-50% + '+(scene.apart?0:rest*72)+'%)) translateY('+(i%2&&i<11?-.7:0)+'%)',opacity:Math.min(1,k*4)})}
-   her.animate(steps,{duration:scene.apart?900:1900,delay:180,fill:'backwards',easing:'linear'})
+   // She comes from the far side of the place, straight at us on the runway, otherwise over to him.
+   bg.animate([{transform:'scale(1.12) translate(-3%,1%)'},{transform:'none'}],{duration:3600,easing:'cubic-bezier(.3,.1,.3,1)'})
+   her.animate([{opacity:0},{opacity:1}],{duration:420,delay:120,fill:'backwards'})
+   if(scene.apart){she.place({x:scene.place===6?0:.3,y:-.1,s:.62});she.walk({},2700,7,150);return}
+   she.place({x:Math.min(.5,innerWidth/cast.offsetHeight*.42),y:-.085,s:.7});she.walk({},3300,8,150)
+   // He sees her coming and takes a step towards her.
+   he.walk({x:.035},620,2,1900)
   }},
   away:{enter(){
-   him.hidden=false;her.hidden=true;go(scene.apart.place,scene.apart.when,scene.apart.dark);fade(set);play('turn')
+   him.hidden=false;her.hidden=true;she?.settle();go(scene.apart.place,scene.apart.when,scene.apart.dark);fade(set);play('turn')
    if(scene.apart.photo){const box=document.createElement('div'),im=new Image();box.className='sent';im.src=data.after;im.alt='';box.append(im);him.append(box)}
   }},
-  notice:{enter(){watching=true;camera()}},
-  wow:{enter(){mood('wow');play('pop')}},
+  notice:{enter(){he?.settle();she?.settle();watching=true;camera()}},
+  wow:{enter(){mood('wow');he?.react('wow');play('pop')}},
   feel:{enter(){
-   mood(scene.moods.at(-1));line.textContent=scene.line;speech.classList.add('on');play(data.pass?'paint':'tab')
+   mood(scene.moods.at(-1));he?.react(scene.moods.at(-1));line.textContent=scene.line;speech.classList.add('on');play(data.pass?'paint':'tab')
   }},
   score:{
    enter(){title.textContent='점수 공개'},
@@ -177,7 +184,12 @@ export function resultPage(root,{icon,play,report,settled}){
    verdict();play(data.pass?'goal':'score');celebrate()
    if(scene){
     watching=false;camera()
-    if(scene.face)her.replaceChildren(scene.face)
+    if(scene.face)she?she.dress(scene.face):her.replaceChildren(scene.face)
+    if(he&&!scene.apart){
+     // Close together when it went well, half a step apart when it did not.
+     he.walk({x:data.pass?.06:.015},560,2);she.walk({x:data.pass?-.045:.02},560,2)
+     he.react(scene.moods.at(-1));she.react(data.pass?'joy':'sad')
+    }
     return
    }
    if(!still.matches)look.animate([{transform:'none'},{transform:'none',offset:.42},{transform:'translate(-.7%,.5%) rotate(-.5deg)',offset:.52},{transform:'translate(.5%,-.3%) rotate(.3deg)',offset:.72},{transform:'none'}],{duration:620})
@@ -220,6 +232,7 @@ export function resultPage(root,{icon,play,report,settled}){
    steps[name].leave?.()
    from+=length;index++;enter()
   }
+  if(!date.hidden){he?.tick(now);if(!her.hidden)she?.tick(now)}
   drawDust(dt)
   frame=root.dataset.step!=='final'||dust.length?requestAnimationFrame(loop):0
  }

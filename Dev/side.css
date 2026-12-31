@@ -7,8 +7,6 @@
   --dt:calc(var(--head) + 2.3rem);--mid:calc(var(--half)/2 - 1.1vw);--most:153vw;
   --dh:min(var(--most),calc(100dvh - var(--gap-top,0px) - var(--gap-bottom,0px) - var(--dt) - 2*var(--b) + 12px))
  }
- /* The full skirt is wider than she is: step back until its hem fits. */
- .wardrobe.wardrobe.fullSkirt:not(.showtime){--mid:calc(var(--half)/2);--most:121vw}
  .wardrobe.wardrobe:not(.showtime) #stage{width:var(--half);height:100%}
  .wardrobe.wardrobe:not(.showtime) #doll{top:auto;bottom:calc(2*var(--b) - 12px);height:var(--dh);width:max(var(--half),calc(.47*var(--dh)));left:calc(var(--mid) - max(var(--half),calc(.47*var(--dh)))/2)}
  .wardrobe.wardrobe:not(.showtime) #closet{left:auto;right:1.5vw;width:calc(98.5vw - var(--half));top:var(--head);bottom:.71%;padding:.6rem .55rem .7rem;gap:.5rem}
