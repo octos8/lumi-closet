@@ -109,7 +109,7 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(current()));disk=true}
  catch{disk=false;toast('자동 저장에 실패했어요. 코디북에서 기록을 백업해 주세요.')}
 }
-function toast(t){clearTimeout(toastTimer);get('toast').textContent=t;get('toast').classList.add('show');toastTimer=setTimeout(()=>get('toast').classList.remove('show'),2200)}
+function toast(t){clearTimeout(toastTimer);get('toast').textContent=t;get('toast').classList.add('show');toastTimer=setTimeout(()=>get('toast').classList.remove('show'),Math.max(2200,800+t.length*65))}
 function button(a,i,t='',cl='bubble',label='',options=''){
  return '<button type="button" class="'+cl+'" data-act="'+a+'" aria-label="'+(label||t)+'" '+(label?'title="'+label+'" ':'')+options+'>'+(i?icon(i):'')+(t?'<span>'+t+'</span>':'')+'</button>'
 }
@@ -238,14 +238,14 @@ function openEditorial(){
   return '<img alt="" src="'+(Array.isArray(images)?images[defaults[c][n]]:images)+'">'
  }).join('')
  const feature='<button type="button" class="capLook" data-act="capLook" aria-pressed="'+on+'"><span class="capItems">'+items+'</span><span class="capName"><b>'+title+'</b><small>'+description+'</small></span><span class="capAction">'+(on?'착용 중'+icon('check'):'입어 보기'+icon('right'))+'</span></button>'
- popDialog('서울 룩북',(suited(capLook)?feature:'')+'<div class="fashionGrid">'+looks.map(([name,note],ix)=>!suited(looks[ix])?'':
+ popDialog('서울 룩북',(mission>=0?text('지금은 '+stages[missions[mission].stage]+'에 어울리는 룩만 보여요. 합격 조건에 맞는지는 직접 확인해 주세요.'):'')+(suited(capLook)?feature:'')+'<div class="fashionGrid">'+looks.map(([name,note],ix)=>!suited(looks[ix])?'':
   '<button class="preset '+(state.pick.slice(0,3).every((q,j)=>q===looks[ix][2][j])?'worn':'')+'" data-act="look:'+ix+'"><img src="'+stickers['look'+ix]+'" alt="'+note+'"><b>'+name+'</b><small>'+note+'</small></button>').join('')+'</div>',true)
  dialog.classList.add('presetDialog')
 }
 function chooseLook(look){
  close();front()
  edit(()=>{wearLook(state,look,defaults);tidy(state,mission)},'wear',true)
- toast(look===capLook?'볼캡 코디를 입었어요. 화보 쇼에서 가까이 볼 수 있어요.':look[0]+' · '+look[1])
+ toast(look===capLook?'볼캡 코디를 입었어요. 화보 쇼에서 가까이 볼 수 있어요.':look[0]+' · '+look[1]+(mission>=0?'. 실행 취소로 되돌릴 수 있어요.':''))
 }
 function wardrobe(){
  const count=records.slice(0,6).filter(x=>x===3).length
@@ -319,7 +319,7 @@ function choices(arr,sel,act){
  return '<div class="choices '+act+'">'+arr.map((t,i)=>'<button type="button" class="choice '+(i===sel?'on':'')+'" data-act="'+act+':'+i+'" aria-pressed="'+(i===sel)+'"><img src="'+stickers[act+i]+'" alt=""><span>'+t+'</span></button>').join('')+'</div>'
 }
 function backgrounds(){
- return '<div class="bgs">'+stages.map((n,i)=>'<button class="scene s'+i+(state.stage===i?' on':'')+'" data-act="scene:'+i+'"><span style="background-image:url('+background(i)+')">'+(state.stage===i?icon('check'):'')+'</span>'+n+'</button>').join('')+'</div>'
+ return '<div class="bgs">'+stages.map((n,i)=>'<button class="scene s'+i+(state.stage===i?' on':'')+'" aria-pressed="'+(state.stage===i)+'" data-act="scene:'+i+'"><span style="background-image:url('+background(i)+')">'+(state.stage===i?icon('check'):'')+'</span>'+n+'</button>').join('')+'</div>'
 }
 function studio(){
  header(screen==='photo'?'포토 스튜디오':'루미 꾸미기',screen==='photo'?'camera':'spark')
@@ -519,13 +519,13 @@ function begin(i,hint=-1){
  mission=lastMission=i;advice=hint
  if(moved)rememberStart()
  // Every date has its own wardrobe. What does not suit the new place goes back on the hanger.
- const shoes=state.pick[2],off=moved?tidy(state,i):0
+ const before=[...state.pick],off=moved?tidy(state,i):0
  if(off)renderer.wear()
  if(hint>=0)cat=missions[i].rules[hint].cat
  else if(moved||cat===6)cat=0
  state.stage=missions[i].stage
  close();changeScreen('closet');save()
- if(off)toast(stages[missions[i].stage]+'에 어울리는 옷만 남겼어요.'+(shoes!==state.pick[2]?' 신발은 임시로 신겼으니 직접 골라 보세요.':''))
+ if(off)toast(stages[missions[i].stage]+'에 어울리는 옷만 남겼어요.'+[['상의',0],['하의',1]].filter(([,c])=>before[c]!==state.pick[c]).map(x=>x[0]).join('와 ').replace(/.+/,'$&는 새로 골라 주세요.').replace(/^/,' ').trimEnd()+(before[2]!==state.pick[2]?' 신발은 임시로 신겼으니 직접 골라 보세요.':''))
 }
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name

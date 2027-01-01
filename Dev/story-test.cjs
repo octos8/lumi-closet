@@ -217,6 +217,10 @@ async function rewards(b){
  }
  await p.act('pick:9');assert.equal((await p.saved()).state.pick[5],0);await p.act('tab:2');await p.act('pick:6');assert.equal((await p.saved()).state.pick[2],6)
  await p.act('missions');await p.act('mission:6');await p.act('start:6');assert.match(await p.innerText('#toast'),/신발은 임시로/)
+ await p.act('tab:0');await p.act('pick:1');await p.act('tab:1');await p.act('pick:4');const worn=(await p.saved()).state
+ await p.act('right');assert.match(await p.innerText('#toast'),/실행 취소/);assert.notDeepEqual((await p.saved()).state.pick,worn.pick);await p.act('undo');assert.deepEqual((await p.saved()).state.pick,worn.pick)
+ await p.act('missions');await p.act('mission:7');await p.act('start:7');assert.match(await p.innerText('#toast'),/어울리는 옷만 남겼어요\. 하의는 새로 골라 주세요\./)
+ assert.equal(await p.locator('.scene').count(),0);await p.act('photo');assert.equal(await p.locator('.scene[aria-pressed=true]').count(),1);assert.equal(await p.locator('.scene[aria-pressed=false]').count(),7)
  assert.deepEqual(p.errors,[]);await p.close();console.log('OK rewards in the wardrobe')
 }
 ;(async()=>{

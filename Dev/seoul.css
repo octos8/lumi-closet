@@ -80,7 +80,7 @@ nav .pill:first-child svg,nav .pill:nth-child(2) svg,nav .bubble svg,#tools butt
 .primary svg,.secondary svg{fill:none;stroke-width:1.88}
 #bottomActions .secondary{color:var(--berry)}
 #timeline{background:#ffdfc4}
-#toast{color:#fffefa;box-shadow:var(--shadow);background:#2e2625ed}
+#toast{word-break:keep-all;text-align:center;color:#fffefa;box-shadow:var(--shadow);background:#2e2625ed}
 .photoMode #studioSky{box-shadow:0 0 0 100vw #1e131290,0 .65rem 3rem #200a2499}
 .photoMode #frameView{outline:.17rem solid #fffdf3;box-shadow:0 0 0 .24rem #c4aea3}
 .choice,.choice.frame{background:#f4f0ed;color:#524340;border-radius:.71rem;box-shadow:none;border:1px solid #eae3dc}
