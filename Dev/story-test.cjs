@@ -196,7 +196,16 @@ async function again(b){
  await p.act('mission:5');await p.act('start:5');await p.act('missions');await p.act('travel');await p.act('revisit:6');await p.act('wearBest:6');assert.match(await p.innerText('#toast'),/^성수 쇼룸에서/)
  assert.deepEqual(p.errors,[]);await p.close();console.log('OK an earlier place again')
 }
+// Going on dressing instead of reading keeps his story within reach, after a reload too.
+async function later(b){
+ const p=await open(b);await p.click('#story .leave');await wear(p,6);await submit(p);await p.act('retry')
+ assert.match(await p.innerText('#toast'),/미션 → 채팅/);assert.equal((await p.saved()).story.seen[1],false)
+ await p.reload();await p.waitForSelector('#loading',{state:'detached'});assert.equal(await p.isVisible('#story'),false)
+ await p.act('missions');await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),2);assert.match(await p.innerText('.chapters [data-act="retell:6"]'),/아직 못 본/)
+ await p.act('retell:6');await p.click('#story .leave');await p.walk(0);assert.equal(p.prints,1);assert.equal((await p.saved()).story.seen[1],true)
+ assert.ok(!/아직 못 본/.test(await p.innerText('.chapters')));assert.deepEqual(p.errors,[]);await p.close();console.log('OK a story read later')
+}
 ;(async()=>{
  const b=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
- try{await Promise.all([journey(b),screens(b),again(b)]);console.log('PASS')}finally{await b.close()}
+ try{await Promise.all([journey(b),screens(b),again(b),later(b)]);console.log('PASS')}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

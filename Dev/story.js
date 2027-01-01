@@ -59,6 +59,13 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    }
   }
  }
+ // The top of a conversation shows who it is with, so the first messages do not sit under an empty screen.
+ function talkTo(who,when){
+  const head=document.createElement('div'),f=document.createElement('span'),b=document.createElement('b'),t=document.createElement('small')
+  head.className='chatTop';head.setAttribute('aria-hidden','true');f.className='face '+who
+  if(who==='d')f.append(portrait(0).cloneNode());else f.textContent=people[who][0]
+  b.textContent=people[who];t.textContent=when;head.append(f,b,t);log.append(head)
+ }
  function note(words){
   const n=document.createElement('div');n.className='chatNote';n.textContent=words;log.append(n)
  }
@@ -306,7 +313,7 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
     if(c.finale)steps.push({kind:'ending',endings:c.finale,line:['']})
     if(c.then&&!loose)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
    }
-   done=then;at=-1;shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1
+   done=then;at=-1;shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;clearTimeout(timer);log.replaceChildren();place=-1;talkTo(friend,c.sub)
    if(perfect&&!again&&!seen)note('코디 100점! 도윤의 호감도 +'+outfitLove)
    face(friend)
    $('.caller strong').textContent=people[friend];$('.caller small').textContent=c.sub

@@ -91,3 +91,5 @@
  #result .resultScroll{gap:.65rem}
  .compare [data-shot]{width:3rem}
 }
+.date .her{transition:opacity .28s}
+.set.close .her{opacity:0}

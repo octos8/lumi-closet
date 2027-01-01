@@ -51,7 +51,7 @@ export function resultPage(root,{icon,play,report,settled}){
  }
  // The date. The place and both people are the ones from the story.
  function closeDate(){
-  date.hidden=true;scene=null;watching=false;him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
+  date.hidden=true;scene=null;watching=false;set.classList.remove('close');him.replaceChildren();her.replaceChildren();speech.classList.remove('on');line.textContent='';verdictStamp.hidden=true
   set.style.transform='';date.getAnimations({subtree:true}).forEach(a=>a.cancel())
  }
  function paintRoom(){
@@ -64,6 +64,8 @@ export function resultPage(root,{icon,play,report,settled}){
  }
  // Watching: his face fills the free space above the words. Otherwise the whole couple.
  function camera(){
+  // She steps out of the picture while it closes in on him, so nobody is cut in half at the edge.
+  set.classList.toggle('close',watching)
   if(!watching){set.style.transform='';return}
   // A picture beside his head comes into view with him.
   const h=him.offsetHeight,w=him.offsetWidth,sent=him.querySelector('.sent'),x=him.offsetLeft+(scene.apart?0:apart)*cast.offsetHeight+(sent?w*.17:0),y=cast.offsetTop+him.offsetTop+h*.105,W=innerWidth,H=innerHeight

@@ -446,6 +446,12 @@ function due(i){
  }
  return list
 }
+// A chapter is open once its place is passed, also when she went on dressing without reading it.
+const opened=i=>tale.seen[chapterOf(i)]||i>=0&&best[i]>=passLine&&(following(i)!==undefined||best.every(p=>p>=passLine))
+const unread=i=>opened(i)&&!tale.seen[chapterOf(i)]
+function remindTale(i){
+ if(unread(i))toast('못 본 도윤과의 이야기는 미션 → 채팅에서 볼 수 있어요.')
+}
 function tell(i,then,again=false,loose=false){
  const look=lastResult?.mission===i&&lastResult.pass&&!again?lastResult.look:travel[i]?.state
  const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
@@ -491,8 +497,8 @@ dialog.addEventListener('close',()=>{if(story.held&&!dialog.open){story.hold(fal
 function chapterList(){
  const all=[-1,...order]
  const rows=all.map((i,j)=>{
-  const c=i<0?intro:chapters[i],on=tale.seen[j]
-  return '<button type="button" data-act="retell:'+i+'" '+(on?'':'disabled')+'><b>'+(j||'♡')+'</b><span>'+(on?c.title:'아직 열리지 않은 이야기')+'<small>'+(i<0?'프롤로그':stages[missions[i].stage])+'</small></span>'+icon(on?'right':'lock')+'</button>'
+  const c=i<0?intro:chapters[i],on=opened(i)
+  return '<button type="button" data-act="retell:'+i+'" '+(on?'':'disabled')+'><b>'+(j||'♡')+'</b><span>'+(on?c.title:'아직 열리지 않은 이야기')+'<small>'+(i<0?'프롤로그':stages[missions[i].stage])+(unread(i)?' · <em>아직 못 본 이야기</em>':'')+'</small></span>'+icon(on?'right':'lock')+'</button>'
  }).join('')
  popDialog('첫눈 오는 날까지',loveBar()+text('이야기를 다시 보면 답장도 새로 고를 수 있어요.')+'<div class="chapters">'+rows+'</div><div class="row foot">'+main('missions','left','장소 선택',true)+'</div>',true)
 }
@@ -606,7 +612,7 @@ window.addEventListener('popstate',()=>{
  if(location.hash==='#story')window.history.replaceState(null,'',location.href.split('#')[0])
  if(location.hash==='#result'&&lastResult&&renderer){
   if(!page.open){openResult(lastResult.mission);showResult(lastResult,lastResult.seen)}
- }else if(page.open)closeResult()
+ }else if(page.open){const r=page.data;closeResult();if(r)remindTale(r.mission)}
 })
 function wearSubmitted(r){
  if(mission!==r.mission){begin(r.mission);rememberStart(r.from)}
@@ -791,6 +797,7 @@ async function act(cmd){
   const r=page.data
   leaveResult()
   if(['retry','suggest','reward'].includes(a))wearSubmitted(r)
+  if(a==='retry')remindTale(r.mission)
  }
  switch(a){
  case 'lookbook':openEditorial();break

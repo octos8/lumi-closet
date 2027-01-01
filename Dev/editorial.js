@@ -334,11 +334,13 @@ function cuff(a,left){
 function cutHand(g,a,left){
  const {x,y:edge,tilt}=cuff(a,left),y=edge+(a.i===plain?8:0)
  const w=33
+ // The blazer reaches below its cuff. Beside the wrist its hem stays.
+ const inner=a.i===7?21:w
  g.save();g.globalCompositeOperation='destination-out'
  g.beginPath()
- g.moveTo(x-w,y-tilt);g.quadraticCurveTo(x,y-2,x+w,y+tilt)
- const drop=a.i===plain?118:94
- g.lineTo(x+39,y+drop);g.lineTo(x-39,y+drop);g.closePath()
+ g.moveTo(x-inner,y-tilt);g.quadraticCurveTo(x,y-2,x+w,y+tilt)
+ const drop=a.i===plain?118:112
+ g.lineTo(x+39,y+drop);g.lineTo(x-39,y+drop);if(inner<w){g.lineTo(x-39,y+32);g.lineTo(x-inner,y+20)}g.closePath()
  g.fill();g.restore()
 }
 // A backpack sits behind the torso. Fit the two curved leather straps to
@@ -474,6 +476,11 @@ function dress(p,g,i,dye,small=false,held=null){
  const west=i>9?i%2===0:i%2===1
  const x0=id===0?0:west?58:631,x1=id===0?887:west?617:1222
  g.drawImage(texture,x0,0,x1-x0,texture.height,x0,0,x1-x0,texture.height)
+ if(i===1){
+  // A sliver of shirt shows under one side of this vest. The ribbing goes on down to the edge instead.
+  g.clip(new Path2D('M264 499L286 501L322 504L370 504L406 502L430 500L442 498L470 494V513H264Z'))
+  g.drawImage(texture,262,480,212,26,262,488,212,26)
+ }
  g.restore()
  const mask=i>9?plateMask(g,a,small):null
  if(small&&mask){
@@ -1236,7 +1243,13 @@ function drawing(p){
    output.drawImage(g.canvas,0,8,W,H);output.restore()
   })
   paint(g=>{
-   if(i>=0){dress(p,g,i,d[0],false,held);bodyTone(g,a,s);return}
+   if(i>=0){
+    dress(p,g,i,d[0],false,held);bodyTone(g,a,s)
+    // The hem, the sleeves and the hands throw a soft shadow on what is worn below.
+    output.save();output.beginPath();output.rect(0,a.waist-45,W,H);output.clip()
+    output.globalCompositeOperation='source-atop';output.filter=blur(4)+' brightness(0)';output.globalAlpha=.36
+    output.drawImage(g.canvas,0,5,W,H);output.restore();return
+   }
    basePlate(p,g,'arms',s.tone)
    if(held.right)cutHand(g,a,false)
   })
@@ -1247,7 +1260,12 @@ function drawing(p){
    output.drawImage(g.canvas,1,3,W,H);output.restore()
   })
   const face={...paintPortrait(h,d[3],hat,s),hair:h}
-  if(held.right)paint(g=>carriedBag(p,g,a,bag,accessories[bag],s.tone))
+  if(held.right)paint(g=>{
+   carriedBag(p,g,a,bag,accessories[bag],s.tone)
+   // It hangs against the clothes.
+   output.save();output.globalCompositeOperation='source-atop';output.filter=blur(6)+' brightness(0)';output.globalAlpha=.38
+   output.drawImage(g.canvas,-5,5,W,H);output.restore()
+  })
   for(let n of [7,2,9,3,10,11,12,13,1,6])if(n in accessories)paint(g=>{
    styling(p,g,n,accessories[n],face)
    if(n===1||n===6){
