@@ -264,12 +264,13 @@ function wardrobe(){
   get('items').children[focused].classList.toggle('focusDye',on)
  }else{
  html('items',names[cat].map((name,i)=>{
-  if(i===reward||!offered(mission,cat,i))return ''
-  let img=thumbnail(cat,i),focus=state.pick[cat]===i,sel=focus||cat===5&&i in state.more
+  // A reward hangs with the other clothes once it is won, so it can be seen and taken off here too.
+  if(i===reward?!earned(cat):!offered(mission,cat,i))return ''
+  let img=thumbnail(cat,i),focus=state.pick[cat]===i&&(cat!==5||i>0),sel=focus||cat===5&&i in state.more
   if(cat===5&&!i)name='모두 벗기'
   const pick=advice>=0&&mission>=0?missions[mission].rules[advice]:null
   const recommended=pick?.cat===cat&&pick.ids.includes(i)
-  return '<button aria-pressed="'+sel+'" aria-label="'+name+'" data-act="pick:'+i+'" class="tile '+(focus?'active ':sel?'equipped ':'')+(img?'':'off')+(recommended?' suggested':'')+'">'+(recommended?'<span class="reco">추천</span>':'')+(img?'<img alt="" draggable="false" src="'+img+'">':icon('no'))+'<b>'+name+'</b>'+(sel?'<div class="tick">'+icon('check')+'</div>':'')+'</button>'
+  return '<button aria-pressed="'+sel+'" aria-label="'+name+'" data-act="pick:'+i+'" class="tile '+(focus?'active ':sel?'equipped ':'')+(img?'':'off')+(recommended?' suggested':'')+'">'+(recommended?'<span class="reco">추천</span>':'')+(img?'<img alt="" draggable="false" src="'+img+'">':icon('no'))+'<b>'+name+'</b>'+(sel?'<div class="tick">'+icon('check')+'</div>':i===reward?'<div class="tick won">'+icon('trophy')+'</div>':'')+'</button>'
  }).join(''))
  revealTile()
  html('palette',swatches(cat===3?hairDyes:dyes,state.colors[cat],'color',cat===3?hairNames:dyeNames,cat>3?state.pick[cat]===0:state.pick[cat]===bare))
@@ -365,7 +366,7 @@ function missionMenu(){
   if(shut)return '<button class="mission venue locked" disabled><em style="background-image:url('+background(m.stage)+')"></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>앞 데이트를 성공하면 열려요</span></div>'+icon('lock')+'</button>'
   return '<button class="mission venue '+(here?'active':'')+'" data-act="mission:'+i+'"><em style="background-image:url('+background(m.stage)+')"><img src="'+charms[i]+'" alt=""></em><strong><small>0'+(j+1)+' · '+stages[m.stage]+'</small>'+m.name+'</strong><div class="marks"><span>'+(best[i]>=passLine?'합격 · '+best[i]+'점':here?'진행 중':best[i]?'최고 '+best[i]+'점':'도전하기')+'</span>'+starRow(records[i])+'</div>'+icon('right')+'</button>'
  }).join('')
- popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','채팅','openTour openTale','도윤과의 채팅과 이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div>'+(tale.seen[1]?loveBar():'')+'<div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
+ popDialog('도윤과의 데이트','<div class="trip"><b>합격 '+cleared+' / 8</b><em><i style="width:'+cleared*12.5+'%"></i></em><b>★ '+total+' / 24</b>'+button('chapters','heart','채팅','openTour openTale','도윤과의 채팅과 이야기 다시 보기')+button('travel','album','합격 앨범','openTour')+'</div>'+(tale.seen.slice(1).some(Boolean)?loveBar():'')+'<div class="missionList towns">'+rows+'</div><div class="row foot">'+(mission>=0?main('free','hanger','자유 코디',true):main('close','left','옷장으로',true))+main('mission:'+(mission>=0?mission:lastMission),'spark',mission>=0?'현재 미션 보기':'이어서 도전')+'</div>',true)
  dialog.classList.add('trips')
 }
 function travelBook(){
@@ -403,7 +404,9 @@ function savedNote(){
 }
 function downloadImage(data,prefix){
  if(window.LumiNative)return window.LumiNative.deliver(prefix,data).catch(exportError)
- const link=document.createElement('a');link.href=data;link.download=prefix+'-'+Date.now()+'.png';link.click()
+ // A large picture is handed over as a file at once. As a long address the browser takes its time with it.
+ const bytes=Uint8Array.from(atob(data.split(',')[1]),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:data.slice(5,data.indexOf(';'))}))
+ const link=document.createElement('a');link.href=url;link.download=prefix+'-'+Date.now()+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
 }
 // What pays how much and which clothes suit stay behind the hint until she asks, or has tried once.
 const hints=new Set()
@@ -516,13 +519,13 @@ function begin(i,hint=-1){
  mission=lastMission=i;advice=hint
  if(moved)rememberStart()
  // Every date has its own wardrobe. What does not suit the new place goes back on the hanger.
- const off=moved?tidy(state,i):0
+ const shoes=state.pick[2],off=moved?tidy(state,i):0
  if(off)renderer.wear()
  if(hint>=0)cat=missions[i].rules[hint].cat
  else if(moved||cat===6)cat=0
  state.stage=missions[i].stage
  close();changeScreen('closet');save()
- if(off)toast(stages[missions[i].stage]+'에 어울리는 옷만 남기고 옷장을 바꿨어요.')
+ if(off)toast(stages[missions[i].stage]+'에 어울리는 옷만 남겼어요.'+(shoes!==state.pick[2]?' 신발은 임시로 신겼으니 직접 골라 보세요.':''))
 }
 const page=resultPage(get('result'),{icon,play,report:resultReport,settled(r){if(!r.seen){r.seen=true;keepResult(r)}}})
 const missionLabel=i=>'미션 0'+(order.indexOf(i)+1)+' · '+missions[i].name
@@ -862,10 +865,11 @@ async function act(cmd){
  case 'tourPrint':{
   const target=dialog.querySelector('[data-act="tourPrint"]')
   if(!target||target.disabled)break
-  target.disabled=true
+  target.disabled=true;target.querySelector('span').textContent='만드는 중…'
+  await new Promise(r=>setTimeout(r,40))
   try{const sheet=await printTravelAlbum(travel,charms);downloadImage(sheet,'Lumi-Album');if(window.LumiNative)play('save');else savedNote()}
   catch{popDialog('앨범 저장',text('사진을 불러오지 못했어요. 앨범을 다시 열어 주세요.')+main('travel','left','앨범으로'))}
-  finally{target.disabled=false}
+  finally{target.disabled=false;if(target.textContent==='만드는 중…')target.querySelector('span').textContent='앨범 저장'}
   break
  }
  case 'left':case 'right':

@@ -84,6 +84,7 @@ h1 small{color:#976279}
 #items .tile.equipped{border-color:#efa9bf}
 .tick{background:var(--strawberry);box-shadow:0 0 0 .11rem white;right:.374rem;top:.374rem}
 .tile.equipped .tick{background:#d8809e}
+#items .tick.won{background:#8c7050}
 .swatch{box-shadow:0 0 0 .052rem #c18b81,0 .12rem .16rem #83335433,inset 0 .11rem .105rem #fff6,inset 0 -.22rem .32rem #5f153c5e}
 .swatch:after{content:"";position:absolute;width:39%;height:18%;top:11%;left:19%;transform:rotate(-22deg);border-radius:100%;background:linear-gradient(#fff,#fff6)}
 .swatch.active{outline-color:#f14480}

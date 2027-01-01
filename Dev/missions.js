@@ -48,7 +48,7 @@ export const missions=[
   top('따뜻한 긴팔','찬 바람이 부는 저녁에는 니트나 패딩, 재킷이 잘 맞아요.',0,3,4,8,9,10,11,12,14,24,25),
   hem('발목까지 오는 바지','긴 바지로 다리를 따뜻하게 감싸요.',4,7,10,12,14,24,27),
   shoes('목이 높은 부츠','눈 내린 거리에는 발목을 덮는 신발이 좋아요.',2,3,6,9,19,20),
-  extra('목을 덮는 소품','머플러나 케이프로 목 주변까지 따뜻하게 해요.',2,9)]}
+  extra('목을 덮는 소품','머플러로 목 주변까지 따뜻하게 해요.',2,9)]}
 ]
 // What hangs in the wardrobe on each date: tops, bottoms, shoes, hair pieces, accessories.
 // Everything suits the place, but not every piece meets the four wishes of the date.

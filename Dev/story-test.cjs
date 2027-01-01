@@ -205,7 +205,21 @@ async function later(b){
  await p.act('retell:6');await p.click('#story .leave');await p.walk(0);assert.equal(p.prints,1);assert.equal((await p.saved()).story.seen[1],true)
  assert.ok(!/아직 못 본/.test(await p.innerText('.chapters')));assert.deepEqual(p.errors,[]);await p.close();console.log('OK a story read later')
 }
+// Rewards hang with the other clothes, the bar shows without the first story, and nobody wears 'nothing' as a choice.
+async function rewards(b){
+ const p=await open(b)
+ await p.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,{edition:3,plainStart:1,fitVersion:3,season:'seoul',mission:4,best:Array(8).fill(100),records:Array(8).fill(3),story:{open:7,seen:[true,false,true,...Array(6).fill(false)]}}])
+ await p.reload();await p.waitForSelector('#loading',{state:'detached'});await p.act('missions');assert.equal(await p.locator('.loveBar').count(),1);await p.act('close')
+ for(const c of [0,1,2,3,4,5]){
+  await p.act('tab:'+c);assert.equal(await p.locator('#items [data-act="pick:9"]').count(),1)
+  if(c===5)assert.equal(await p.getAttribute('#items [data-act="pick:0"]','aria-pressed'),'false')
+  await p.act('pick:9');assert.equal(await p.getAttribute('#items [data-act="pick:9"]','aria-pressed'),'true')
+ }
+ await p.act('pick:9');assert.equal((await p.saved()).state.pick[5],0);await p.act('tab:2');await p.act('pick:6');assert.equal((await p.saved()).state.pick[2],6)
+ await p.act('missions');await p.act('mission:6');await p.act('start:6');assert.match(await p.innerText('#toast'),/신발은 임시로/)
+ assert.deepEqual(p.errors,[]);await p.close();console.log('OK rewards in the wardrobe')
+}
 ;(async()=>{
  const b=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
- try{await Promise.all([journey(b),screens(b),again(b),later(b)]);console.log('PASS')}finally{await b.close()}
+ try{await Promise.all([journey(b),screens(b),again(b),later(b),rewards(b)]);console.log('PASS')}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

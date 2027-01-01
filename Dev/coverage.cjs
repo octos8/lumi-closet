@@ -7,16 +7,16 @@ module.exports=async({page,click,snap,size,saved,assert})=>{
  for(let c=0;c<6;c++){
   await click('tab:'+c)
   const len=await page.locator('#items button').count()
-  assert.equal(len,[25,27,21,9,9,13][c])
-  // Number 9 is the locked reward and has no tile.
-  for(let i of [...Array(len+1).keys()].filter(i=>i!==9||len===9&&i<9).slice(0,len)){
+  assert.equal(len,[25,27,21,10,9,13][c])
+  // Number 9 is a reward. Only the hair, just won with the first 100 points, has its tile.
+  for(let i of [...Array(len+1).keys()].filter(i=>i!==9||c===3).slice(0,len)){
    const item=page.locator('[data-act="pick:'+i+'"]')
    if(c<4||i>0){
     await item.locator('img').evaluate(t=>t.decode())
     full++
    }
    await item.evaluate(el=>el.click())
-   assert.equal(await item.getAttribute('aria-pressed'),'true')
+   assert.equal(await item.getAttribute('aria-pressed'),String(c<5||i>0))
    if(i===0&&c>3)assert.equal(await page.locator('.swatch:disabled').count(),8)
   }
   await snap('cat'+c)
