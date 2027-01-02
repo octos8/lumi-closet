@@ -1,0 +1,65 @@
+/* The opening: a dark card with the logo, then the title picture. The web page that downloads the game wears it too. */
+#title{--c:#702338;position:fixed;inset:0;z-index:30;overflow:hidden;background:#2a0f18;color:#fff;font-family:Pretendard,K,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;--in:max(17.6px,env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));--up:max(16px,env(safe-area-inset-top),var(--safe-area-inset-top,0px))}
+#title[hidden]{display:none}
+#title *{box-sizing:border-box}
+#title [hidden]{display:none!important}
+.openScene{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease}
+.openScene.on{opacity:1}
+.openBack{position:absolute;inset:-4%;background:50% 62%/cover no-repeat;animation:openDrift 26s ease-in-out infinite alternate}
+.openPair{position:absolute;left:50%;height:78dvh;max-width:none;bottom:-15dvh;transform:translateX(-50%);filter:drop-shadow(0 16px 25.6px #1b0a1066);animation:openBreathe 7s ease-in-out infinite alternate;transform-origin:50% 100%}
+.openScene[data-k="1"] .openPair{animation:openSkate 3.4s ease-in-out infinite alternate}
+.openScene[data-k="1"] .openPair{height:68dvh;bottom:-4dvh}
+#title:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#2a0f18b8,#2a0f1826 27%,#2a0f1800 42%,#2a0f1800 58%,#2a0f18d9 87%,#2a0f18f2)}
+#openAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.openHead{position:absolute;z-index:2;left:0;right:0;top:calc(var(--up) + 5dvh);text-align:center;animation:openLogo 1.1s cubic-bezier(.2,.8,.25,1) 1.35s backwards}
+.openHead img{width:min(62vw,40dvh,336px);height:auto;filter:brightness(0) invert(1) drop-shadow(0 3.2px 20.8px #2a0f18b0)}
+.openHead p{margin:8.8px 0 0;font-size:clamp(16px,2.5dvh,21.6px);font-weight:680;letter-spacing:-.02em;color:#fff;text-shadow:0 1.6px 12.8px #2a0f18}
+.openFoot{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--in) + 5.2dvh);display:grid;justify-items:center;gap:12.8px;padding:0 19.2px;text-align:center;animation:openUp .7s ease 1.7s backwards}
+#loading{display:grid;justify-items:center;gap:11.2px;width:100%}
+#loading i{display:block;width:min(72vw,352px);height:5.8px;border-radius:16px;background:#ffffff3d;overflow:hidden}
+#loading i b{display:block;height:100%;width:var(--p,0%);border-radius:inherit;background:linear-gradient(90deg,#ffc9d3,#fff);transition:width .45s}
+#loading small{font-size:15.2px;font-weight:600;line-height:1.5;color:#fff;text-shadow:0 1.6px 8px #2a0f18;word-break:keep-all}
+#loading button,.openMenu button,.openMenu a{pointer-events:auto}
+.openMenu{display:grid;gap:10.4px;justify-items:center;width:min(100%,336px)}
+.openMenu button,#loading button,#loading a{width:100%;min-height:52.8px;padding:8px 22.4px;border:0;border-radius:18.4px;background:#fffaf6;color:var(--c);font:inherit;font-size:18.1px;font-weight:780;cursor:pointer;box-shadow:0 8px 27.2px #1b0a1073;text-decoration:none;display:grid;place-content:center;justify-items:center;line-height:1.3}
+.openMenu button small{font-size:13.4px;font-weight:620;color:#8b5a62}
+.openMenu .again{min-height:46.4px;background:#2a0f1880;color:#fff;border:1px solid #ffffff73;box-shadow:none;font-size:16px;font-weight:680}
+.openMenu .tap{background:none;box-shadow:none;color:#fff;font-size:clamp(20px,3dvh,27px);text-shadow:0 1.6px 14.4px #2a0f18,0 0 3.2px #2a0f1899;animation:openTap 1.15s ease-in-out infinite alternate}
+#title button:focus-visible,#title a:focus-visible{outline:3px solid #ffd1da;outline-offset:3px}
+.openInfo{position:absolute;z-index:3;right:0;bottom:calc(var(--in) - 8.8px);left:0;text-align:center;font-size:13.1px;color:#ffffffc9}
+.openInfo a{color:inherit;display:inline-block;padding:8px 11.2px}
+.openDark{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#1f0a12;pointer-events:none;animation:openDark 2s ease forwards}
+.openDark img{width:min(44vw,208px);filter:brightness(0) invert(1);animation:openMark 2s ease both}
+/* Taking over from the web page that already played the logo card. */
+#title.warm .openDark{display:none}#title.warm :is(.openHead,.openFoot){animation:none}#title.warm{--p:90%}
+#title.tapAll{cursor:pointer}
+#title.go{pointer-events:none;animation:openGo .85s cubic-bezier(.6,0,.3,1) forwards}
+#title.go .openHead{animation:openPop .5s ease forwards}
+#title.go .openFoot{opacity:0;transition:opacity .2s}
+#title.go:before{content:"";position:absolute;inset:0;z-index:4;background:radial-gradient(circle,#fff,#ffe6ecc0 45%,#fff0 75%);animation:openFlash .85s ease forwards}
+@keyframes openDrift{from{transform:scale(1.02) translateX(-1.2%)}to{transform:scale(1.11) translateX(1.2%)}}
+@keyframes openBreathe{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.018)}}
+@keyframes openSkate{from{transform:translateX(-54%) rotate(-1.4deg)}to{transform:translateX(-46%) rotate(1.4deg)}}
+@keyframes openLogo{from{opacity:0;transform:translateY(-22.4px) scale(1.18)}}
+@keyframes openUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes openTap{to{opacity:.45}}
+@keyframes openDark{0%,62%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes openMark{0%{opacity:0;letter-spacing:.5em;transform:scale(.94)}30%,65%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.05)}}
+@keyframes openGo{0%,45%{clip-path:circle(150% at 50% 50%);opacity:1}100%{clip-path:circle(0% at 50% 50%);opacity:1}}
+@keyframes openFlash{0%{opacity:0}35%{opacity:.85}100%{opacity:0}}
+@keyframes openPop{to{transform:scale(1.14);opacity:0}}
+/* Wide screens: the logo and the menu on the left, the two of them on the right. */
+@media(min-aspect-ratio:11/10){
+ .openPair{left:69%;height:112dvh;bottom:-27dvh}
+ .openScene[data-k="1"] .openPair{left:68%;height:96dvh;bottom:-6dvh}
+ #title:after{background:linear-gradient(90deg,#2a0f18d6,#2a0f1899 28%,#2a0f1800 56%),linear-gradient(#2a0f1800 70%,#2a0f1899)}
+ .openHead{right:auto;left:7vw;width:min(40vw,480px);top:18dvh}
+ .openHead img{width:min(36vw,48dvh,432px)}
+ .openHead p{font-size:clamp(16px,3.4dvh,27.2px)}
+ .openFoot{right:auto;left:7vw;width:min(40vw,480px);bottom:16dvh;padding:0}
+ .openInfo{right:auto;left:7vw;width:min(40vw,480px)}
+}
+@media(min-aspect-ratio:11/10) and (max-height:500px){
+ .openHead{top:9dvh}.openFoot{bottom:12dvh}.openMenu{gap:6.4px}.openMenu button{min-height:46.4px}.openMenu .again{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#title *,#title,#title:before{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}.openBack,.openPair,.openScene .openPair,.openMenu .tap{animation:none!important}.openScene[data-k] .openPair{transform:translateX(-50%)}.openScene{transition:none}}

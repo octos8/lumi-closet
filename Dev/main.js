@@ -11,6 +11,7 @@ import {decorate,charm} from './frames.js'
 import {missions,score,judge,order,weights,suggestion,nextMission,passLine,offered,tidy} from './missions.js'
 import {resultPage} from './result.js'
 import {storyPage} from './story.js'
+import {titleScreen} from './title.js'
 import {dateScene} from './date.js'
 import {intro,chapters,chapterOf,following,affection,closeness,freshStory} from './tale.js'
 import {unlock,play,volume,volumes} from './audio.js'
@@ -776,7 +777,7 @@ function restart(){
  try{sessionStorage.removeItem(resultKey)}catch{}
  history=[];future=[];advice=-1;focused=0;cat=0;hints.clear()
  close();front();renderer.wear();changeScreen('closet');save()
- tell(-1,()=>{})
+ tell(-1,()=>{});title.leave()
 }
 function viewLook(i){
  const b=book[i]
@@ -842,8 +843,9 @@ async function act(cmd){
  case 'reset':askRestart();break
  case 'restart':restart();break
  case 'quitStory':dialog.close();story.leave();break
- // The web edition has a welcome page beside the game; elsewhere the game's own opening is the first page.
- case 'home':save();try{sessionStorage.setItem('lumi.closet.hello','1')}catch{};if(location.hostname.endsWith('.github.io'))location.href='./';else location.reload();break
+ case 'home':save();close();front();title.show();break
+ // The curtain opens onto the closet, or onto the first messages for a new player.
+ case 'begin':if(title.open&&!title.leaving){play('goal');if(!tale.seen[0])tell(-1,()=>{});title.leave()}break
  case 'random':if(screen!=='beauty')randomize();break
  case 'beauty':if(!remind())changeScreen('beauty');break
  case 'anyway':close();changeScreen('beauty');break
@@ -923,10 +925,15 @@ async function act(cmd){
  }
 }
 let keyboard=false
+const going=()=>{
+ if(!tale.seen[0])return {}
+ const to=best.every(p=>p>=passLine)?-1:mission>=0&&best[mission]<passLine?mission:nextMission(mission>=0?mission:order.at(-1),best)
+ return {going:true,next:to<0?'여덟 곳 모두 합격':missionLabel(to)}
+}
+const title=titleScreen(get('title'),JSON.parse(get('openingArt').textContent),{facts:going,blocked:()=>story.open||page.open})
 async function init(){
  await prepareArt()
- get('opening').textContent='서울 룩북을 펼치는 중…'
- get('loading').classList.add('readyArt')
+ title.step(70,'서울 룩북을 펼치는 중…')
  renderer=await fittingRoom(doll,state)
  resize()
  refitSavedPhotos()
@@ -941,7 +948,7 @@ async function init(){
   if(!document.hidden&&now-last>14){
    const dt=Math.min(.115,(now-last)*.001)
    updateRunway(dt)
-   if(!page.open&&!story.open&&(runway<0||!paused)){renderer.render(dt);fx.draw(dt,runway>=0?6:state.stage,renderer.view)}
+   if(!page.open&&!story.open&&(!title.open||title.leaving)&&(runway<0||!paused)){renderer.render(dt);fx.draw(dt,runway>=0?6:state.stage,renderer.view)}
    last=now
   }
   requestAnimationFrame(loop)
@@ -949,7 +956,8 @@ async function init(){
  requestAnimationFrame(loop)
  window.addEventListener('resize',resize)
  window.addEventListener('lumi:nativeback',event=>{
-  if(story.open){if(dialog.open)close();else backFromStory()}
+  if(title.open){if(!dialog.open)return;close()}
+  else if(story.open){if(dialog.open)close();else backFromStory()}
   else if(dialog.open)close()
   else if(page.open){if(page.settled)act('retry');else page.skip()}
   else if(runway>=0)showtime(-1)
@@ -967,6 +975,7 @@ async function init(){
  document.addEventListener('keydown',e=>{
   keyboard=true
   unlock()
+  if(title.open)return
   if(story.open&&!dialog.open){
    if(e.key==='Escape'){e.preventDefault();backFromStory()}
    else if(/^[1-3]$/.test(e.key))story.answer(e.key-1)
@@ -1001,18 +1010,11 @@ async function init(){
   if(prev!==closeup)magnify(closeup)
  },{passive:false})
  doll.addEventListener('dblclick',()=>{if(runway<0&&screen!=='beauty')front()})
- const loading=get('loading')
- get('opening').textContent='오늘의 코디를 시작해 볼까요?'
- loading.classList.add('readyGame')
- loading.style.opacity=0;setTimeout(()=>loading.remove(),400)
- // Coming back from the first page starts with the first messages again.
- let hello=false
- try{hello=!!sessionStorage.getItem('lumi.closet.hello');sessionStorage.removeItem('lumi.closet.hello')}catch{}
- if((hello||!tale.seen[0])&&!page.open)tell(-1,()=>{})
+ if(page.open)title.hide()
+ else title.ready()
 }
 init().catch(err=>{
  console.error(err)
- get('loading').style.pointerEvents='auto'
- get('loading').innerHTML='<b>Lumi Closet</b><small>화면을 열지 못했어요. Chrome 또는 Edge에서 다시 열어 주세요.</small><button class="secondary" type="button">다시 열기</button>'
- get('loading').querySelector('button').onclick=()=>location.reload()
+ title.hide();get('title').hidden=false;get('title').querySelector('.openFoot').innerHTML='<div id="loading"><small>화면을 열지 못했어요. Chrome 또는 Edge에서 다시 열어 주세요.</small><button type="button">다시 열기</button></div>'
+ get('title').querySelector('button').onclick=()=>location.reload()
 })

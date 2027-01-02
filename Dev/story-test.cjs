@@ -38,6 +38,7 @@ const url=pathToFileURL('../Lumi Closet.html').href
 async function open(b,o={}){
  const p=await b.newPage({viewport:{width:1280,height:800},...o}),errors=[]
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(30000)
+ await require('./story-open.cjs').pastTitle(p)
  await p.goto(url);await p.waitForSelector('#loading',{state:'detached'})
  return Object.assign(p,{errors,prints:0,act:a=>p.evaluate(a=>{const e=[...document.querySelectorAll('[data-act="'+a+'"]')].at(-1);if(!e)throw new Error('missing '+a);e.click()},a),
   saved:()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),
@@ -166,9 +167,13 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
  assert.deepEqual(await p.saved(),before)
- // The first page button brings the first messages back and keeps the records.
- await p.act('close');await p.act('home');await p.waitForSelector('#story:not([hidden])');assert.equal(await p.getAttribute('#story','data-part'),'talk')
- await p.click('#story .leave');assert.deepEqual((await p.saved()).best,before.best)
+ // The first page button shows the title. Going on returns to the closet with every record.
+ await p.evaluate(()=>{window.stayOnTitle=true});await p.act('close');await p.act('home');await p.waitForSelector('#title:not([hidden])')
+ assert.match(await p.innerText('#title .openMenu'),/이어하기[^]*처음부터/);assert.equal(await p.evaluate(()=>document.querySelector('main').inert),true)
+ await p.keyboard.press('r');assert.deepEqual(await p.saved(),before)
+ await p.click('#title [data-act="reset"]');assert.match(await p.innerText('dialog[open]'),/지운 기록은 되돌릴 수 없어요/);await p.act('close')
+ await p.click('#title [data-act="begin"]');await p.waitForSelector('#title',{state:'hidden'});assert.equal(await p.isVisible('#story'),false)
+ assert.equal(await p.evaluate(()=>document.querySelector('main').inert),false);assert.deepEqual(await p.saved(),before);await p.evaluate(()=>{window.stayOnTitle=false})
  // Starting over asks, clears everything but the lookbook, and opens the first messages.
  await p.act('tab:6');await p.act('set');await p.act('save');assert.deepEqual((await p.saved()).state.pick,Array(6).fill(9));assert.equal((await p.saved()).book.length,1);const worn=await p.saved()
  await p.act('reset');await p.act('close');assert.deepEqual(await p.saved(),worn)

@@ -15,11 +15,6 @@ button svg{stroke-width:1.75}
 .brand img{width:10.42rem}
 body.night .brand,.showName{filter:brightness(0) invert(1) drop-shadow(0 .08rem .32rem #201b1c78)}
 .brand{margin-top:1.68rem}
-#loading{background:radial-gradient(ellipse at 52% 44%,#fffefa,#ede7e0);color:var(--berry)}
-#loading #coverLogo{width:min(52vw,17rem);filter:none}
-#loading small{font-size:.88rem;letter-spacing:.035em;font-weight:600;color:#674f4c}
-#loading i{background:#e3d6cf;box-shadow:none;height:.19rem}
-#loading i:before{background:var(--berry)}
 #closet,dialog{
  background:#fffdfaFA;border:1px solid #ffffffed;
  border-radius:1.1rem;box-shadow:0 .09rem .27rem #452e1c0c,0 1rem 3.65rem #33281f20

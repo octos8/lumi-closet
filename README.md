@@ -8,7 +8,7 @@
 
 ## 플레이하기
 
-**[웹에서 바로 플레이](https://octos8.github.io/lumi-closet/)** — 처음 열 때 약 22MB를 내려받으므로 Wi-Fi를 권합니다.
+**[웹에서 바로 플레이](https://octos8.github.io/lumi-closet/)** — 처음 열 때 약 23MB를 내려받으므로 Wi-Fi를 권합니다.
 
 파일로 내려받아 플레이할 수도 있습니다.
 
@@ -63,6 +63,7 @@ node Dev/build.cjs
 | `Dev/result.js` | 변신, 만남, 결과 페이지 |
 | `Dev/tale.js`, `story.js` | 데이트 이야기의 대사와 화면 |
 | `Dev/outings.js`, `outing.js`, `rig.js` | 장소마다 둘이 함께 움직이는 데이트 장면과 사진 속 관절 움직임 |
+| `Dev/title.js`, `opening.js`, `opening.css` | 로고와 타이틀 화면. 웹 주소의 `index.html`도 같은 모습으로 게임을 내려받음 |
 | `Dev/Mobile` | Android와 iOS용 프로젝트. 설치용 앱은 들어 있지 않습니다. |
 | `Dev/Store` | 스토어용 그림과 문구 시안 |
 

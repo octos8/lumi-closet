@@ -15,7 +15,7 @@ async function main(){
   const size=async(width,height)=>{await page.setViewportSize({width,height});await page.waitForTimeout(380)}
   const click=async k=>await page.locator('[data-act="'+k+'"]:visible').first().click()
   await page.goto(pathToFileURL('../Lumi Closet.html').href)
-  try{await page.waitForSelector('#loading',{state:'hidden'})}catch(e){await snap('trouble');throw e}
+  try{await page.waitForSelector('#loading',{state:'detached'})}catch(e){await snap('trouble');throw e}
   await snap('desktop',540)
   if(!args.includes('simple')){
    await click('lookbook');await snap('newLooks');await click('close')

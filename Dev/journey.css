@@ -192,16 +192,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
 }
 
 
-#loading{gap:1rem;background:radial-gradient(ellipse at 50% 39%,#ffffec,#fff7f2 18%,#ffdfec 55%,#f8a3b9 92%,#ef86a0);overflow:hidden;text-align:center;padding-inline:1.5rem}
-#loading:before,#loading:after{content:"";border:.135rem solid #fff9;position:absolute;pointer-events:none;width:min(124vw,98dvh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scaleY(.8) rotate(18deg);left:50%;top:50%;box-shadow:0 0 2.5rem #fff7,inset 0 0 3.4rem #fff8}
-#loading:after{transform:translate(-50%,-50%) scale(.946) rotate(-12deg);border-color:#f5bb853f}
-#loading img{display:block;width:min(72vw,48dvh,31rem);filter:drop-shadow(0 .214rem .09rem #fff7d7) drop-shadow(0 .76rem .88rem #ba345763);position:relative;z-index:1;animation:lift 3s ease-in-out infinite alternate}
-#loading i{display:block;position:relative;overflow:hidden;width:min(47vw,31dvh,21.5rem);height:.69rem;background:#ffe4e8;border:.14rem solid #fff;box-shadow:0 .089rem .16rem #95244632,inset 0 .087rem .126rem #95244638;border-radius:1rem}
-#loading i:before{content:"";display:block;width:27%;height:100%;background:var(--strawberry);border-radius:1rem;transition:width .41s}
-#loading.readyArt i:before{width:69%}
-#loading.readyGame i:before{width:100%}
-#loading i:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#fff0 25%,#fffe 50%,#fff0 75%);animation:gloss 1.12s linear infinite}
-#loading small{font-size:1.06rem;word-break:keep-all}
 @keyframes lift{to{transform:translateY(-2.8%)}}
 @keyframes gloss{from{transform:translateX(-86%)}to{transform:translateX(86%)}}
 
@@ -346,7 +336,6 @@ dialog.tour{width:min(94vw,47rem);gap:.88rem}
 @media(max-height:460px) and (orientation:portrait){
  .inStudio #items{justify-content:flex-start}
 }
-@media(prefers-reduced-motion:reduce){#loading img,#loading i:after{animation:none}}
 
 
 /* Portable saved records. Retain the actions while a full book scrolls. */
