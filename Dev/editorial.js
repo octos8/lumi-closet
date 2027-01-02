@@ -771,6 +771,74 @@ function hem(p,g,i,dye,{waist,band}){
  g.drawImage(lowerSheet(p,i),...src.slice(0,4),C-w/2,y,w,h)
  if(dye!==defaults[1][i])paintDye(g,[0,y-1,W,h+4],dyes[dye],avgBottom[i],null,false,false,lowerSoft[i])
 }
+// Where the cloth of a top ends beside the waist: [left, right, height of its two corners]. Read from the picture,
+// outwards from the middle to the gap in front of the sleeves. null where the sleeves or an open front cover it.
+function hemOf(g,a){
+ const from=Math.round((a.waist-90)*S),h=Math.round(130*S),w=Math.round(W*S),px=g.getImageData(0,from,w,h).data
+ const on=(x,y)=>px[(y*w+x)*4+3]>120,mid=Math.round(C*S)
+ let low=h-1;while(low>0&&!on(mid,low))low--
+ const row=low-Math.round(14*S);if(row<1||!on(mid,row))return null
+ const ends=[-1,1].map(d=>{
+  let x=mid;while(x>0&&x<w-1&&on(x+d,row))x+=d
+  let y=row;const inside=x-d*Math.round(3*S);while(y<h-1&&on(inside,y+1))y++
+  return [x/S,(from+y)/S]
+ })
+ const [l,r]=ends
+ if(C-l[0]>124||r[0]-C>124||C-l[0]<70||r[0]-C<70)return null
+ return {left:l[0],right:r[0],y:Math.min(l[1],r[1]),low:(from+low)/S}
+}
+// A flat edge is bowed like cloth around a body, lowest in the middle.
+function bow(g,temp,{left,right,low},depth){
+ const top=low-64,x0=Math.floor((left-3)*S),x1=Math.ceil((right+3)*S),t=Math.round(top*S),n=Math.round((low+4-top)*S)
+ temp.save();temp.resetTransform();temp.clearRect(0,0,temp.canvas.width,temp.canvas.height);temp.drawImage(g.canvas,0,0);temp.restore()
+ g.save();g.resetTransform();g.clearRect(x0,t,x1-x0,g.canvas.height-t>n+depth*S?n+depth*S:n)
+ for(let x=x0;x<x1;x++){
+  const u=clip(Math.abs((x/S-(left+right)/2)/((right-left)/2)))
+  g.drawImage(temp.canvas,x,t,1,n,x,t,1,n+depth*S*(1-u*u*u))
+ }
+ g.restore()
+}
+// The waist of trousers and skirts runs on from the sides of the top instead of standing out beside it.
+function taper(g,temp,{left,right,y}){
+ const w=Math.round(W*S),at=Math.round((y+5)*S),px=g.getImageData(0,at,w,1).data,mid=Math.round(C*S)
+ let l=mid,r=mid;while(l>0&&px[l*4-1]>120)l--;while(r<w-1&&px[r*4+7]>120)r++
+ const k=[(C-left-1.5)/(C-l/S),(right-1.5-C)/(r/S-C)].map(v=>Math.max(.86,Math.min(1,v)))
+ temp.save();temp.resetTransform();temp.clearRect(0,0,temp.canvas.width,temp.canvas.height);temp.drawImage(g.canvas,0,0);temp.restore()
+ g.save();g.resetTransform();const top=Math.round((y-3)*S),end=Math.round((y+108)*S);g.clearRect(0,0,w,end)
+ const row=(v,h,f)=>[0,1].forEach(n=>{
+  const q=1-(1-k[n])*f,c=mid
+  n?g.drawImage(temp.canvas,c,v,w-c,h,c,v,(w-c)*q,h):g.drawImage(temp.canvas,0,v,c,h,c-c*q,v,c*q,h)
+ })
+ // Beside the top nothing may show above its corners.
+ g.save();g.beginPath();g.rect(Math.ceil((left+2)*S),0,Math.floor((right-left-4)*S),top);g.clip();row(0,top,1);g.restore()
+ for(let v=top;v<end;v++){const t=clip((v/S-y-6)/96);row(v,1,1-t*t*(3-2*t))}
+ g.restore()
+}
+// Cloth turns away from the light at the sides of the waist. Every row is shaded between its own two edges,
+// so sleeves and hands beside it stay as they are.
+function roundWaist(g,{left,right},from,to,deep,most=34){
+ const t=Math.round(from*S),n=Math.round((to-from)*S),w=Math.round(W*S),px=g.getImageData(0,t,w,n),d=px.data,mid=Math.round(C*S)
+ const ends=[[],[]]
+ for(let q=0;q<n;q++)for(const side of [0,1]){
+  const o=side?1:-1,stop=Math.round((side?right+most:left-most)*S);let x=mid
+  while(x!==stop&&d[(q*w+x+o)*4+3]>60)x+=o
+  ends[side].push(x===stop?null:x)
+ }
+ // A sleeve that touches the cloth hides its edge: the nearest clear row says where it is.
+ for(const e of ends){const known=e.findIndex(v=>v!==null);if(known<0)return;let last=e[known];for(let q=0;q<n;q++)e[q]===null?e[q]=last:last=e[q]
+  const r=Math.round(5*S),c=e.slice();for(let q=0;q<n;q++){let sum=0,m=0;for(let v=Math.max(0,q-r);v<=Math.min(n-1,q+r);v++){sum+=c[v];m++}e[q]=sum/m}}
+ for(let q=0;q<n;q++){
+  const f=deep*Math.sin(Math.PI*(q+.5)/n),l=ends[0][q],r=ends[1][q],z=(r-l)*.3
+  for(let x=Math.max(0,Math.floor(l));x<=Math.min(w-1,Math.ceil(r));x++){
+   const m=clip(1-Math.min(x-l,r-x)/z);if(!m)continue
+   const k=(q*w+x)*4,v=f*m*m*(x<mid?1:.9)
+   d[k]+=(28-d[k])*v;d[k+1]+=(20-d[k+1])*v;d[k+2]+=(18-d[k+2])*v
+  }
+ }
+ g.putImageData(px,0,t)
+}
+// How far each flat-edged top bows at the waist.
+const bowed={1:9,0:3,2:5,3:4,5:5,8:4,9:3,12:5,13:3}
 function object(p,g,index,x,y,w,h,angle,dye,standard){
  sheet(g,p.objects,tools[index],x,y,w,h,angle)
  if(index===8){
@@ -1162,7 +1230,7 @@ export function photoStudio(p,scale=1.44,tall=1260){
  return sized(()=>{const studio=drawing(p);return {compose:sized(studio.compose)}})()
 }
 function drawing(p){
- const output=stageBuffer(),layer=stageBuffer(),footLayer=stageBuffer()
+ const output=stageBuffer(),layer=stageBuffer(),footLayer=stageBuffer(),topLayer=stageBuffer()
  // Preserve the same raster when garments are swapped; invalidate the
  // portrait only when hair, expression, skin or the tucked crown changes.
  const portrait=cell(W*S,320*S),head=context(portrait,true)
@@ -1196,7 +1264,8 @@ function drawing(p){
   fn(layer)
   stampBuffer(output,layer.canvas)
  }
- function compose(s){
+ // split: the finished legs and lower half go to this canvas, and only what lies above them is returned.
+ function compose(s,split=null){
   output.clearRect(0,0,W,H)
   const [i,j,k,h,hat,acc]=s.pick,d=s.colors
   const a=anchors(i)
@@ -1224,6 +1293,16 @@ function drawing(p){
    g.save();g.globalCompositeOperation='copy';g.drawImage(g.canvas,0,i===7?14:6,W,H);g.restore()
    g.clearRect(0,0,W,470);g.clearRect(0,515,W,H);const side=i===7?80:96;g.clearRect(0,0,C-side,H);g.clearRect(C+side,0,W,H)
   })
+  // The top is finished first, so that the waist below can follow its edge.
+  let edge=null
+  if(i>=0){
+   topLayer.clearRect(0,0,W,H);dress(p,topLayer,i,d[0],false,held);bodyTone(topLayer,a,s)
+   edge=i===6||i===16||i===17?null:hemOf(topLayer,a)
+   if(edge){
+    if(bowed[i])bow(topLayer,footLayer,edge,bowed[i])
+    roundWaist(topLayer,edge,edge.y-84,edge.y+22,.34,4)
+   }
+  }
   paint(g=>{
    if(j<0)return basePlate(p,g,'shorts')
    // One waist for every top, so changing it never moves or resizes the rest. The short 저고리 needs a high one.
@@ -1235,20 +1314,27 @@ function drawing(p){
    }
    hem(p,g,j,d[1],{waist:i===6?a.waist:505,band:j===9&&i<0?181:200})
    if(i>15)g.restore()
+   if(edge){taper(g,footLayer,edge);roundWaist(g,edge,edge.y-14,edge.y+92,.3)}
    // This skirt has an unfinished top edge, so the undershirt hangs over it.
    if(j===9&&i<0){g.clearRect(0,0,W,496);basePlate(p,g,'torso',0,440)}
    // The hem throws a soft shadow on the legs and shoes below it.
    output.save();output.beginPath();output.rect(0,700,W,H);output.clip()
    output.globalCompositeOperation='source-atop';output.filter=blur(5)+' brightness(0)';output.globalAlpha=.34
-   output.drawImage(g.canvas,0,8,W,H);output.restore()
+   output.drawImage(g.canvas,0,8,W,H)
+   // Under a short hem the thighs lie in the shade of the skirt.
+   if(!long){output.filter=blur(13)+' brightness(0)';output.globalAlpha=.3;output.drawImage(g.canvas,0,20,W,H)}
+   output.restore()
   })
+  if(split){split.width=output.canvas.width;split.height=output.canvas.height;split.getContext('2d').drawImage(output.canvas,0,0);output.clearRect(0,0,W,H)}
   paint(g=>{
    if(i>=0){
-    dress(p,g,i,d[0],false,held);bodyTone(g,a,s)
+    stampBuffer(g,topLayer.canvas)
     // The hem, the sleeves and the hands throw a soft shadow on what is worn below.
     output.save();output.beginPath();output.rect(0,a.waist-45,W,H);output.clip()
     output.globalCompositeOperation='source-atop';output.filter=blur(4)+' brightness(0)';output.globalAlpha=.36
-    output.drawImage(g.canvas,0,5,W,H);output.restore();return
+    output.drawImage(g.canvas,0,5,W,H)
+    if(edge){output.filter=blur(9)+' brightness(0)';output.globalAlpha=.26;output.drawImage(g.canvas,0,13,W,H)}
+    output.restore();return
    }
    basePlate(p,g,'arms',s.tone)
    if(held.right)cutHand(g,a,false)

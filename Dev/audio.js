@@ -79,3 +79,13 @@ export function voice(ctx,sfx,which,t){
   }
  })
 }
+// One hit of the little mix on the terrace: a drum, a bass note, a chord or a bell.
+export function beat(kind,step=0){
+ if(!ctx||volumes.mute||ctx.state!=='running')return
+ const t=ctx.currentTime+.01,out=ctx.createGain();out.connect(sfx)
+ const tone=(f,to,len,level,type='sine',at=t)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+len*.5);g.gain.setValueAtTime(level,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(out);o.start(at);o.stop(at+len+.02)}
+ if(kind===0)tone(128,44,.24,.5)
+ else if(kind===1)tone([73.4,73.4,87.3,65.4][step%4],[73.4,73.4,87.3,65.4][step%4],.3,.16,'triangle')
+ else if(kind===2)for(const f of [[293.7,349.2,440],[261.6,329.6,392]][(step>>1)%2])tone(f,f,.34,.035,'triangle')
+ else tone([1174.7,1396.9,1760,1318.5][step%4],[1174.7,1396.9,1760,1318.5][step%4],.3,.045)
+}

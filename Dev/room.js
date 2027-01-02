@@ -111,7 +111,13 @@ export async function fittingRoom(canvas,state){
   c.width=from.width;c.height=from.height;c.getContext('2d').drawImage(from,0,0)
   baseKey='';wear();return c
  }
- return {wear,render,view,figure,
+ // The same in two layers, legs and upper body, for the dates where she moves.
+ function layers(look){
+  const under=document.createElement('canvas'),from=studio.compose(look,under),over=document.createElement('canvas')
+  over.width=from.width;over.height=from.height;over.getContext('2d').drawImage(from,0,0)
+  baseKey='';wear();return [under,over]
+ }
+ return {wear,render,view,figure,layers,
   resize(w,h,d){size=[w,h,d];correctDimensions();photo()},
   snapshot(w,h,composed){refresh(w,h);photo(composed?1:goal,false)},
   face(on){nearGoal=on?1:0;if(on)goal=1},

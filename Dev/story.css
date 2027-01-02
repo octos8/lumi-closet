@@ -182,3 +182,32 @@
 @keyframes sampleIn{from{opacity:0}}
 .snapTools .kept{background:#e3f2ea;border-color:#a9d3bd;color:#1c6847}
 @media(orientation:landscape) and (max-height:625px){#story[data-snap=ready] .speech .options button{flex-direction:row;justify-content:center;gap:.6rem}.sample{height:min(4rem,14vh)}}
+/* The dates in motion: one canvas for the place and the two people, and the buttons under their words. */
+.meet>.outing{display:none}
+#story[data-play] .outing{display:block;touch-action:manipulation;cursor:pointer;animation:outingIn .5s ease-out}
+#story[data-play] .cast,#story[data-play] .place .love,.playTools{display:none}
+@keyframes outingIn{from{opacity:0}}
+#story[data-play] .speech{cursor:default}
+#story[data-play] .playTools{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center}
+#story[data-play=on] .speech>button,#story[data-play=done] .playTools{display:none}
+#story[data-play=on] .speech{min-height:0;grid-template-rows:auto auto auto}
+#story[data-play=on] .speech p{grid-column:1/-1;min-height:2lh}
+.playHelp{font-size:.88rem;line-height:1.4;font-weight:620;color:var(--muted);word-break:keep-all}
+.playDots{display:flex;gap:.3rem;align-self:center}
+.playDots i{width:.62rem;height:.62rem;border-radius:50%;background:#e9d9d3;box-shadow:inset 0 0 0 1px #d2b9b3;transition:background .25s,transform .25s}
+.playDots i.on{background:var(--berry);box-shadow:none;transform:scale(1.15)}
+.playKeys{grid-column:1/-1;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:.5rem;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.speech .playKeys button{display:flex;align-items:center;justify-content:center;gap:.45rem;width:100%;min-width:0;min-height:max(3.1rem,44px);padding:.35rem .4rem;border-radius:1.15rem;border:1.5px solid #d9bcc0;background:#fbf1ef;color:#702338;font-size:1rem;font-weight:720;line-height:1.25;white-space:normal;word-break:keep-all;touch-action:manipulation;transition:background .15s,transform .1s,border-color .15s}
+.playKeys img{width:2.2rem;height:2.2rem;object-fit:contain;flex:none;pointer-events:none}
+.speech .playKeys button:active{transform:scale(.97)}
+.speech .playKeys button.on{background:#f3d9db;border-color:var(--berry)}
+.speech .playKeys button.next{background:var(--berry);border-color:var(--berry);color:#fff}
+.speech .playKeys button:disabled{opacity:.42}
+@media(max-width:430px){.speech .playKeys button{font-size:.93rem}.playKeys img{width:1.9rem;height:1.9rem}}
+@media(orientation:landscape) and (max-height:625px){
+ #story[data-play=on] .speech{padding:.5rem .8rem .6rem;gap:.15rem 1rem;grid-template-columns:auto 1fr}
+ #story[data-play=on] .speech b{grid-column:1;display:block;align-self:baseline}
+ #story[data-play=on] .speech p{grid-column:2;min-height:1lh}
+ .speech .playKeys button{min-height:max(2.6rem,42px)}
+}
+@media(prefers-reduced-motion:reduce){#story[data-play] .outing{animation:none}}

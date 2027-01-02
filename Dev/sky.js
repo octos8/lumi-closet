@@ -18,6 +18,8 @@ export async function prepareArt(){
  }))
 }
 export const background=i=>mini[i]
+export const roomPicture=i=>rooms[i]
+export const roomInk=i=>inks[i]
 // The place behind the two people of the story. The floor always reaches past their feet.
 export function scenePlace(el,i){
  const img=rooms[i],g=el.getContext('2d'),w=el.width,h=el.height,tall=h>w*.9

@@ -432,7 +432,7 @@ function ruleList(i,hits,active,look=state){
 }
 const isOpen=i=>order.indexOf(i)<=tale.open||best[i]>0||i===mission
 const love=()=>affection(tale.picks,best)
-const story=storyPage(get('story'),{icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()},keep:data=>{downloadImage(data,'Lumi');return !window.LumiNative}})
+const story=storyPage(get('story'),{pictures:{hat3:thumbs.hat3[defaults[4][3]],hat4:thumbs.hat4[defaults[4][4]],hat5:thumbs.hat5[defaults[4][5]]},icon,play,love,picks:()=>tale.picks,choose:(slot,k)=>{tale.picks[slot]=k;save()},keep:data=>{downloadImage(data,'Lumi');return !window.LumiNative}})
 function loveBar(){
  const n=love()
  return '<div class="loveBar">'+icon('heart')+'<span><strong>도윤의 호감도 '+n+'</strong><small>'+closeness(n)+'</small></span><em><i style="width:'+n+'%"></i></em></div>'
@@ -455,12 +455,20 @@ const unread=i=>opened(i)&&!tale.seen[chapterOf(i)]
 function remindTale(i){
  if(unread(i))toast('못 본 도윤과의 이야기는 미션 → 채팅에서 볼 수 있어요.')
 }
+// Her outfit for the dates in motion. Bags wait beside them, so that both hands are free.
+// skates: only a pair of black skates, which 도윤 borrows at the rink.
+function partner(look,expression,skates){
+ const s={...copy(look),tone:look.tone,expression}
+ if(skates)return {...s,pick:[22,-1,4,7,0,0],colors:[0,0,6,0,0,0],more:{},tone:0}
+ s.pick=[...s.pick];s.more={...s.more};if([4,5,8].includes(s.pick[5]))s.pick[5]=0;for(const k of [4,5,8])delete s.more[k]
+ return s
+}
 function tell(i,then,again=false,loose=false){
  const look=lastResult?.mission===i&&lastResult.pass&&!again?lastResult.look:travel[i]?.state
  const lumi=i<0||!look?null:renderer.figure({...copy(look),tone:look.tone,expression:0})
  $('main').inert=true
  get('toast').classList.remove('show')
- story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,loose,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
+ story.start(i,{lumi,pose:look&&(expression=>renderer.figure({...copy(look),tone:look.tone,expression})),layers:look&&((expression,skates)=>renderer.layers(partner(look,expression,skates))),photo:travel[i]?.thumb,perfect:i>=0&&records[i]===3,again,loose,seen:tale.seen[chapterOf(i)],all:best.every(p=>p>=passLine)},()=>{
   $('main').inert=false;stepBack('story')
   if(!tale.seen[chapterOf(i)]){tale.seen[chapterOf(i)]=true;save()}
   then()

@@ -4,6 +4,9 @@ import {stages} from './data.js'
 import {scenePlace} from './sky.js'
 import {stand} from './walk.js'
 import {poses,printPhoto,preview} from './snap.js'
+import {outing} from './outing.js'
+import {outings} from './outings.js'
+import {beat} from './audio.js'
 // Plays one chapter: messages first, then the couple in person. It never touches scores. Answers are handed to main.js.
 const still=matchMedia('(prefers-reduced-motion:reduce)')
 const art=new Map()
@@ -24,17 +27,53 @@ export const feeling=(k,mood)=>{
  return img
 }
 const signals='<svg viewBox="0 0 66 14" fill="currentColor"><rect x="0" y="8.500" width="3" height="4.500" rx=".9"/><rect x="4.700" y="6" width="3" height="7" rx=".9"/><rect x="9.400" y="3.500" width="3" height="9.500" rx=".9"/><rect x="14.100" y="1" width="3" height="12" rx=".9"/><path d="M29.500 2.200c2.900 0 5.600 1.100 7.600 3l-1.500 1.600a8.800 8.800 0 0 0-12.200 0l-1.500-1.600c2-1.900 4.700-3 7.600-3Zm0 4c1.800 0 3.500.7 4.700 1.900l-1.600 1.600a4.500 4.500 0 0 0-6.200 0l-1.600-1.600a6.700 6.700 0 0 1 4.700-1.900Zm0 3.900c.8 0 1.500.3 2 .8l-2 2.100-2-2.100c.5-.5 1.200-.8 2-.8Z"/><rect x="42.600" y="1.600" width="19.800" height="10.800" rx="3.200" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="44.200" y="3.200" width="15" height="7.600" rx="1.900"/><path d="M63.700 5.200v3.600c.8-.3 1.300-1 1.300-1.800s-.5-1.500-1.300-1.800Z" opacity=".45"/></svg>'
-export function storyPage(root,{icon,play,love,picks,choose,keep}){
+export function storyPage(root,{icon,play,love,picks,choose,keep,pictures}){
  const heart='<span class="love" role="img">'+icon('heart')+'<b></b><em aria-hidden="true"></em></span>'
  root.innerHTML='<div class="talk"><div class="phone"><i class="key a"></i><i class="key b"></i><i class="key c"></i><i class="key d"></i><div class="screen"><div class="status" aria-hidden="true"><b></b><i class="island"></i><span>'+signals+'</span></div><div class="caller"><i class="back" aria-hidden="true">'+icon('left')+'</i><span class="face"></span><div><strong></strong><small></small></div>'+heart+'</div>'+
   '<div class="log" role="log" aria-live="polite" tabindex="0"></div><div class="reply"><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="답장 고르기"></div></div><i class="homeBar" aria-hidden="true"></i></div></div></div>'+
-  '<div class="meet"><canvas aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div><div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><div class="flashlight" aria-hidden="true"></div><div class="print"></div><div class="place"><small></small><strong></strong>'+heart+'</div>'+
-  '<div class="speech"><b></b><p aria-live="polite" tabindex="-1"></p><div class="snapTools"><button type="button" data-snap="again">'+icon('camera')+'다시 찍기</button><button type="button" data-snap="keep">'+icon('download')+'사진 저장</button></div><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="대답 고르기"></div></div></div>'+
+  '<div class="meet"><canvas aria-hidden="true"></canvas><canvas class="outing" aria-hidden="true"></canvas><div class="cast"><div class="figure him"></div><div class="figure her"></div></div><div class="finder" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><div class="flashlight" aria-hidden="true"></div><div class="print"></div><div class="place"><small></small><strong></strong>'+heart+'</div>'+
+  '<div class="speech"><b></b><p aria-live="polite" tabindex="-1"></p><div class="snapTools"><button type="button" data-snap="again">'+icon('camera')+'다시 찍기</button><button type="button" data-snap="keep">'+icon('download')+'사진 저장</button></div><button type="button" class="primary" data-story="next"></button><div class="options" role="group" aria-label="대답 고르기"></div><div class="playTools"><span class="playDots" role="progressbar" aria-label="진행" aria-valuemin="0"></span><div class="playKeys" role="group" aria-label="함께 하기"></div></div></div></div>'+
   '<button type="button" class="leave" data-story="skip">건너뛰기</button>'
  const $=s=>root.querySelector(s)
  const log=$('.log'),speech=$('.speech'),line=$('.speech p'),him=$('.him'),her=$('.her'),bg=$('canvas')
  const chatButton=$('.reply button'),sceneButton=$('.speech>button')
  let steps=[],at=-1,timer=0,done=null,place=-1,info=null,asking=null,shot=null,held=false
+ // The part of a date in which they do something together.
+ const keys=$('.playKeys'),dots=$('.playDots')
+ const out=outing($('.outing'),{
+  floor:()=>speech.getBoundingClientRect().top-(innerHeight<626?4:14),top:()=>innerWidth>innerHeight*1.1?10:$('.place').getBoundingClientRect().bottom+10,play,beat,
+  say(words,who){root.dataset.speaker=who;$('.speech b').textContent=people[who]||'';line.textContent=words},
+  progress(n,all){dots.setAttribute('aria-valuemax',all);dots.setAttribute('aria-valuenow',n);dots.replaceChildren(...Array.from({length:all},(_,k)=>{const i=document.createElement('i');i.classList.toggle('on',k<n);return i}))},
+  mark(list){[...keys.children].forEach((b,k)=>{b.classList.toggle('on',list.includes(k));b.setAttribute('aria-pressed',list.includes(k))})},
+  off(k){keys.children[k].disabled=true;if(!root.contains(document.activeElement)||document.activeElement===document.body)keys.querySelector('button:not(:disabled)')?.focus({preventScroll:true,focusVisible:false})},
+  hint(k){[...keys.children].forEach((b,n)=>b.classList.toggle('next',n===k))},
+  now(on){keys.firstChild?.classList.toggle('next',on)},
+  finish(){
+   root.dataset.play='done';label(sceneButton,at===steps.length-1?info.end:steps[at+1]?.kind==='chat'?'문자 보기':'다음');sceneButton.classList.remove('quiet')
+   sceneButton.focus({preventScroll:true,focusVisible:false})
+  }
+ })
+ function endPlay(){if(root.dataset.play){out.stop();delete root.dataset.play;[$('.place small').textContent,$('.place strong').textContent]=info.spot}}
+ function startPlay(s){
+  const o=outings[info.i],own=info;typing(false);snapStage('')
+  info.spot=[$('.place small').textContent,$('.place strong').textContent]
+  $('.place small').textContent=o.title;$('.place strong').textContent=stages[missions[info.i].stage]
+  root.dataset.play='on'
+  keys.replaceChildren(...o.controls.map((t,k)=>{
+   const b=document.createElement('button'),n=document.createElement('span');b.type='button';b.dataset.do=k;n.textContent=t
+   if(o.icons){const im=new Image();im.src=pictures[o.icons[k]];im.alt='';b.append(im)}
+   b.append(n);return b
+  }))
+  keys.style.setProperty('--n',o.controls.length)
+  dots.replaceChildren(...Array.from({length:o.steps},()=>document.createElement('i')));dots.setAttribute('aria-valuemax',o.steps);dots.setAttribute('aria-valuenow',0);root.dataset.speaker=o.open[0];$('.speech b').textContent=people[o.open[0]];line.textContent=o.open[1];speech.classList.remove('closing')
+  const tip=document.createElement('small');tip.className='playHelp';tip.textContent=o.help;dots.before(tip);root.querySelectorAll('.playHelp').forEach(e=>{if(e!==tip)e.remove()})
+  out.start(info.i,{place:missions[info.i].stage,man:portrait(o.man),layers:info.layers,faces:(feelings??=JSON.parse(document.getElementById('reactions').textContent))[o.man],pictures}).then(ok=>{
+   if(info!==own||steps[at]!==s)return
+   if(!ok){endPlay();advance()}
+  })
+  if(root.contains(document.activeElement)||document.activeElement===document.body)keys.firstChild.focus({preventScroll:true,focusVisible:false})
+  play('tab')
+ }
  // They change places in a soft cut.
  function pair(his,hers){
   stand(him,his);stand(her,hers)
@@ -231,8 +270,10 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  }
  function show(){
   const s=steps[at],last=at===steps.length-1
+  endPlay()
   root.dataset.part=s.kind==='chat'?'talk':'meet'
-  $('.leave').textContent=nextPart()>0?s.kind==='chat'?'채팅 건너뛰기':'바로 사진 찍기':s.kind==='chat'?'건너뛰기':'나가기'
+  $('.leave').textContent=nextPart()>0?s.kind==='chat'?'채팅 건너뛰기':s.kind==='play'?'이 장면 건너뛰기':steps[nextPart()].kind==='play'?'바로 놀러 가기':'바로 사진 찍기':s.kind==='chat'?'건너뛰기':'나가기'
+  if(s.kind==='play'){startPlay(s);return}
   if(s.line[0]==='ask'){typing(false);ask(s);return}
   if(s.kind==='chat'){
    typing(false);bubble(s.line)
@@ -256,24 +297,24 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
  }
  function advance(){
   clearTimeout(timer)
-  if(root.hidden||held||asking||root.dataset.snap==='count')return
+  if(root.hidden||held||asking||root.dataset.snap==='count'||root.dataset.play==='on')return
   if(steps[at+1]?.kind==='ending'){
    const [,lines,words]=steps[at+1].endings.find(e=>love()>=e[0])
    steps.splice(at+1,1,...lines.map(line=>({kind:'scene',line})),{kind:'scene',line:['',words]})
   }
   if(at>=steps.length-1){finish();return}
   at++;show()
-  if(asking)return
+  if(asking||root.dataset.play==='on')return
   const b=root.dataset.part==='talk'?chatButton:sceneButton
   if(root.contains(document.activeElement)&&document.activeElement!==b&&document.activeElement!==log&&!document.activeElement.matches('.leave'))b.focus({preventScroll:true})
  }
  // One press skips the messages, the next goes straight to the picture together, and the last one leaves.
  const ahead=test=>steps.findIndex((s,k)=>k>at&&test(s))
- const nextPart=()=>steps[at]?.kind==='chat'?ahead(s=>s.kind!=='chat'):ahead(s=>s.snap)
+ const nextPart=()=>steps[at]?.kind==='chat'?ahead(s=>s.kind!=='chat'):steps[at]?.kind==='play'?ahead(()=>true):ahead(s=>s.snap||s.kind==='play')
  function skip(){
   const to=nextPart()
   if(to<0){finish();return}
-  clearTimeout(timer);typing(false);asking=null;delete root.dataset.asking
+  clearTimeout(timer);typing(false);endPlay();asking=null;delete root.dataset.asking
   at=to-1;advance()
  }
  function finish(){
@@ -284,6 +325,9 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   if(tool){play('tap');if(tool==='again')ready();else if(shot?.print&&keep(shot.print.toDataURL('image/png'))){
    saved(true);root.dataset.speaker='';$('.speech b').textContent='사진 저장';line.textContent='사진을 저장했어요. 내려받은 파일에서 볼 수 있어요.';play('save')
   }return}
+  const key=e.target.closest('[data-do]')
+  if(key){if(!held&&root.dataset.play==='on'&&!outings[info.i].hold)out.press(+key.dataset.do);return}
+  if(root.dataset.play==='on'&&!e.target.closest('[data-story]')){if(!held&&e.target.matches('.outing'))out.tap(e.clientX,e.clientY);return}
   const pick=e.target.closest('[data-pick]')
   if(pick){answer(+pick.dataset.pick);return}
   const b=e.target.closest('[data-story]')
@@ -291,6 +335,14 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   else if(b||root.dataset.part==='meet')advance()
   else if(e.target.closest('.log')&&steps[at+1]?.kind==='chat')advance()
  })
+ // One button is held down, by finger, mouse, space or enter.
+ const grip=on=>{if(root.dataset.play==='on'&&outings[info.i].hold&&!held){out.hold(on);keys.firstChild.classList.toggle('on',on)}}
+ keys.addEventListener('pointerdown',e=>{if(e.target.closest('button')){if(outings[info.i].hold)e.target.closest('button').setPointerCapture?.(e.pointerId);grip(true)}})
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])keys.addEventListener(n,()=>grip(false))
+ keys.addEventListener('contextmenu',e=>e.preventDefault())
+ keys.addEventListener('keydown',e=>{if([' ','Enter'].includes(e.key)&&outings[info.i].hold){e.preventDefault();e.stopPropagation();if(!e.repeat)grip(true)}})
+ keys.addEventListener('keyup',e=>{if([' ','Enter'].includes(e.key)&&outings[info.i].hold){e.preventDefault();grip(false)}})
+ keys.addEventListener('blur',()=>grip(false),true)
  window.addEventListener('resize',()=>{if(!root.hidden){paintPlace();fitPrint();if(root.dataset.snap!=='done')fitCast(root.dataset.snap==='ready')}})
  const api={
   get open(){return !root.hidden},
@@ -300,16 +352,25 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
   // Waits while a question is open in front of it.
   hold(on){held=on;clearTimeout(timer);if(!on)pace()},
   // i < 0 is the opening. look is a finished drawing of the outfit from that date.
-  async start(i,{photo='',lumi=null,pose=null,perfect=false,again=false,seen=false,all=false,loose=false}={},then){
+  async start(i,{photo='',lumi=null,pose=null,layers=null,perfect=false,again=false,seen=false,all=false,loose=false}={},then){
    const c=i<0?intro:chapters[i],to=i<0?undefined:following(i)
    const friend=c.with||'d'
-   info={photo,lumi,pose,friend,i,again,end:again?'목록으로':loose?'장소 고르러 가기':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
+   info={photo,lumi,pose,layers,friend,i,again,end:again?'목록으로':loose?'장소 고르러 가기':c.end||(to===undefined||all?'합격 앨범 보기':'코디하러 가기')}
    const talk=[...c.chat]
    if(perfect)talk.splice(c.praise,0,c.perfect)
    steps=talk.filter(l=>l[0]!=='photo'||photo).map(line=>({kind:'chat',line}))
+   const talking=steps.length
    if(c.scene){
     steps.push(...c.scene.lines.map((line,k)=>k?{kind:'scene',line}:{kind:'scene',line,place:missions[i].stage,when:c.scene.when,man:c.scene.man,lumi:true}))
-    if(lumi&&pose&&c.scene.photo)steps.push({kind:'scene',line:c.scene.photo},{kind:'scene',snap:true,line:['']})
+    // Something to do together, at a different moment of every date.
+    const o=layers&&outings[i],game={kind:'play',line:['']},shoot=lumi&&pose&&c.scene.photo
+    if(o?.at==='chat')steps.splice(talking,0,game)
+    if(o?.at==='ask')steps.splice(steps.findIndex(s=>s.kind==='scene'&&s.line[0]==='ask')+1,0,game)
+    if(o?.at==='end')steps.push(game)
+    if(o?.at==='start')steps.unshift(game)
+    if(shoot&&o?.photo)steps.unshift({kind:'scene',line:o.photo[1],place:missions[i].stage,when:o.photo[0],man:o.man,lumi:true},{kind:'scene',snap:true,line:['']})
+    else if(shoot)steps.push({kind:'scene',line:c.scene.photo},{kind:'scene',snap:true,line:['']})
+    if(o?.at==='last')steps.push(game)
     if(c.finale)steps.push({kind:'ending',endings:c.finale,line:['']})
     if(c.then&&!loose)steps.push({kind:'scene',line:[c.then.by||'d',c.then.line],place:missions[to].stage,when:c.then.when,man:c.then.man,lumi:false})
    }
@@ -321,10 +382,12 @@ export function storyPage(root,{icon,play,love,picks,choose,keep}){
    const clock=new Date();$('.status b').textContent=clock.getHours()+':'+String(clock.getMinutes()).padStart(2,'0')
    root.hidden=false;root.dataset.part='talk';hearts()
    for(const s of steps)if(s.man>=0)portrait(s.man).decode().catch(()=>{})
-   advance();chatButton.focus({preventScroll:true,focusVisible:false})
+   advance();(root.dataset.play?keys.firstChild:chatButton).focus({preventScroll:true,focusVisible:false})
   },
   next:advance,skip,leave:finish,answer,
-  hide(){clearTimeout(timer);shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
+  // For the checks.
+  get outing(){return out},
+  hide(){clearTimeout(timer);endPlay();shot=null;held=false;snapStage('');asking=null;delete root.dataset.asking;root.hidden=true;steps=[];at=-1;done=null;clear()}
  }
  return api
 }

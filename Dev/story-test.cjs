@@ -2,8 +2,8 @@ const {chromium}=require('playwright-core'),{pathToFileURL}=require('url'),asser
 process.chdir(__dirname)
 // The story between the missions: opening, unlocking, all eight chapters, replays and older records.
 const m={exports:{}}
-new Function('module','exports',es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export * from './tale.js';export {readProfile} from './profile.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text)(m,m.exports)
-const {missions,order,score,offered,chapters,intro,following,readProfile,affection,asked,closeness,freshStory}=m.exports
+new Function('module','exports',es.buildSync({absWorkingDir:__dirname,stdin:{contents:"export * from './missions.js';export * from './tale.js';export {outings} from './outings.js';export {readProfile} from './profile.js'",resolveDir:__dirname},bundle:true,format:'cjs',platform:'node',write:false}).outputFiles[0].text)(m,m.exports)
+const {missions,order,score,offered,chapters,intro,following,readProfile,affection,asked,closeness,freshStory,outings}=m.exports
 const key='lumi.closet.v1'
 // Text: every chapter leads to the next place, and only known speakers talk.
 for(const i of order){
@@ -18,6 +18,9 @@ for(const i of order){
  }
  assert.equal(!!c.then,following(i)!==undefined);assert.equal(!!c.finale,following(i)===undefined)
 }
+// Something different to do together in every chapter, and no two chapters next to each other run alike.
+assert.deepEqual(Object.keys(outings).map(Number).sort(),[...order].sort());assert.equal(new Set(order.map(i=>outings[i].scene)).size,8)
+order.reduce((a,i)=>{const o=outings[i],now=o.at+!!o.photo;assert.notEqual(now,a);assert.ok(o.controls.length&&o.steps&&o.help&&o.open[1]&&o.end[1]);return now},'')
 // Records saved before the story keep the places already reached.
 const old=readProfile({edition:3,best:[0,75,0,0,0,0,100,0],records:[0,2,0,0,0,0,3,0]})
 assert.deepEqual([old.story.open,old.story.seen[0]],[2,true])
@@ -43,10 +46,23 @@ async function open(b,o={}){
   read:(k=0)=>p.evaluate(k=>{const s=document.querySelector('#story'),b=s.querySelector('.reply>button');for(let n=0;n<40&&(s.dataset.asking||b.classList.contains('quiet'));n++)s.dataset.asking?s.querySelector('.reply [data-pick="'+k+'"]').click():b.click()},k),
   asking:()=>p.evaluate(()=>document.querySelector('#story').dataset.asking||''),
   pick:k=>p.locator('#story [data-pick="'+k+'"]:visible').click(),
-  walk:async(k,look=async()=>{})=>{const said=[];for(let n=0;n<30&&await p.isVisible('#story');n++){await look();if(await p.locator('#story[data-snap=done]').count()){p.prints++;await p.waitForTimeout(80);assert.deepEqual(await p.fits(),[])}said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next();await p.waitForFunction(()=>document.querySelector('#story').dataset.snap!=='count')}return said},
+  // Does what the two do together at this place, to the end.
+  plays:0,outing:async()=>{
+   const opened=await p.innerText('#story .speech p'),i=order.find(i=>outings[i].open[1]===opened);assert.ok(i>=0,opened)
+   const story=p.locator('#story'),keys=p.locator('.playKeys button'),o=outings[i],end=Date.now()+45000
+   assert.equal(await keys.count(),o.controls.length);assert.equal(await p.evaluate(()=>document.activeElement.closest('.playKeys')!==null),true)
+   await p.evaluate(()=>document.querySelector('#story .outing').getContext('2d').getImageData(0,0,1,1))
+   for(let n=0;await story.getAttribute('data-play')==='on';n++){
+    assert.ok(Date.now()<end,'the date of '+i+' comes to its end')
+    if(o.hold){await keys.first().focus();await p.keyboard.down(' ');await p.waitForFunction(()=>document.querySelector('#story').dataset.play!=='on',null,{timeout:45000});await p.keyboard.up(' ')}
+    else{if(o.timing)await p.waitForSelector('.playKeys .next',{timeout:9000}).catch(()=>{});await keys.nth(n%o.controls.length).evaluate(b=>b.disabled||b.click());await p.waitForTimeout(140)}
+   }
+   assert.equal(await p.locator('.playDots').getAttribute('aria-valuenow'),String(o.steps));assert.equal(await p.locator('#story .speech p').innerText(),o.end[1]);p.plays++
+  },
+  walk:async(k,look=async()=>{},until='')=>{const said=[];for(let n=0;n<40&&await p.isVisible('#story')&&(!until||await p.getAttribute('#story','data-part')!==until);n++){await look();if(await p.getAttribute('#story','data-play')==='on')await p.outing();if(await p.locator('#story[data-snap=done]').count()){p.prints++;await p.waitForTimeout(80);assert.deepEqual(await p.fits(),[])}said.push(await p.innerText('#story .speech p'));if(await p.asking())await p.pick(k);else await p.next();await p.waitForFunction(()=>document.querySelector('#story').dataset.snap!=='count')}return said},
   fits:()=>p.evaluate(()=>{const s=document.querySelector('#story'),bad=[];for(const e of s.querySelectorAll('.phone,.speech,.place,button,.love')){const r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.top<-1||r.right>innerWidth+1||r.bottom>innerHeight+1))bad.push(e.className)}
    const box=s.querySelector('.speech').getBoundingClientRect(),place=s.querySelector('.place').getBoundingClientRect(),skip=s.querySelector('.leave').getBoundingClientRect()
-   if(s.dataset.part==='meet'){if(place.right>skip.left)bad.push('place under skip');for(const f of s.querySelectorAll('.figure:not(:empty)>*')){const r=f.getBoundingClientRect();if(r.top<0||r.bottom>box.top+4||!r.width)bad.push('figure '+[r.top,r.bottom,box.top].map(Math.round))}
+   if(s.dataset.part==='meet'){if(place.right>skip.left)bad.push('place under skip');if(!s.dataset.play)for(const f of s.querySelectorAll('.figure:not(:empty)>*')){const r=f.getBoundingClientRect();if(r.top<0||r.bottom>box.top+4||!r.width)bad.push('figure '+[r.top,r.bottom,box.top].map(Math.round))}
     const t=s.querySelector('.speech p').getBoundingClientRect(),n=s.querySelector('.speech>button').getBoundingClientRect();if(n.width&&t.bottom>n.top&&t.right>n.left)bad.push('text under button')}
    for(const e of s.querySelectorAll('.options button')){const r=e.getBoundingClientRect(),t=e.firstChild.getBoundingClientRect();if(r.width&&(t.left<r.left||t.right>r.right||t.top<r.top-1||t.bottom>r.bottom+1||r.height<40))bad.push('answer '+e.textContent)}
    if(s.dataset.asking==='chat'&&s.querySelector('.log').clientHeight<90)bad.push('messages squeezed')
@@ -86,6 +102,7 @@ async function journey(b){
   await submit(p)
   const data=await p.saved();assert.equal(data.best[i],100);assert.equal(data.story.open,Math.min(7,n+1));assert.equal(data.story.seen[n+1],false)
   await p.act('tale:'+i)
+  const first=await p.walk(top[n*2],async()=>assert.deepEqual(await p.fits(),[]),'talk')
   const c=chapters[i],talk=c.chat.length+1+(asked(i,'chat')?1:0)
   assert.match(await p.innerText('#story .chatNote'),/\+5/)
   assert.equal(await p.getAttribute('#story','data-part'),'talk')
@@ -93,16 +110,16 @@ async function journey(b){
   assert.equal(await p.locator('#story .bubbleRow').count(),talk);assert.equal(await p.locator('#story .snapshot img').count(),1)
   assert.ok((await p.locator('#story .log').innerText()).includes(c.perfect[1]))
   await p.next();assert.equal(await p.getAttribute('#story','data-part'),'meet')
-  assert.equal(await p.locator('#story .her canvas').count(),1);assert.equal(await p.locator('#story .him img').count(),1)
+  if(outings[i].at!=='chat'){assert.equal(await p.locator('#story .her canvas').count(),1);assert.equal(await p.locator('#story .him img').count(),1)}
   // Back asks before the date is lost. Going on keeps the place, and the back button works again.
   if(!n)for(let k=0;k<2;k++){
    await p.waitForFunction(()=>location.hash==='#story');await p.goBack();await p.waitForSelector('dialog[open]');assert.match(await p.innerText('#dlgTitle'),/그만 볼까요/);assert.equal(await p.isVisible('#story'),true)
    const line=await p.innerText('#story .speech p');await p.click('dialog .foot [data-act="close"]');await p.waitForFunction(()=>location.hash==='#story');assert.equal(await p.innerText('#story .speech p'),line)
   }
-  const said=await p.walk(top[n*2+1],async()=>assert.deepEqual(await p.fits(),[]))
+  const said=[...first,...await p.walk(top[n*2+1],async()=>assert.deepEqual(await p.fits(),[]))]
   assert.ok(said.includes(asked(i,'scene')[top[n*2+1]][2][1]))
   // Every date has its picture of the two together.
-  assert.ok(said.includes(c.scene.photo[1]));assert.equal(p.prints,n+1)
+  assert.ok(said.includes((outings[i].photo?.[1]||c.scene.photo)[1]));assert.equal(p.prints,n+1);assert.equal(p.plays,n+1)
   if(c.finale)assert.equal(said.at(-1),c.finale[0][2])
   assert.deepEqual((await p.saved()).story.picks.slice(0,n*2+2),top.slice(0,n*2+2))
 assert.equal((await p.saved()).story.seen[n+1],true)
@@ -124,7 +141,7 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  let now=await p.saved();assert.equal(now.story.picks[0],low[0]);assert.deepEqual([now.best,now.records],[before.best,before.records]);await p.keyboard.press('Escape')
  assert.match(await p.innerText('.loveBar'),/호감도 98/)
  // The picture can be taken again and saved. Leaving in the middle of the countdown is safe.
- await p.act('missions');await p.act('chapters');await p.act('retell:7');await p.read(top[12])
+ await p.act('missions');await p.act('chapters');await p.act('retell:7');assert.equal(await p.getAttribute('#story','data-play'),'on');await p.click('#story .leave');assert.equal(await p.getAttribute('#story','data-part'),'talk');await p.read(top[12])
  await p.next();for(let k=0;k<20&&!await p.locator('#story[data-snap=ready]').count();k++)if(await p.asking())await p.pick(0);else await p.next()
  await p.pick(2);await p.waitForSelector('#story[data-snap=done]');const file=p.waitForEvent('download');await p.click('[data-snap=keep]');assert.match((await file).suggestedFilename(),/^Lumi-\d+\.png$/)
  assert.match(await p.innerText('#story .speech p'),/저장했어요/);assert.match(await p.innerText('[data-snap=keep]'),/저장했어요/)
@@ -133,7 +150,7 @@ assert.equal((await p.saved()).story.seen[n+1],true)
  await p.act('retell:6');await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()})
  await p.click('#story .leave');assert.equal((await p.saved()).story.picks[0],low[0])
  // Only the messages are skipped: the date and the picture still follow. The next press goes to the picture.
- assert.equal(await p.getAttribute('#story','data-part'),'meet');assert.equal(await p.asking(),'');assert.equal(await p.innerText('#story .leave'),'바로 사진 찍기')
+ assert.equal(await p.getAttribute('#story','data-part'),'meet');assert.equal(await p.asking(),'');assert.equal(await p.innerText('#story .leave'),'바로 놀러 가기')
  const rest=await p.walk(0);assert.ok(rest.includes(chapters[6].scene.photo[1]));assert.equal(await p.locator('.chapters').isVisible(),true)
  assert.equal(await p.evaluate(()=>new Promise(r=>setTimeout(()=>r(location.hash),400))),'')
  // The browser's back button closes the story and stays in the game, in the messages and on the date.
@@ -144,7 +161,7 @@ assert.equal((await p.saved()).story.seen[n+1],true)
   await p.goForward();await p.waitForFunction(()=>location.hash==='');assert.equal(await p.isVisible('#story'),false)
  }
  before.story=(await p.saved()).story
- await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.click('#story .leave');assert.equal(await p.getAttribute('#story','data-snap'),'ready');assert.equal(await p.innerText('#story .leave'),'나가기');await p.click('#story .leave');await p.act('close');before.story=(await p.saved()).story
+ await p.act('retell:6');await p.read(top[0]);await p.click('#story .leave');await p.click('#story .leave');assert.equal(await p.getAttribute('#story','data-play'),'on');assert.equal(await p.innerText('#story .leave'),'이 장면 건너뛰기');await p.click('#story .leave');assert.equal(await p.innerText('#story .leave'),'바로 사진 찍기');await p.click('#story .leave');assert.equal(await p.getAttribute('#story','data-snap'),'ready');assert.equal(await p.innerText('#story .leave'),'나가기');await p.click('#story .leave');await p.act('close');before.story=(await p.saved()).story
  await p.act('missions');assert.equal(await p.locator('.mission.locked').count(),0)
  await p.act('chapters');assert.equal(await p.locator('.chapters button:not([disabled])').count(),9)
  await p.act('retell:0');await p.keyboard.press('Escape');assert.equal(await p.locator('.chapters').isVisible(),true)
@@ -176,8 +193,9 @@ async function screens(b){
   await p.evaluate(()=>{const s=document.querySelector('#story');while(!s.dataset.asking)s.querySelector('.reply>button').click()});await p.waitForTimeout(400)
   assert.deepEqual(await p.fits(),[],width+'x'+height+' answers')
   await p.read();assert.deepEqual(await p.fits(),[],width+'x'+height);await p.next()
-  for(let k=0;k<5;k++){await p.waitForTimeout(620);assert.deepEqual(await p.fits(),[],width+'x'+height+' '+k);if(await p.asking())await p.pick(1);else await p.next()}
-  assert.deepEqual(await p.fits(),[],width+'x'+height+' arrival')
+  for(let k=0;k<7&&!await p.getAttribute('#story','data-play');k++){await p.waitForTimeout(620);assert.deepEqual(await p.fits(),[],width+'x'+height+' '+k);if(await p.asking())await p.pick(1);else await p.next()}
+  assert.equal(await p.getAttribute('#story','data-play'),'on');await p.waitForTimeout(900);assert.deepEqual(await p.fits(),[],width+'x'+height+' together')
+  for(const b of await p.locator('.playKeys button').all()){const q=await b.boundingBox();assert.ok(q.height>=41.5&&q.width>=60)}
   // The phone's back button leaves the story and still leads to the next date.
   const back=()=>p.evaluate(()=>window.dispatchEvent(new CustomEvent('lumi:nativeback',{cancelable:true})))
   await back();assert.match(await p.innerText('#dlgTitle'),/그만 볼까요/);await back();assert.equal(await p.locator('dialog[open]').count(),0);assert.equal(await p.isVisible('#story'),true)
@@ -225,5 +243,5 @@ async function rewards(b){
 }
 ;(async()=>{
  const b=await chromium.launch({channel:process.env.BROWSER||'chrome',headless:true})
- try{await Promise.all([journey(b),screens(b),again(b),later(b),rewards(b)]);console.log('PASS')}finally{await b.close()}
+ try{const only=process.argv[2];await Promise.all([journey,screens,again,later,rewards].filter(f=>!only||f.name===only).map(f=>f(b)));console.log('PASS')}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
