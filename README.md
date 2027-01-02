@@ -64,6 +64,7 @@ node Dev/build.cjs
 | `Dev/tale.js`, `story.js` | 데이트 이야기의 대사와 화면 |
 | `Dev/outings.js`, `outing.js`, `rig.js` | 장소마다 둘이 함께 움직이는 데이트 장면과 사진 속 관절 움직임 |
 | `Dev/title.js`, `opening.js`, `opening.css` | 로고와 타이틀 화면. 웹 주소의 `index.html`도 같은 모습으로 게임을 내려받음 |
+| `Dev/soft.js` | 아이폰 등 일부 브라우저에 없는 그림자 흐림을 대신 그려 모든 기기에서 같은 모습으로 보이게 함 |
 | `Dev/Mobile` | Android와 iOS용 프로젝트. 설치용 앱은 들어 있지 않습니다. |
 | `Dev/Store` | 스토어용 그림과 문구 시안 |
 

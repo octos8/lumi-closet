@@ -1,3 +1,4 @@
+import './soft.js'
 import {bare,itemName,chooseAccessory,categories,titles,names,dyes,hairDyes,hairNames,dyeNames,defaults,fresh,makeup,id,reward,toneColors,moods,stages} from './data.js'
 import {readProfile,importFile,exportFile,refitPictures,retired} from './profile.js'
 import {icon} from './icons.js'

@@ -879,7 +879,70 @@ function originalHead(p,g,a){
  g.fill(new Path2D('M394 247.500L396 249.700L400 254.900L405 260.400L410 265.300L415 269.400L420 273.200L430 278.700L440 281.700L449 282.600L460 281.200L470 277.600L475 274.200L480 269.800L485 265.200L490 259.800L495 254.300L499 249.700L503 262V310H391V262Z'))
  g.restore()
 }
-function hairPlate(p,g,a,i,dye,hat){
+// Dyeing the hair. What is hair is measured on the natural portrait, strand by strand up to the face and the neck;
+// the colour goes on last, so skin tone and makeup never see it. Brows, lashes, nostrils and lips stay.
+// Where a parted fringe crosses the brows, left and right of the middle.
+const curtain={5:[15,15],8:[12,30],3:[30,30]}
+const hairBase=[42,55,53,38,44,47,43,39,55]
+function hairMap(g,{x,y,chin},i){
+ const X=Math.round(160*S),w=Math.round(320*S),h=Math.round(300*S),d=g.getImageData(X,0,w,h).data,base=hairBase[i],map=new Float32Array(w*h*3),fall=new Float32Array(w*2),row=new Float32Array(w)
+ const oval=(u,v,cx,cy,rx,ry,soft)=>clip((1-Math.hypot((u-cx)/rx,(v-cy)/ry))/soft)
+ for(let j=0;j<h;j++){
+  const v=(j+.5)/S-y,now=(j&1)*w,was=w-now
+  // Single strands over the forehead and the temples are measured against the skin right beside them.
+  const near=v>-62&&v<12,reach=Math.round(6*S)
+  if(near)for(let q=0;q<w;q++){const k=(j*w+q)*4;row[q]=d[k]*.255+d[k+1]*.624+d[k+2]*.121}
+  for(let q=0;q<w;q++){
+   const o=j*w+q,k=o*4
+   if(d[k+3]<5){fall[now+q]=1;continue}
+   const r=d[k],b=d[k+2],l=r*.255+d[k+1]*.624+b*.121,u=(q+X+.5)/S-x,side=Math.abs(u),low=clip((v-(chin-y)+6)/12)
+   // Beside the head and on the crown grey light is a gloss on the hair. Skin is warmer.
+   const grey=clip((27-(r-b)*Math.min(1.6,170/Math.max(60,l)))/13)*clip(((v>-8&&!low?168:218)-l)/34)*Math.max(clip((-v-62)/16),clip((side-47)/9),low)
+   const high=clip((-v-2)/16),brown=Math.max(clip((.54-(r-b)/Math.max(l,30))/.1),clip((92-l)/26))
+   // Between skin and hair a point is a mixture of both. full says how far it is hair alone.
+   const skin=low?152:140+27*high,full=clip((base+46-l)/32),top=Math.max(clip((skin-l)/(skin-base)),full)
+   let thin=0
+   if(near&&side<46&&l<200){
+    let a=0,c=0;for(let e=2;e<=reach;e+=2){a=Math.max(a,row[q-e]);c=Math.max(c,row[q+e])}
+    const beside=Math.min(a,c);if(beside>150)thin=clip(((beside-l)/(beside-base)-.05)*1.15)*clip((12-v)/10)
+   }
+   let m=Math.max(thin,top*Math.max(brown,clip((-v-30)/20)),grey)
+   // A lock that falls past the brow is followed from above. The brow itself is not.
+   const dark=clip((118-l)/40);fall[now+q]=j?Math.min(dark,Math.max(fall[was+q],fall[was+Math.max(0,q-1)],fall[was+Math.min(w-1,q+1)])):dark
+   const lock=clip(fall[now+q]*1.6)*clip((side-(curtain[i]?.[u<0?0:1]??30)+3)/10)
+   const brow=oval(side,v,23,-13.500,21,8.500,.3)*(1-lock),eye=oval(side,v,23,.5,16,8,.25)*(1-lock*clip((side-26)/7))
+   const nose=oval(u,v,0,27,15,11,.3),mouth=oval(u,v,0,47,27,13,.3)
+   m*=1-Math.max(brow,eye,nose,mouth)
+   // The ear is skin in the shade. Brown locks cover the upper half of it.
+   const ear=i===1||i===8?oval(side,v,46,28,13,12,.35):oval(side,v,47,16,14,24,.35)
+   if(ear)m*=1-ear*clip((l-72)/36)
+   map[o*3]=m;map[o*3+1]=l;map[o*3+2]=Math.max(full,grey)*clip((d[k+3]-60)/190)
+  }
+ }
+ // Even out the grain of the measure.
+ const even=map.slice()
+ for(let j=1;j<h-1;j++)for(let q=1;q<w-1;q++){
+  const o=j*w+q;if(!d[o*4+3])continue
+  let sum=0,n=0;for(let e=-1;e<2;e++)for(let c=-1;c<2;c++){const t=o+e*w+c;if(d[t*4+3]<5)continue;const z=(2-Math.abs(e))*(2-Math.abs(c));sum+=map[t*3]*z;n+=z}
+  even[o*3]=sum/n
+ }
+ return {X,w,h,map:even,base}
+}
+function dyeHair(g,{X,w,h,map,base},hex){
+ const px=g.getImageData(X,0,w,h),d=px.data,t=rgb(hex),light=(t[0]*.255+t[1]*.624+t[2]*.121)/255,hue=[1.05,.98,.97],warm=[.86,1,1.16],grip=.8-.42*light,top=2.4-2.5*light
+ for(let o=0;o<w*h;o++){
+  const m=map[o*3];if(!m)continue
+  // Pale hair shows softer shadows than dark hair, and its gloss ends before white.
+  const k=o*4,f=map[o*3+2],l=map[o*3+1]*f+Math.min(map[o*3+1],base*.6)*(1-f),n=l/base,shade=(.74+.2*light)*Math.pow(Math.max(.04,n>1.3?1.3+top*(1-Math.exp((1.3-n)/top)):n),grip)
+  for(let c=0;c<3;c++){
+   const own=l*hue[c]*(1-f)+d[k+c]*f;let to=t[c]*Math.pow(shade,warm[c]);if(to>205)to=205+45*(1-Math.exp((205-to)/45))
+   // Never brighter than both the skin that was there and the new hair.
+   d[k+c]=Math.min(d[k+c]+m*(to-own),Math.max(d[k+c],to))
+  }
+ }
+ g.putImageData(px,X,0)
+}
+function hairPlate(p,g,a,i,hat){
  const {headX:x,eyes:y,chin}=a
  let pd=a.pd
  g.save()
@@ -897,14 +960,6 @@ function hairPlate(p,g,a,i,dye,hat){
   g.save();g.globalCompositeOperation='destination-out';g.filter=blur(i<0?5:2.6)
   g.fill(new Path2D(`M0 -40H640V${edge+out}Q${r+34} ${edge+20} ${r} ${edge-8}Q${r-6} 58 ${x+36} 46H${x-36}Q${l+6} 58 ${l} ${edge-8}Q${l-34} ${edge+20} 0 ${edge+out}Z`));g.restore()
  }
- if(i>=0&&dye!==defaults[3][i])paintDye(g,[173,0,294,i in longHair?280:225],hairDyes[dye],[42,55,53,38,44,47,43,39,55,40][i],(u,v,r,g,b,l)=>{
-  const d=Math.abs(u-x)
-  const guard=clip((d-39)/12)
-  const far=clip((y-v-9)/16)
-  const low=clip((v-chin-1)/8)
-  const isHair=clip((138-l)/54)
-  return isHair*Math.max(far,guard*(1-.24*low))
- })
  return {x,y,pd,chin}
 }
 // The skin around the new features takes the light of the portrait below, which differs a little with every hairstyle.
@@ -1241,11 +1296,13 @@ function drawing(p){
   const key=[h,dye,hat===3||hat===4,s.expression,s.tone,s.makeup].join('/')
   if(lastPortrait!==key){
    head.clearRect(0,0,W+1,321)
-   landmarks=hairPlate(p,head,identity,h,dye,hat)
+   landmarks=hairPlate(p,head,identity,h,hat)
    expression(p,head,landmarks,s.expression,h)
+   const dyed=h>=0&&dye!==defaults[3][h]&&hairMap(head,landmarks,h)
    const lips=lipMask(head,landmarks,s.makeup)
    faceTone(head,landmarks,s)
    makeUp(head,landmarks,s,lips)
+   if(dyed)dyeHair(head,dyed,hairDyes[dye])
    sealPortrait(head)
    // Bake the throat lighting into the same portrait to keep skin
    // and the soft jawline stable even while other layers repaint.
